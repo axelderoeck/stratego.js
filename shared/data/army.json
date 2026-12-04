@@ -1,0 +1,14 @@
+[
+  { "kind": "commander", "strength": 10, "count": 1 },
+  { "kind": "general", "strength": 9, "count": 1 },
+  { "kind": "colonel", "strength": 8, "count": 2 },
+  { "kind": "major", "strength": 7, "count": 3 },
+  { "kind": "captain", "strength": 6, "count": 4 },
+  { "kind": "lieutenant", "strength": 5, "count": 4 },
+  { "kind": "sergeant", "strength": 4, "count": 4 },
+  { "kind": "sapper", "strength": 3, "count": 5 },
+  { "kind": "scout", "strength": 2, "count": 8 },
+  { "kind": "spy", "strength": 1, "count": 1 },
+  { "kind": "mine", "strength": 0, "count": 6 },
+  { "kind": "banner", "strength": 0, "count": 1 }
+]

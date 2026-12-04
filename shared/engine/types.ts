@@ -1,0 +1,77 @@
+/** The two players. Side "a" created the game and sets up on rows 6-9. */
+export type Side = "a" | "b";
+
+export type PieceKind =
+  | "commander"
+  | "general"
+  | "colonel"
+  | "major"
+  | "captain"
+  | "lieutenant"
+  | "sergeant"
+  | "sapper"
+  | "scout"
+  | "spy"
+  | "mine"
+  | "banner";
+
+/** A board square, 0-99, row by row. Row 0 is side b's back row. */
+export type Square = number;
+
+export interface Piece {
+  side: Side;
+  kind: PieceKind;
+  /** Shown to the opponent since it fought. */
+  revealed: boolean;
+  /** Has moved at least once, so it is neither a mine nor the banner. */
+  moved: boolean;
+}
+
+/** 100 squares; null is empty (lakes are always empty). */
+export type Board = (Piece | null)[];
+
+export interface Placement {
+  square: Square;
+  kind: PieceKind;
+}
+
+export interface Step {
+  from: Square;
+  to: Square;
+}
+
+/** Who survives a fight: the attacker, the defender, or neither. */
+export type Outcome = "attacker" | "defender" | "both";
+
+export interface Battle {
+  attacker: PieceKind;
+  defender: PieceKind;
+  outcome: Outcome;
+}
+
+export interface LastMove extends Step {
+  side: Side;
+  /** 1 for the first move of the game. */
+  number: number;
+  battle: Battle | null;
+}
+
+export type ResultReason = "banner" | "immobile" | "resign" | "stalemate";
+
+export interface GameResult {
+  /** null for a draw. */
+  winner: Side | null;
+  reason: ResultReason;
+}
+
+export interface GameState {
+  board: Board;
+  turn: Side;
+  moveCount: number;
+  lastMove: LastMove | null;
+  /** The last three moves of each side, for the back-and-forth rule. */
+  recent: Record<Side, Step[]>;
+  /** Pieces each side has lost, in the order they fell. */
+  fallen: Record<Side, PieceKind[]>;
+  result: GameResult | null;
+}
