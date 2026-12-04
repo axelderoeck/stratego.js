@@ -1,0 +1,55 @@
+import { useId } from "react";
+import type { LucideIcon } from "lucide-react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+
+export interface SegmentOption<T extends string> {
+  value: T;
+  label: string;
+  icon?: LucideIcon;
+}
+
+interface SegmentedControlProps<T extends string> {
+  label: string;
+  value: T;
+  options: SegmentOption<T>[];
+  onChange: (value: T) => void;
+}
+
+/** Pick one of a few options, with a visible label. */
+export function SegmentedControl<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: SegmentedControlProps<T>) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-2">
+      <span id={id} className="text-sm font-medium">
+        {label}
+      </span>
+      <ToggleGroup
+        aria-labelledby={id}
+        value={[value]}
+        onValueChange={(values) => {
+          const next = values[0] as T | undefined;
+          if (next) onChange(next);
+        }}
+        spacing={0}
+        variant="outline"
+        className="w-full rounded-lg bg-background"
+      >
+        {options.map(({ value: option, label: text, icon: Icon }) => (
+          <ToggleGroupItem
+            key={option}
+            value={option}
+            className="h-11 flex-1 gap-2 text-[0.9375rem] aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary group-data-[spacing=0]/toggle-group:px-3"
+          >
+            {Icon && <Icon />}
+            {text}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
+  );
+}

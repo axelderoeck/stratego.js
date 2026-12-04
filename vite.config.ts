@@ -14,7 +14,7 @@ const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), 
 const API = `127.0.0.1:${process.env.API_PORT ?? 3001}`;
 
 // Manifest colors must be literal values: they mirror --background in dark mode.
-const SPLASH = "#101915";
+const SPLASH = "#0b1511";
 
 export default defineConfig({
   define: {
@@ -57,6 +57,23 @@ export default defineConfig({
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
       "@shared": fileURLToPath(new URL("./shared", import.meta.url)),
+    },
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Libraries change less often than the app, so they stay cached across releases.
+        codeSplitting: {
+          groups: [
+            {
+              name: "react",
+              test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+              priority: 2,
+            },
+            { name: "vendor", test: /node_modules[\\/]/, priority: 1 },
+          ],
+        },
+      },
     },
   },
   server: {

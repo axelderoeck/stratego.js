@@ -1,0 +1,232 @@
+{
+  "app": {
+    "name": "Fogline"
+  },
+  "nav": {
+    "main": "Main",
+    "rules": "How to play",
+    "settings": "Settings",
+    "skip": "Skip to content"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "home": {
+    "title": "Hidden ranks. One banner.",
+    "lead": "A strategy game for two. Deploy forty pieces in secret, probe the enemy lines and take their banner before they take yours.",
+    "name": "Your name",
+    "nameHint": "Your opponent sees this name.",
+    "namePlaceholder": "e.g. Sam",
+    "start": "Start a game",
+    "startText": "You get a link to send to your opponent.",
+    "create": "New game",
+    "creating": "Creating game",
+    "createFailed": "Could not create a game. Check your connection and try again.",
+    "join": "Join a game",
+    "joinText": "Got a code from a friend? Enter it here.",
+    "code": "Game code",
+    "codeInvalid": "A game code is 5 letters or digits.",
+    "joinButton": "Join",
+    "recent": "Your games",
+    "continue": "Continue {{code}}",
+    "firstTime": "New here? Learn the rules in two minutes."
+  },
+  "sides": {
+    "a": "Copper",
+    "b": "Cobalt"
+  },
+  "pieces": {
+    "commander": "Commander",
+    "general": "General",
+    "colonel": "Colonel",
+    "major": "Major",
+    "captain": "Captain",
+    "lieutenant": "Lieutenant",
+    "sergeant": "Sergeant",
+    "sapper": "Sapper",
+    "scout": "Scout",
+    "spy": "Spy",
+    "mine": "Mine",
+    "banner": "Banner"
+  },
+  "abilities": {
+    "commander": "Strongest piece. Falls to the spy if the spy attacks first.",
+    "general": "Second in command.",
+    "sapper": "The only piece that can clear a mine.",
+    "scout": "Runs any distance in a straight line, and may attack at the end.",
+    "spy": "Beats the commander when it attacks. Loses to everything else.",
+    "mine": "Never moves. Destroys any attacker except a sapper.",
+    "banner": "Never moves. Lose it and you lose the game."
+  },
+  "game": {
+    "connecting": "Connecting to the game",
+    "reconnecting": "Connection lost. Reconnecting…",
+    "notFoundTitle": "Game not found",
+    "notFound": "This game does not exist or has expired. Games are removed 30 days after the last move.",
+    "fullTitle": "This game is full",
+    "full": "Two players are already in this game.",
+    "backHome": "Back to home",
+    "you": "You",
+    "opponent": "Opponent",
+    "code": "Game {{code}}",
+    "status": {
+      "waiting": "Not joined yet",
+      "offline": "Offline",
+      "settingUp": "Setting up",
+      "ready": "Ready",
+      "turn": "To move",
+      "rematch": "Wants a rematch",
+      "pieces": "{{count}} pieces"
+    },
+    "headline": {
+      "setup": "Deploy your army",
+      "waitingOpponent": "Waiting for your opponent to join",
+      "waitingReady": "Waiting for {{name}} to finish their setup",
+      "yourTurn": "Your turn",
+      "theirTurn": "{{name}} is thinking"
+    },
+    "invite": {
+      "title": "Invite your opponent",
+      "text": "Send this link. Your opponent can set up while you do.",
+      "link": "Invite link",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Could not copy. Select the link and copy it yourself.",
+      "share": "Share",
+      "shareTitle": "Play Fogline with me",
+      "shareText": "Join my game of Fogline:"
+    },
+    "setup": {
+      "hint": "Pick a piece, then tap a square on your four rows. Tap a placed piece to move or swap it.",
+      "tray": "Pieces to place",
+      "left": "{{count}} left",
+      "placed": "{{count}} of {{total}} placed",
+      "random": "Fill randomly",
+      "clear": "Clear",
+      "clearTitle": "Clear your setup?",
+      "clearText": "All pieces go back to the tray.",
+      "remove": "Back to tray",
+      "ready": "Ready",
+      "unready": "Change setup",
+      "readyNote": "Locked in. The battle starts when both players are ready."
+    },
+    "battle": {
+      "resign": "Resign",
+      "resignTitle": "Resign this game?",
+      "resignText": "{{name}} wins. You can ask for a rematch afterwards.",
+      "fallen": "Fallen",
+      "enemyFallen": "Enemy losses",
+      "yourFallen": "Your losses",
+      "noneFallen": "No losses yet",
+      "moves": "Move {{count}}",
+      "hint": "Select one of your pieces, then the square to move to."
+    },
+    "duel": {
+      "label": "Fight",
+      "yours": "Your {{piece}}",
+      "theirs": "Enemy {{piece}}",
+      "attacks": "attacks",
+      "win": "You win the fight",
+      "loss": "You lose the fight",
+      "both": "Both pieces fall"
+    },
+    "over": {
+      "victory": "Victory",
+      "defeat": "Defeat",
+      "draw": "Draw",
+      "reason": {
+        "banner": {
+          "won": "You took the enemy banner.",
+          "lost": "{{name}} took your banner."
+        },
+        "immobile": {
+          "won": "{{name}} has no piece left that can move.",
+          "lost": "You have no piece left that can move."
+        },
+        "resign": {
+          "won": "{{name}} resigned.",
+          "lost": "You resigned."
+        },
+        "stalemate": "Neither side can move."
+      },
+      "rematch": "Rematch",
+      "rematchSent": "Waiting for {{name}}",
+      "rematchAsked": "{{name}} wants a rematch.",
+      "viewBoard": "View board"
+    },
+    "errors": {
+      "invalid": "That did not go through. The game has been refreshed.",
+      "setup": "Your setup is not complete.",
+      "move": "That move is not allowed."
+    }
+  },
+  "board": {
+    "label": "Battlefield",
+    "own": "{{square}}, your {{piece}}",
+    "enemy": "{{square}}, hidden enemy piece",
+    "enemyMoved": "{{square}}, hidden enemy piece that has moved",
+    "enemyKnown": "{{square}}, enemy {{piece}}",
+    "selected": "selected",
+    "canMove": "move here",
+    "canAttack": "attack",
+    "lastMove": "last move"
+  },
+  "rules": {
+    "title": "How to play",
+    "intro": "Two armies face each other across a field with two lakes. You see your own pieces. The enemy's stay hidden in the fog until they fight.",
+    "goal": {
+      "title": "Goal",
+      "text": "Take the enemy banner. You also win when your opponent has no piece left that can move."
+    },
+    "setup": {
+      "title": "Setup",
+      "text": "Place all 40 pieces on your four back rows. Keep the banner safe, guard it with mines and mix in some bluff. The battle starts when both players are ready, and the game picks who moves first."
+    },
+    "moving": {
+      "title": "Moving",
+      "text": "On your turn, move one piece one square forward, back or sideways. Never diagonally, never into a lake and never onto your own piece. Scouts run any number of empty squares in a straight line. Mines and the banner never move."
+    },
+    "fights": {
+      "title": "Fights",
+      "text": "Move onto an enemy piece to attack it. Both pieces are revealed and the higher rank wins: the loser leaves the board. Equal ranks both fall."
+    },
+    "army": {
+      "title": "The army",
+      "piece": "Piece",
+      "rank": "Rank",
+      "count": "Count"
+    },
+    "fairPlay": {
+      "title": "Fair play",
+      "text": "A piece may not move back and forth between the same two squares on more than three turns in a row."
+    },
+    "reading": {
+      "title": "Reading the board",
+      "text": "A dot on a hidden enemy piece means it has moved, so it is not a mine or the banner. Pieces that fought stay revealed. The last move is marked on the board."
+    },
+    "start": "Start a game"
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "themes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "language": "Language",
+    "player": "Player",
+    "name": "Your name",
+    "nameHint": "Your opponent sees this name in new games.",
+    "about": "About",
+    "version": "Version",
+    "storage": "Games are kept on the server for 30 days after the last move. Your name, theme and language stay on this device."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page does not exist.",
+    "home": "Back to home"
+  }
+}

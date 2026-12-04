@@ -1,0 +1,449 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource/barlow/latin-400.css";
+@import "@fontsource/barlow/latin-500.css";
+@import "@fontsource/barlow/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-700.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Fogline design tokens. The identity is a field map: survey paper around a
+ * moss-green board with water, two armies in copper and cobalt, and fog lines
+ * over every piece you cannot see yet.
+ */
+:root {
+  --radius: 0.625rem;
+
+  --background: oklch(0.968 0.008 155);
+  --foreground: oklch(0.23 0.025 165);
+  --card: oklch(0.993 0.004 155);
+  --card-foreground: oklch(0.23 0.025 165);
+  --popover: oklch(0.993 0.004 155);
+  --popover-foreground: oklch(0.23 0.025 165);
+  --primary: oklch(0.42 0.075 158);
+  --primary-edge: oklch(0.31 0.06 160);
+  --primary-foreground: oklch(0.98 0.01 155);
+  --secondary: oklch(0.925 0.016 155);
+  --secondary-foreground: oklch(0.23 0.025 165);
+  --muted: oklch(0.935 0.012 155);
+  --muted-foreground: oklch(0.47 0.025 165);
+  --accent: oklch(0.915 0.02 155);
+  --accent-foreground: oklch(0.23 0.025 165);
+  --destructive: oklch(0.53 0.19 28);
+  --destructive-foreground: oklch(0.98 0.01 25);
+  --border: oklch(0.87 0.016 155);
+  --input: oklch(0.8 0.018 155);
+  --ring: oklch(0.52 0.1 158);
+  --shadow: oklch(0.2 0.03 160 / 0.18);
+  --contour: oklch(0.42 0.075 158 / 0.09);
+
+  /* The board */
+  --field: oklch(0.8 0.055 140);
+  --field-alt: oklch(0.775 0.058 140);
+  --field-line: oklch(0.7 0.05 145);
+  --field-ink: oklch(0.32 0.04 150);
+  --frame: oklch(0.36 0.045 160);
+  --water: oklch(0.6 0.07 222);
+  --water-line: oklch(0.7 0.06 215);
+  --zone: oklch(0.9 0.08 125 / 0.65);
+  --hint: oklch(0.24 0.03 160 / 0.5);
+  --hint-soft: oklch(0.24 0.03 160 / 0.08);
+  --trace: oklch(0.94 0.12 100 / 0.6);
+  --mark: oklch(0.2 0.03 160);
+
+  /* The two armies */
+  --copper: oklch(0.54 0.15 47);
+  --copper-edge: oklch(0.42 0.12 45);
+  --copper-ink: oklch(0.99 0.01 60);
+  --cobalt: oklch(0.5 0.14 258);
+  --cobalt-edge: oklch(0.37 0.12 260);
+  --cobalt-ink: oklch(0.99 0.01 250);
+}
+
+.dark {
+  --background: oklch(0.185 0.018 165);
+  --foreground: oklch(0.94 0.012 150);
+  --card: oklch(0.225 0.02 165);
+  --card-foreground: oklch(0.94 0.012 150);
+  --popover: oklch(0.235 0.02 165);
+  --popover-foreground: oklch(0.94 0.012 150);
+  --primary: oklch(0.8 0.085 152);
+  --primary-edge: oklch(0.6 0.08 155);
+  --primary-foreground: oklch(0.2 0.03 165);
+  --secondary: oklch(0.27 0.02 165);
+  --secondary-foreground: oklch(0.94 0.012 150);
+  --muted: oklch(0.255 0.018 165);
+  --muted-foreground: oklch(0.75 0.02 155);
+  --accent: oklch(0.29 0.022 165);
+  --accent-foreground: oklch(0.94 0.012 150);
+  --destructive: oklch(0.68 0.17 25);
+  --destructive-foreground: oklch(0.18 0.03 25);
+  --border: oklch(0.32 0.022 165);
+  --input: oklch(0.4 0.022 165);
+  --ring: oklch(0.75 0.1 152);
+  --shadow: oklch(0.05 0.01 160 / 0.45);
+  --contour: oklch(0.8 0.085 152 / 0.06);
+
+  --field: oklch(0.38 0.045 148);
+  --field-alt: oklch(0.36 0.047 148);
+  --field-line: oklch(0.31 0.04 150);
+  --field-ink: oklch(0.85 0.04 140);
+  --frame: oklch(0.26 0.03 160);
+  --water: oklch(0.33 0.055 232);
+  --water-line: oklch(0.43 0.06 225);
+  --zone: oklch(0.55 0.08 135 / 0.55);
+  --hint: oklch(0.96 0.02 140 / 0.6);
+  --hint-soft: oklch(0.96 0.02 140 / 0.08);
+  --trace: oklch(0.82 0.13 100 / 0.32);
+  --mark: oklch(0.97 0.01 150);
+
+  --copper: oklch(0.6 0.15 50);
+  --copper-edge: oklch(0.44 0.12 45);
+  --cobalt: oklch(0.56 0.14 258);
+  --cobalt-edge: oklch(0.4 0.12 260);
+}
+
+@theme inline {
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-edge: var(--primary-edge);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-field: var(--field);
+  --color-field-ink: var(--field-ink);
+  --color-frame: var(--frame);
+  --color-copper: var(--copper);
+  --color-copper-edge: var(--copper-edge);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-edge: var(--cobalt-edge);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  --shadow-card: 0 1px 0 var(--border), 0 8px 24px -12px var(--shadow);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  /* iOS: let the document scroll, and reach below the status bar in an installed app. */
+  html {
+    min-height: calc(100dvh + env(safe-area-inset-top));
+    overflow-x: hidden;
+    background-color: var(--background);
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: calc(100dvh + env(safe-area-inset-top));
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* iOS zooms into inputs with text under 16px. */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* Faint contour lines, like a survey map, behind the page. */
+  .contours {
+    background-image:
+      repeating-radial-gradient(ellipse at 15% 10%, transparent 0 38px, var(--contour) 38px 40px),
+      repeating-radial-gradient(ellipse at 90% 85%, transparent 0 52px, var(--contour) 52px 54px);
+  }
+
+  /* Small all-caps label, as on a field map. */
+  .label-caps {
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* --- Board --- */
+
+  .board {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    border-radius: 0.5rem;
+    background-color: var(--field);
+    background-image:
+      linear-gradient(to right, var(--field-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--field-line) 1px, transparent 1px),
+      conic-gradient(var(--field-alt) 25%, transparent 0 50%, var(--field-alt) 0 75%, transparent 0);
+    background-size:
+      10% 10%,
+      10% 10%,
+      20% 20%;
+    box-shadow:
+      0 0 0 0.375rem var(--frame),
+      0 0.75rem 2rem -0.75rem var(--shadow);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  .cell {
+    position: relative;
+    display: grid;
+    aspect-ratio: 1;
+    place-items: center;
+    padding: 1px 0 0 1px;
+    background-clip: content-box;
+    outline: none;
+  }
+
+  .board:not([data-interactive]) .cell {
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    .board[data-interactive] .cell:hover {
+      background-color: var(--hint-soft);
+    }
+  }
+
+  .cell:focus-visible {
+    z-index: 2;
+    box-shadow: inset 0 0 0 3px var(--ring);
+  }
+
+  .cell[data-zone]::before,
+  .cell[data-trace]::before {
+    position: absolute;
+    inset: 1px 0 0 1px;
+    content: "";
+  }
+
+  .cell[data-zone]::before {
+    background: var(--zone);
+  }
+
+  .cell[data-trace]::before {
+    background: var(--trace);
+  }
+
+  /* A square the selected piece can move to. */
+  .cell[data-target]:not([data-occupied])::after {
+    width: 28%;
+    height: 28%;
+    border-radius: 9999px;
+    background: var(--hint);
+    content: "";
+  }
+
+  .lake {
+    position: absolute;
+    width: 20%;
+    height: 20%;
+    padding: 1.5%;
+    pointer-events: none;
+  }
+
+  .lake > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 32%;
+    background: repeating-radial-gradient(
+      circle at 50% 50%,
+      var(--water) 0 11%,
+      var(--water-line) 11% 13%
+    );
+    box-shadow: inset 0 0.15rem 0.5rem var(--shadow);
+  }
+
+  /* --- Pieces --- */
+
+  /* Fills its cell; carries the move animation so the token can stay put. */
+  .piece {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+  }
+
+  .piece[data-arrive] {
+    z-index: 2;
+    animation: piece-arrive 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes piece-arrive {
+    from {
+      transform: translate(var(--from-x), var(--from-y));
+    }
+  }
+
+  .token {
+    --fill: var(--copper);
+    --edge: var(--copper-edge);
+    --ink: var(--copper-ink);
+    position: relative;
+    display: grid;
+    width: 82%;
+    height: 82%;
+    place-items: center;
+    border-radius: 24%;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--fill), white 14%),
+      var(--fill)
+    );
+    color: var(--ink);
+    box-shadow:
+      inset 0 0 0 1.5px var(--edge),
+      0 0.12em 0 var(--edge),
+      0 0.2em 0.45em var(--shadow);
+    container-type: inline-size;
+    transition: transform 120ms ease-out;
+  }
+
+  .token[data-side="b"] {
+    --fill: var(--cobalt);
+    --edge: var(--cobalt-edge);
+    --ink: var(--cobalt-ink);
+  }
+
+  .token-rank {
+    font-family: var(--font-display);
+    font-size: 62cqi;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .token-icon {
+    width: 56cqi;
+    height: 56cqi;
+  }
+
+  /* Small ability badge, only where the token is big enough to read it. */
+  .token-badge {
+    position: absolute;
+    right: 6%;
+    bottom: 6%;
+    display: none;
+    width: 30cqi;
+    height: 30cqi;
+    opacity: 0.85;
+  }
+
+  @container (min-width: 44px) {
+    .token-badge {
+      display: block;
+    }
+  }
+
+  .token-fog {
+    width: 76%;
+    height: 76%;
+    opacity: 0.5;
+  }
+
+  /* A hidden enemy piece that has moved: so not a mine or the banner. */
+  .token-moved {
+    position: absolute;
+    top: 9%;
+    right: 9%;
+    width: 16cqi;
+    height: 16cqi;
+    border-radius: 9999px;
+    background: var(--ink);
+    opacity: 0.85;
+  }
+
+  .cell[data-selected] .token {
+    transform: translateY(-6%);
+    outline: 3px solid var(--mark);
+    outline-offset: 2px;
+  }
+
+  .cell[data-target][data-occupied] .token {
+    outline: 2.5px dashed var(--mark);
+    outline-offset: 2px;
+  }
+
+  /* The small field on the home page: 5 by 4 squares. */
+  .board-mini {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background-size:
+      20% 25%,
+      20% 25%,
+      40% 50%;
+  }
+
+  .coord {
+    position: absolute;
+    font-family: var(--font-display);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--field-ink);
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece[data-arrive] {
+    z-index: 2;
+    animation: none;
+  }
+
+  .token {
+    transition: none;
+  }
+}

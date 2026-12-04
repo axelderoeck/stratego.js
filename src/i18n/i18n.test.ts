@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import en from "./en.json";
+import nl from "./nl.json";
+
+/** Every key path in a nested translation object. */
+function keys(value: unknown, prefix = ""): string[] {
+  if (typeof value !== "object" || value === null) return [prefix];
+  return Object.entries(value).flatMap(([key, child]) =>
+    keys(child, prefix ? `${prefix}.${key}` : key),
+  );
+}
+
+describe("translations", () => {
+  it("have the same keys in every language", () => {
+    expect(keys(nl).sort()).toEqual(keys(en).sort());
+  });
+
+  it("have no empty strings", () => {
+    const empty = (value: unknown): boolean =>
+      typeof value === "string" ? value.trim() === "" : Object.values(value as object).some(empty);
+    expect(empty(en)).toBe(false);
+    expect(empty(nl)).toBe(false);
+  });
+
+  it("never use em dashes", () => {
+    expect(JSON.stringify(en)).not.toContain("—");
+    expect(JSON.stringify(nl)).not.toContain("—");
+  });
+});

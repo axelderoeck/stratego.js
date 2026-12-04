@@ -1,0 +1,232 @@
+{
+  "app": {
+    "name": "Fogline"
+  },
+  "nav": {
+    "main": "Hoofdmenu",
+    "rules": "Spelregels",
+    "settings": "Instellingen",
+    "skip": "Naar de inhoud"
+  },
+  "common": {
+    "cancel": "Annuleren",
+    "close": "Sluiten"
+  },
+  "home": {
+    "title": "Verborgen rangen. Eén vaandel.",
+    "lead": "Een strategiespel voor twee. Stel veertig stukken in het geheim op, tast de vijandelijke linies af en verover hun vaandel voor zij het jouwe hebben.",
+    "name": "Je naam",
+    "nameHint": "Je tegenstander ziet deze naam.",
+    "namePlaceholder": "bv. Sam",
+    "start": "Start een spel",
+    "startText": "Je krijgt een link om naar je tegenstander te sturen.",
+    "create": "Nieuw spel",
+    "creating": "Spel aanmaken",
+    "createFailed": "Kon geen spel aanmaken. Controleer je verbinding en probeer opnieuw.",
+    "join": "Meedoen met een spel",
+    "joinText": "Een code gekregen van een vriend? Vul ze hier in.",
+    "code": "Spelcode",
+    "codeInvalid": "Een spelcode heeft 5 letters of cijfers.",
+    "joinButton": "Meedoen",
+    "recent": "Jouw spellen",
+    "continue": "Verder met {{code}}",
+    "firstTime": "Nieuw hier? Leer de regels in twee minuten."
+  },
+  "sides": {
+    "a": "Koper",
+    "b": "Kobalt"
+  },
+  "pieces": {
+    "commander": "Commandant",
+    "general": "Generaal",
+    "colonel": "Kolonel",
+    "major": "Majoor",
+    "captain": "Kapitein",
+    "lieutenant": "Luitenant",
+    "sergeant": "Sergeant",
+    "sapper": "Genist",
+    "scout": "Verkenner",
+    "spy": "Spion",
+    "mine": "Mijn",
+    "banner": "Vaandel"
+  },
+  "abilities": {
+    "commander": "Het sterkste stuk. Valt tegen de spion als die eerst aanvalt.",
+    "general": "Tweede in bevel.",
+    "sapper": "Het enige stuk dat een mijn kan ruimen.",
+    "scout": "Loopt elke afstand in een rechte lijn en mag aan het eind aanvallen.",
+    "spy": "Verslaat de commandant als hij aanvalt. Verliest van al de rest.",
+    "mine": "Beweegt nooit. Vernietigt elke aanvaller behalve een genist.",
+    "banner": "Beweegt nooit. Verlies je het, dan verlies je het spel."
+  },
+  "game": {
+    "connecting": "Verbinden met het spel",
+    "reconnecting": "Verbinding verbroken. Opnieuw verbinden…",
+    "notFoundTitle": "Spel niet gevonden",
+    "notFound": "Dit spel bestaat niet of is verlopen. Spellen worden 30 dagen na de laatste zet verwijderd.",
+    "fullTitle": "Dit spel is vol",
+    "full": "Er zitten al twee spelers in dit spel.",
+    "backHome": "Terug naar start",
+    "you": "Jij",
+    "opponent": "Tegenstander",
+    "code": "Spel {{code}}",
+    "status": {
+      "waiting": "Nog niet binnen",
+      "offline": "Offline",
+      "settingUp": "Stelt op",
+      "ready": "Klaar",
+      "turn": "Aan zet",
+      "rematch": "Wil een revanche",
+      "pieces": "{{count}} stukken"
+    },
+    "headline": {
+      "setup": "Stel je leger op",
+      "waitingOpponent": "Wachten tot je tegenstander binnenkomt",
+      "waitingReady": "Wachten tot {{name}} klaar is met opstellen",
+      "yourTurn": "Jouw beurt",
+      "theirTurn": "{{name}} denkt na"
+    },
+    "invite": {
+      "title": "Nodig je tegenstander uit",
+      "text": "Stuur deze link. Je tegenstander kan al opstellen terwijl jij dat doet.",
+      "link": "Uitnodigingslink",
+      "copy": "Kopieer link",
+      "copied": "Link gekopieerd",
+      "copyFailed": "Kopiëren lukte niet. Selecteer de link en kopieer hem zelf.",
+      "share": "Delen",
+      "shareTitle": "Speel Fogline met mij",
+      "shareText": "Doe mee met mijn spel Fogline:"
+    },
+    "setup": {
+      "hint": "Kies een stuk en tik daarna op een vakje in je vier rijen. Tik op een geplaatst stuk om het te verplaatsen of te wisselen.",
+      "tray": "Te plaatsen stukken",
+      "left": "nog {{count}}",
+      "placed": "{{count}} van {{total}} geplaatst",
+      "random": "Willekeurig aanvullen",
+      "clear": "Wissen",
+      "clearTitle": "Opstelling wissen?",
+      "clearText": "Alle stukken gaan terug naar de bak.",
+      "remove": "Terug naar de bak",
+      "ready": "Klaar",
+      "unready": "Opstelling aanpassen",
+      "readyNote": "Vastgelegd. De strijd begint zodra beide spelers klaar zijn."
+    },
+    "battle": {
+      "resign": "Opgeven",
+      "resignTitle": "Dit spel opgeven?",
+      "resignText": "{{name}} wint. Daarna kun je een revanche vragen.",
+      "fallen": "Gesneuveld",
+      "enemyFallen": "Verliezen van de vijand",
+      "yourFallen": "Jouw verliezen",
+      "noneFallen": "Nog geen verliezen",
+      "moves": "Zet {{count}}",
+      "hint": "Kies een van je stukken en daarna het vakje waar het heen moet."
+    },
+    "duel": {
+      "label": "Gevecht",
+      "yours": "Jouw {{piece}}",
+      "theirs": "Vijandelijke {{piece}}",
+      "attacks": "valt aan",
+      "win": "Je wint het gevecht",
+      "loss": "Je verliest het gevecht",
+      "both": "Beide stukken sneuvelen"
+    },
+    "over": {
+      "victory": "Overwinning",
+      "defeat": "Nederlaag",
+      "draw": "Gelijkspel",
+      "reason": {
+        "banner": {
+          "won": "Je hebt het vijandelijke vaandel veroverd.",
+          "lost": "{{name}} heeft je vaandel veroverd."
+        },
+        "immobile": {
+          "won": "{{name}} heeft geen stuk meer dat kan bewegen.",
+          "lost": "Je hebt geen stuk meer dat kan bewegen."
+        },
+        "resign": {
+          "won": "{{name}} gaf op.",
+          "lost": "Je gaf op."
+        },
+        "stalemate": "Geen van beide kanten kan nog bewegen."
+      },
+      "rematch": "Revanche",
+      "rematchSent": "Wachten op {{name}}",
+      "rematchAsked": "{{name}} wil een revanche.",
+      "viewBoard": "Bord bekijken"
+    },
+    "errors": {
+      "invalid": "Dat ging niet door. Het spel is ververst.",
+      "setup": "Je opstelling is niet compleet.",
+      "move": "Die zet mag niet."
+    }
+  },
+  "board": {
+    "label": "Slagveld",
+    "own": "{{square}}, jouw {{piece}}",
+    "enemy": "{{square}}, verborgen vijandelijk stuk",
+    "enemyMoved": "{{square}}, verborgen vijandelijk stuk dat al bewoog",
+    "enemyKnown": "{{square}}, vijandelijke {{piece}}",
+    "selected": "geselecteerd",
+    "canMove": "hierheen gaan",
+    "canAttack": "aanvallen",
+    "lastMove": "laatste zet"
+  },
+  "rules": {
+    "title": "Spelregels",
+    "intro": "Twee legers staan tegenover elkaar op een veld met twee meren. Je ziet je eigen stukken. Die van de vijand blijven verborgen in de mist tot ze vechten.",
+    "goal": {
+      "title": "Doel",
+      "text": "Verover het vijandelijke vaandel. Je wint ook als je tegenstander geen stuk meer heeft dat kan bewegen."
+    },
+    "setup": {
+      "title": "Opstelling",
+      "text": "Zet alle 40 stukken op je vier achterste rijen. Houd het vaandel veilig, bewaak het met mijnen en bluf er wat bij. De strijd begint zodra beide spelers klaar zijn, en het spel kiest wie eerst zet."
+    },
+    "moving": {
+      "title": "Bewegen",
+      "text": "Zet in je beurt één stuk één vakje vooruit, achteruit of opzij. Nooit schuin, nooit in een meer en nooit op je eigen stuk. Verkenners lopen elk aantal lege vakjes in een rechte lijn. Mijnen en het vaandel bewegen nooit."
+    },
+    "fights": {
+      "title": "Gevechten",
+      "text": "Zet een stuk op een vijandelijk stuk om het aan te vallen. Beide stukken worden onthuld en de hoogste rang wint: de verliezer verlaat het bord. Bij gelijke rang sneuvelen ze allebei."
+    },
+    "army": {
+      "title": "Het leger",
+      "piece": "Stuk",
+      "rank": "Rang",
+      "count": "Aantal"
+    },
+    "fairPlay": {
+      "title": "Eerlijk spel",
+      "text": "Een stuk mag niet meer dan drie beurten na elkaar heen en weer gaan tussen dezelfde twee vakjes."
+    },
+    "reading": {
+      "title": "Het bord lezen",
+      "text": "Een stip op een verborgen vijandelijk stuk betekent dat het al bewoog, dus het is geen mijn of vaandel. Stukken die vochten blijven onthuld. De laatste zet is gemarkeerd op het bord."
+    },
+    "start": "Start een spel"
+  },
+  "settings": {
+    "title": "Instellingen",
+    "appearance": "Weergave",
+    "theme": "Thema",
+    "themes": {
+      "system": "Systeem",
+      "light": "Licht",
+      "dark": "Donker"
+    },
+    "language": "Taal",
+    "player": "Speler",
+    "name": "Je naam",
+    "nameHint": "Je tegenstander ziet deze naam in nieuwe spellen.",
+    "about": "Over",
+    "version": "Versie",
+    "storage": "Spellen blijven 30 dagen na de laatste zet op de server. Je naam, thema en taal blijven op dit toestel."
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "text": "Deze pagina bestaat niet.",
+    "home": "Terug naar start"
+  }
+}
