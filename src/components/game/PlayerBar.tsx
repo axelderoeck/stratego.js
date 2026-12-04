@@ -6,7 +6,15 @@ import { cn } from "@/utils/cn";
 import { piecesLeft } from "@/utils/game";
 
 /** One player above or below the board: name, side and what they are doing. */
-export function PlayerBar({ view, side }: { view: GameView; side: Side }) {
+export function PlayerBar({
+  view,
+  side,
+  className,
+}: {
+  view: GameView;
+  side: Side;
+  className?: string;
+}) {
   const { t } = useTranslation();
   const seat = view.seats[side];
   const name = useSeatName(view, side);
@@ -30,6 +38,7 @@ export function PlayerBar({ view, side }: { view: GameView; side: Side }) {
       className={cn(
         "flex h-12 items-center gap-3 rounded-xl border bg-card px-3 shadow-card transition-shadow",
         moving && "ring-2 ring-primary",
+        className,
       )}
     >
       <span

@@ -3,6 +3,7 @@ import { otherSide } from "@shared/engine";
 import type { GameView } from "@shared/protocol";
 import { BattleBoard } from "@/components/game/BattleBoard";
 import { BattlePanel } from "@/components/game/BattlePanel";
+import { FullscreenButton } from "@/components/game/FullscreenButton";
 import { Headline } from "@/components/game/Headline";
 import { InvitePanel } from "@/components/game/InvitePanel";
 import { PlayerBar } from "@/components/game/PlayerBar";
@@ -11,32 +12,33 @@ import { SetupPanel } from "@/components/game/SetupPanel";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 /**
- * One game: the board between both players, with the headline and the panel
- * for the current phase beside it on a laptop and below it on a phone.
+ * One game, sized to the screen: the board between both players with the
+ * panel below it on a phone, the board at full height with a column beside
+ * it in landscape. The grid areas live in index.css (.game-layout).
  */
 export function GameScreen({ view }: { view: GameView }) {
   const { t } = useTranslation();
   const enemy = otherSide(view.you);
+  const setup = view.phase === "setup";
   const yourTurn = view.phase === "battle" && view.turn === view.you;
   useDocumentTitle(yourTurn ? t("game.headline.yourTurn") : t("game.code", { code: view.code }));
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-x-10 gap-y-4 py-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:items-start lg:py-6">
-      <div className="flex flex-col gap-4 lg:col-start-2 lg:row-start-1">
-        <Headline view={view} />
-        {view.phase === "setup" && !view.seats[enemy].taken && <InvitePanel code={view.code} />}
-      </div>
-
-      <div className="mx-auto flex w-full max-w-[max(18rem,calc(100dvh-15rem))] flex-col gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-        <PlayerBar view={view} side={enemy} />
-        <div className="p-1.5">
-          {view.phase === "setup" ? <SetupBoard view={view} /> : <BattleBoard view={view} />}
+    <div className="game-layout">
+      <div className="flex min-w-0 flex-col gap-3 [grid-area:head]">
+        <div className="flex items-start gap-3">
+          <Headline view={view} className="min-w-0 flex-1" />
+          <FullscreenButton />
         </div>
-        <PlayerBar view={view} side={view.you} />
+        {setup && !view.seats[enemy].taken && <InvitePanel code={view.code} />}
       </div>
-
-      <div className="flex flex-col gap-4 lg:col-start-2 lg:row-start-2">
-        {view.phase === "setup" ? <SetupPanel view={view} /> : <BattlePanel view={view} />}
+      <PlayerBar view={view} side={enemy} className="[grid-area:enemy]" />
+      <div className="game-board">
+        {setup ? <SetupBoard view={view} /> : <BattleBoard view={view} />}
+      </div>
+      <PlayerBar view={view} side={view.you} className="[grid-area:you]" />
+      <div className="@container flex min-w-0 flex-col gap-3 [grid-area:panel]">
+        {setup ? <SetupPanel view={view} /> : <BattlePanel view={view} />}
       </div>
     </div>
   );

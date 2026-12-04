@@ -52,7 +52,7 @@ function ArmyPanel() {
       <div
         role="group"
         aria-label={t("game.setup.tray")}
-        className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-3"
+        className="grid grid-cols-3 gap-2 @xs:grid-cols-4 @xl:grid-cols-6"
       >
         {ARMY.map(({ kind }) => (
           <button

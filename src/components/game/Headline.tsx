@@ -35,7 +35,7 @@ export function Headline({ view, className }: { view: GameView; className?: stri
 
   return (
     <div className={cn("flex flex-col gap-1", className)} aria-live="polite">
-      <h1 className="font-display text-3xl leading-tight font-bold sm:text-4xl">{title}</h1>
+      <h1 className="font-display text-3xl leading-tight font-bold">{title}</h1>
       {text && <p className="text-muted-foreground">{text}</p>}
     </div>
   );

@@ -212,6 +212,73 @@
     text-transform: uppercase;
   }
 
+  /* --- Game screen --- */
+
+  .app-shell {
+    --header-height: calc(3.5rem + 1px + env(safe-area-inset-top));
+  }
+
+  /* In full screen the game gets the whole screen, without the header. */
+  :root:fullscreen .app-shell[data-route="game"] {
+    --header-height: env(safe-area-inset-top);
+  }
+
+  :root:fullscreen .app-shell[data-route="game"] .app-header {
+    display: none;
+  }
+
+  :root:fullscreen .app-shell[data-route="game"] main {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  /*
+   * Portrait: the board between both players, the panel below it. Landscape:
+   * the board as tall as the screen, with a column beside it that has the
+   * enemy at the top and you at the bottom, like the armies on the board.
+   */
+  .game-layout {
+    /* The height below the header; the visible height follows the iOS note on html. */
+    --stage-height: calc(
+      100dvh + env(safe-area-inset-top) - var(--header-height) - env(safe-area-inset-bottom) - 1rem
+    );
+    display: grid;
+    grid-template-areas: "head" "enemy" "board" "you" "panel";
+    gap: 0.75rem;
+    width: 100%;
+    /* On a short screen, keep the headline, both players and the board in view. */
+    max-width: max(20rem, calc(var(--stage-height) - 13rem));
+    margin-inline: auto;
+    padding-block: 0.5rem;
+  }
+
+  .game-board {
+    grid-area: board;
+    /* Room for the frame, which the board draws as a shadow. */
+    padding: 0.375rem;
+  }
+
+  @media (orientation: landscape) and (min-width: 40rem) {
+    .game-layout {
+      grid-template-areas:
+        "board enemy"
+        "board head"
+        "board panel"
+        "board you";
+      grid-template-columns: minmax(0, max(16rem, var(--stage-height))) clamp(18rem, 30vw, 24rem);
+      grid-template-rows: auto auto 1fr auto;
+      justify-content: center;
+      column-gap: 1.25rem;
+      max-width: none;
+    }
+
+    /* A long column scrolls the page; the board stays in view. */
+    .game-board {
+      position: sticky;
+      top: calc(var(--header-height) + 0.5rem);
+      align-self: start;
+    }
+  }
+
   /* --- Board --- */
 
   .board {

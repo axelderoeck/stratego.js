@@ -30,7 +30,7 @@ export function GameView() {
       {status === "reconnecting" && (
         <div
           role="status"
-          className="sticky top-[calc(env(safe-area-inset-top)+4.25rem)] z-30 mx-auto mt-3 flex w-fit items-center gap-2 rounded-full border bg-popover px-4 py-2 text-sm font-medium shadow-card"
+          className="fixed top-[calc(var(--header-height)+0.75rem)] left-1/2 z-30 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border bg-popover px-4 py-2 text-sm font-medium shadow-card"
         >
           <WifiOff className="size-4" aria-hidden="true" />
           {t("game.reconnecting")}

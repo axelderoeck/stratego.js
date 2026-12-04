@@ -14,8 +14,10 @@ There are no accounts. A game is a 5 character code. The creator sends an invite
 link; whoever opens it first takes the second seat. Each seat has a secret token
 that the browser keeps, so a player can close the tab and come back.
 
-Phone-first (portrait), and it works on tablets and laptops (board left, panel
-right). English and Dutch, light and dark.
+Phone-first (portrait). A game fills the screen: in landscape (tablets,
+laptops) the board is as tall as the screen with a column beside it, and a
+full screen button hides the browser and the app header where the browser
+allows it. English and Dutch, light and dark.
 
 Fogline is an original game in the genre of classic hidden-rank board games: its
 own name, logo, art, piece names and look. Never use the name, logo, fonts or
@@ -75,10 +77,11 @@ src/
   components/ui/     shadcn primitives (restyled)
   components/common/ Panel, PageTitle, Loading, ConfirmButton, SegmentedControl
   components/brand/  LogoMark, FogMark, the home page field
-  components/game/   Board, PieceToken, setup and battle boards and panels,
-                     PlayerBar, Headline, DuelOverlay, GameOverDialog
+  components/game/   GameScreen (the layout), Board, PieceToken, setup and
+                     battle boards and panels, PlayerBar, Headline,
+                     FullscreenButton, DuelOverlay, GameOverDialog
   components/layout/ RootLayout (safe areas, skip link, toaster), AppHeader
-  hooks/             useDocumentTitle, useSeatName
+  hooks/             useDocumentTitle, useSeatName, useFullscreen
   stores/            Zustand: settings, game, setup
   utils/             connection (the WebSocket), seats, api, update, theme,
                      game helpers, code parsing, cn
@@ -130,6 +133,28 @@ because a setup always fills all 40 squares.
   other side wins), when neither can move (draw), or on resign.
 - Who moves first is random. A rematch starts when both players ask; each gets
   their previous setup as a starting point.
+
+### Game layout
+
+`GameScreen` places five areas (head, enemy, board, you, panel) on the grid
+`.game-layout` in `index.css`:
+
+- Portrait: head, enemy bar, board, your bar, panel, stacked. The width is
+  capped so the headline, both bars and the board fit on a short screen.
+- Landscape from 40rem wide: the board on the left, `--stage-height` tall
+  (the screen below the header), sticky so it stays in view when the column
+  is longer than the screen. The column has the enemy bar at the top and your
+  bar at the bottom, level with the board's edges, and the head and panel in
+  between.
+- `.app-shell` holds `--header-height`. `RootLayout` marks the game route
+  with `data-route="game"` and gives it thin margins. In full screen
+  (`:root:fullscreen`) the game route hides the header and the height goes
+  to the board.
+- `useFullscreen` toggles full screen on the whole document, so dialogs and
+  toasts stay visible. `FullscreenButton` hides itself where the browser does
+  not allow it (iPhone) and leaves full screen when the game unmounts.
+- The setup tray counts its columns from the panel's width (container
+  queries): 3, 4 or 6, so 12 kinds always fill whole rows.
 
 ### Client state
 
@@ -210,6 +235,8 @@ All of them are listed in `.env.example`.
 
 ## Gotchas
 
+- `--header-height` in `index.css` must match the header (h-14 plus its
+  border plus the top safe area). The game layout sizes the board from it.
 - Do not give `.cell` a `container-type` or anything else that creates a stacking
   context: the arriving piece slides across neighbouring cells and must paint
   above them.

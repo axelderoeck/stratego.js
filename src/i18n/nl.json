@@ -70,6 +70,10 @@
     "you": "Jij",
     "opponent": "Tegenstander",
     "code": "Spel {{code}}",
+    "fullscreen": {
+      "enter": "Volledig scherm",
+      "exit": "Volledig scherm sluiten"
+    },
     "status": {
       "waiting": "Nog niet binnen",
       "offline": "Offline",

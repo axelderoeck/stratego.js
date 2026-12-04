@@ -70,6 +70,10 @@
     "you": "You",
     "opponent": "Opponent",
     "code": "Game {{code}}",
+    "fullscreen": {
+      "enter": "Full screen",
+      "exit": "Exit full screen"
+    },
     "status": {
       "waiting": "Not joined yet",
       "offline": "Offline",

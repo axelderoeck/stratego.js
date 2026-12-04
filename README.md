@@ -61,8 +61,9 @@ minutes.
   losses of both sides are listed beside the board.
 - **Fair play.** A piece cannot shuffle back and forth between two squares
   forever.
-- **Made for phones,** and just as good on a laptop. Play with the keyboard too:
-  the arrow keys walk the board.
+- **Made for phones,** and just as good on a tablet or laptop, where the board
+  fills the screen. Go full screen for an even bigger board. Play with the
+  keyboard too: the arrow keys walk the board.
 - **English and Dutch, light and dark.**
 - **Self-hosted** in one small Docker container. Games are kept for 30 days
   after the last move.
