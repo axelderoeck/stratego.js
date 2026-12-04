@@ -1,0 +1,155 @@
+<div align="center">
+
+<img src="public/logo.svg" width="112" alt="Fogline logo" />
+
+# Fogline
+
+**Hidden ranks. One banner.** A strategy game for two, played in the browser.
+Deploy forty pieces in secret, probe the enemy lines and take their banner
+before they take yours.
+
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-b14c00?logo=react&logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-6-2a61b1?logo=typescript&logoColor=white" alt="TypeScript 6" />
+  <img src="https://img.shields.io/badge/Vite-8-b14c00?logo=vite&logoColor=white" alt="Vite 8" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-2a61b1?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Node-26-b14c00?logo=nodedotjs&logoColor=white" alt="Node 26" />
+  <img src="https://img.shields.io/badge/SQLite-node%3Asqlite-2a61b1?logo=sqlite&logoColor=white" alt="SQLite" />
+  <img src="https://img.shields.io/badge/PWA-installable-b14c00?logo=pwa&logoColor=white" alt="PWA" />
+  <img src="https://img.shields.io/badge/Docker-self--hosted-2a61b1?logo=docker&logoColor=white" alt="Docker" />
+</p>
+
+</div>
+
+---
+
+## What it is
+
+Fogline is a game of hidden information for two players. Both armies line up on
+a field with two lakes in the middle. You see your own pieces; the enemy's stay
+in the fog until two pieces meet in a fight. Then both are turned over, the
+higher rank wins, and the winner stays revealed.
+
+Bluff with your setup, find the enemy's strong pieces with your weak ones, and
+take the banner. You also win when your opponent has no piece left that can
+move.
+
+There are no accounts and nothing to install: start a game, send the link, and
+play in any browser, on a phone or a laptop. You can add it to your home screen
+if you like.
+
+## How to start
+
+1. Open Fogline, enter your name and choose **New game**.
+2. Send the invite link to your opponent, or tell them the five-letter code.
+3. Both of you deploy your army. The battle starts when both are ready, and the
+   game picks who moves first.
+
+New to this kind of game? **How to play** in the app explains the rules in two
+minutes.
+
+## Features
+
+- **Live games for two.** Moves arrive instantly. Close the tab and come back
+  later: your seat is kept on your device.
+- **Real hidden information.** The server only sends what you may see, so the
+  enemy's ranks cannot be read from the network either.
+- **Quick setup.** Place pieces one by one, swap them around, or fill the rest at
+  random. Your setup is saved while you work on it, and a rematch starts from
+  your last one.
+- **Fights you can follow.** Both pieces are shown face up for a moment, and the
+  losses of both sides are listed beside the board.
+- **Fair play.** A piece cannot shuffle back and forth between two squares
+  forever.
+- **Made for phones,** and just as good on a laptop. Play with the keyboard too:
+  the arrow keys walk the board.
+- **English and Dutch, light and dark.**
+- **Self-hosted** in one small Docker container. Games are kept for 30 days
+  after the last move.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/battle.jpg" width="640" alt="A battle in progress, with the enemy army hidden in fog" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/home.jpg" width="420" alt="The home page in the light theme" />
+  <img src="docs/screenshots/setup-phone.jpg" width="200" alt="Setting up the army on a phone" />
+</p>
+
+## Self-hosting
+
+Fogline runs as one container that serves the app and the game server. Create a
+`docker-compose.yml`:
+
+```yaml
+services:
+  fogline:
+    container_name: fogline
+    image: ghcr.io/axelderoeck/fogline:latest
+    ports:
+      - ${PORT:-3001}:3001
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+    volumes:
+      - ${PATH_APPDATA}:/data
+    restart: unless-stopped
+```
+
+and a `.env` next to it:
+
+```bash
+PATH_APPDATA=/path/to/fogline   # where the games are stored
+PORT=3001                       # the port on your server
+PUID=1000                       # owner of the data folder
+PGID=1000
+```
+
+Then run `docker compose up -d` and open `http://your-server:3001`. The image
+runs on `amd64` and `arm64`, so it works on most NAS devices too.
+
+To play with people outside your home network, put Fogline behind a reverse
+proxy with HTTPS. The proxy has to pass WebSocket connections on `/ws`.
+
+## FAQ
+
+**Do players need an account?**
+No. A game is a link. Whoever opens it first becomes your opponent; after that
+the game is full.
+
+**What if I close the tab or lose my connection?**
+The game waits for you. Open the link again, or pick the game under **Your
+games** on the home page. Your opponent sees you as offline meanwhile.
+
+**Can I switch devices during a game?**
+Not yet. Your seat belongs to the browser you joined with.
+
+**How long are games kept?**
+30 days after the last move. Your name, theme and language stay on your device.
+
+**Can I play against the computer?**
+No, Fogline is a game between two people.
+
+**Can someone cheat by looking at the network traffic?**
+No. The server never sends the rank of a piece you are not allowed to see.
+
+## For developers
+
+You need Node 26 (see `.nvmrc`).
+
+```bash
+npm install
+npm run dev
+```
+
+This starts the app on http://localhost:5173 with the game server on port 3001.
+`npm test`, `npm run typecheck`, `npm run lint` and `npm run build` check and
+build everything; `npm start` runs the production server. `CLAUDE.md` describes
+the architecture, the rules engine and the protocol.
+
+## Disclaimer
+
+Fogline is an original game inspired by classic hidden-rank board games. It is
+not affiliated with or endorsed by the makers of any of them, and it does not use
+their names, artwork or logos.

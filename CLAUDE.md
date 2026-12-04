@@ -1,0 +1,227 @@
+# CLAUDE.md
+
+Guidance for working in this repository. It describes the app as it is now.
+
+## What this is
+
+**Fogline** is a two-player online strategy game of hidden ranks, played in the
+browser. Each player deploys 40 pieces on their four back rows of a 10 by 10
+field with two lakes. You see your own army; enemy pieces stay hidden in the fog
+until they fight. You win by taking the enemy banner, or when your opponent has
+no piece left that can move.
+
+There are no accounts. A game is a 5 character code. The creator sends an invite
+link; whoever opens it first takes the second seat. Each seat has a secret token
+that the browser keeps, so a player can close the tab and come back.
+
+Phone-first (portrait), and it works on tablets and laptops (board left, panel
+right). English and Dutch, light and dark.
+
+Fogline is an original game in the genre of classic hidden-rank board games: its
+own name, logo, art, piece names and look. Never use the name, logo, fonts or
+artwork of an existing board game. The previous version of this repository used
+them; it lives on the `old` branch only and is not to be merged back.
+
+## Stack
+
+React 19, TypeScript, Vite 8, Tailwind CSS 4, shadcn/ui on Base UI, react-router,
+i18next (en/nl), Zustand, vite-plugin-pwa, lucide-react, Barlow and Barlow
+Condensed (Fontsource). The server is Express 5 plus `ws` for WebSockets, with
+SQLite through the built-in `node:sqlite`. Tests with Vitest.
+
+Only `express`, `ws` and `dotenv` are `dependencies`. Every frontend library is a
+`devDependency` because Vite bundles it, which keeps the Docker image small.
+Versions are pinned exactly. TypeScript stays on 6.0.x because typescript-eslint
+does not support 6.1 yet.
+
+## Commands
+
+```bash
+npm run dev         # Vite on 5173 and the API on 3001 together; /api and /ws are proxied
+npm run build       # build the app into dist (with the service worker)
+npm start           # production server: serves dist, the API and /ws on API_PORT
+npm test            # Vitest once; test:watch to keep watching
+npm run typecheck   # app, server and Vite config
+npm run lint        # ESLint
+npm run format      # Prettier
+```
+
+Node 26 is recorded in `.nvmrc`; anything from 22.18 runs the server.
+
+## Architecture
+
+```
+shared/              code used by both sides, no framework
+  data/army.json     the army: kind, strength, count (strongest first)
+  engine/            the rules, pure functions (board, army, setup, moves,
+                     battle, game, view) with tests; testing.ts has test helpers
+  protocol.ts        WebSocket messages, GameView, code alphabet, NAME_MAX
+server/              runs as TypeScript, no build step
+  index.ts           entry: starts the server, closes it on SIGINT/SIGTERM
+  config.ts          env vars (API_PORT, DATA_DIR) and the dist path
+  server.ts          startServer(): HTTP, WebSocket upgrade on /ws, timers
+  app.ts             Express: /api routes, static dist, SPA fallback
+  hub.ts             WebSocket connections: join, actions, per-side broadcasts,
+                     heartbeat
+  rooms.ts           act(): one action on a room (pure); viewOf(): what one
+                     player may see; Rooms: create, join, act on the store
+  messages.ts        parse and check client messages, clean names
+  store.ts           RoomStore: write-through cache over the rooms table
+  db.ts              node:sqlite, versioned forward-only migrations
+src/
+  main.tsx           i18n, CSS, theme sync, service worker, router
+  router/            routes: /, /play/:code, /rules, /settings, 404
+  views/             one component per route
+  components/ui/     shadcn primitives (restyled)
+  components/common/ Panel, PageTitle, Loading, ConfirmButton, SegmentedControl
+  components/brand/  LogoMark, FogMark, the home page field
+  components/game/   Board, PieceToken, setup and battle boards and panels,
+                     PlayerBar, Headline, DuelOverlay, GameOverDialog
+  components/layout/ RootLayout (safe areas, skip link, toaster), AppHeader
+  hooks/             useDocumentTitle, useSeatName
+  stores/            Zustand: settings, game, setup
+  utils/             connection (the WebSocket), seats, api, update, theme,
+                     game helpers, code parsing, cn
+  i18n/              en.json, nl.json, setup
+```
+
+### How a game runs
+
+1. `POST /api/games {name}` creates a room and returns `{code, side: "a", token}`.
+   The app stores the seat in `localStorage` (`fogline:seats`, last 8) and opens
+   `/play/CODE`.
+2. The page opens one WebSocket to `/ws` (`utils/connection.ts`). The server says
+   `hello {version}`; the client sends `join {code, name, token?}`. A token gets
+   the player their own seat back; without one they take seat b if it is free.
+   The server answers `joined {side, token}` and then `state {view}`.
+3. Every change sends each connected player their own `GameView`. Actions:
+   `ready {setup}`, `unready`, `move {from, to}`, `resign`, `rematch`, `ping`.
+4. Errors: `not-found` and `full` end the visit (the page explains why);
+   `invalid`, `setup` and `move` refuse one action, show a toast, and the server
+   resends the state.
+
+The connection reconnects with backoff (0.5 s doubling to 8 s), pings every 25 s,
+and the server drops sockets that miss a heartbeat (30 s).
+
+### Hidden information
+
+The server holds the whole game and only sends what a player may see:
+`boardFor()` hides the kind of every enemy piece until it is revealed by a fight,
+and reveals everything once the game is over. There are no piece ids, so nothing
+can be tracked across views. During setup the client only learns whether the
+opponent is ready; it then draws fog over their whole zone, which leaks nothing
+because a setup always fills all 40 squares.
+
+### Rules (shared/engine)
+
+- Squares 0-99, row by row. Row 0 is side b's back row; side a (the creator)
+  sets up on rows 6-9, side b on rows 0-3. Side b sees the board turned round
+  (`displayIndex`). `squareName` gives map names as side a reads them (A1 is
+  square 90).
+- Lakes: C5, D5, C6, D6 and G5, H5, G6, H6.
+- Pieces move one square straight; scouts run over empty squares and may attack
+  at the end. Mines and the banner never move.
+- Fights: higher strength wins, equal both fall. The spy beats the commander only
+  when the spy attacks. Only the sapper survives attacking a mine. A survivor is
+  revealed.
+- A piece may not move back and forth between the same two squares on more than
+  three turns in a row (`isRepetition`, last three moves per side).
+- The game ends when a banner is taken, when the side to move cannot move (the
+  other side wins), when neither can move (draw), or on resign.
+- Who moves first is random. A rematch starts when both players ask; each gets
+  their previous setup as a starting point.
+
+### Client state
+
+- `stores/settings.ts`: theme, language and name, persisted as `fogline:settings`.
+  Settings are per device on purpose: there are no accounts.
+- `stores/game.ts`: connection status, the current view, a failure, and two move
+  numbers: `seenMove` (last fight shown in the duel overlay) and `baseMove` (moves
+  before this visit or battle are not animated or replayed).
+- `stores/setup.ts`: the setup draft, saved per game as `fogline:draft:CODE`
+  until the battle starts. Pick a kind, then tap squares; tap a placed piece to
+  move, swap or send it back.
+- Battle selection lives in `BattleBoard` state, tied to the move number, so it
+  clears itself when a move comes in.
+
+### Updates
+
+The server tells every connection its version. When it differs from the build the
+page runs, the client updates the service worker and reloads, once per server
+version (`utils/update.ts`), so an installed app never keeps an old build.
+
+## Data and API
+
+- `DATA_DIR/fogline.db` (SQLite). Table `rooms (code, data, updated_at)` holds
+  each room as JSON; `meta` holds the schema version. Migrations live in
+  `server/db.ts`: append a new step, never edit an old one. The room JSON carries
+  `v` (`ROOM_VERSION` in `rooms.ts`); upgrade older shapes in `RoomStore.get`.
+- Rooms untouched for 30 days are removed at start-up and once a day.
+- `GET /api/health` returns `{ok, version}`. `POST /api/games` creates a game.
+  Other `/api` paths answer 404 JSON. WebSocket messages are typed in
+  `shared/protocol.ts`.
+- Hashed files under `/assets` are cached for a year; everything else, including
+  the SPA fallback, is `no-cache`.
+
+## Environment
+
+| Variable       | Default                     | Used by                                       |
+| -------------- | --------------------------- | --------------------------------------------- |
+| `API_PORT`     | `3001`                      | server port (not `PORT`, which tools may set) |
+| `DATA_DIR`     | `./data`, `/data` in Docker | where `fogline.db` lives                      |
+| `PUID`, `PGID` | `1000`                      | Docker entrypoint: owner of `/data`           |
+| `PORT`         | `3001`                      | docker-compose: host port                     |
+| `PATH_APPDATA` | none                        | docker-compose: host folder for `/data`       |
+
+All of them are listed in `.env.example`.
+
+## Deploy
+
+- `Dockerfile`: multi-stage on `node:26-alpine`. The build stage builds `dist`
+  and prunes dev dependencies; the runtime stage holds `package.json`,
+  `node_modules`, `dist`, `server` and `shared`, and runs
+  `node server/index.ts` directly (Node strips the types). Port 3001,
+  `VOLUME /data`, a `HEALTHCHECK` on `/api/health`.
+- `docker-entrypoint.sh` starts as root, chowns `/data` to `PUID:PGID` and drops
+  to that user with `su-exec`.
+- `docker-compose.yml` uses `ghcr.io/axelderoeck/fogline:latest`.
+- `.github/workflows/ci.yml`: typecheck, lint, test and build on every push and
+  pull request.
+- `.github/workflows/docker.yml`: builds amd64 and arm64 on native runners and
+  merges them. A push to `main` publishes `main` and `sha-...`; a `v*` tag
+  publishes `X.Y.Z` and `latest`.
+
+## Conventions
+
+- The server and `shared/` run without a build: relative imports end in `.ts`,
+  JSON is imported `with { type: "json" }`, and `erasableSyntaxOnly` forbids enums,
+  namespaces and parameter properties.
+- The app imports with `@/` (src) and `@shared/` (shared).
+- Every user-facing string is in `src/i18n/en.json` and `nl.json`; a test keeps
+  their keys equal and free of em dashes. Piece kinds, sides and results stay
+  English keys in data; only the display is translated.
+- Design tokens (colors, fonts, radius, shadow, board and army colors) live in
+  `src/index.css`. Components use the tokens, never hex values. Literal colors
+  exist only in `public/*.svg` and the manifest colors in `vite.config.ts`.
+- Tests sit next to the code as `*.test.ts`. Engine, server, stores and utils are
+  covered; trivial UI is not.
+- Commits follow Conventional Commits; releases bump `package.json` and get a
+  `vX.Y.Z` tag.
+
+## Gotchas
+
+- Do not give `.cell` a `container-type` or anything else that creates a stacking
+  context: the arriving piece slides across neighbouring cells and must paint
+  above them.
+- The shadcn CLI cannot resolve `@/` because the root `tsconfig.json` only holds
+  references. It then writes into a literal `@/` folder and installs stray
+  packages (`cn`, `next-themes`). Move the files to `src/components/ui`, point
+  imports at `@/utils/cn`, and uninstall the strays.
+- The app icons were generated once from `public/logo.svg` with
+  `@vite-pwa/assets-generator` (minimal-2023 preset, background `#0b1511`, run
+  outside the project). Regenerate them when the logo changes.
+- `npm audit` reports moderate issues in workbox-build's `glob`/`minimatch`. They
+  only run at build time; the runtime image does not contain them.
+- In dev, a second player needs separate storage: open the game on
+  `http://127.0.0.1:5173` next to `http://localhost:5173`, or use a private
+  window. Same-origin tabs share the seat token and rejoin as the same player.
