@@ -1,73 +1,32 @@
-~*
+# Dependencies
+node_modules
 
-# Editors
-.vscode/
-.idea/
+# Build output
+dist
+dev-dist
+*.tsbuildinfo
 
-# Vagrant
-.vagrant/
+# Env (commit .env.example)
+.env
+.env.local
 
-# Mac/OSX
-.DS_Store
+# Data dir and databases
+/data
+*.db
+*.db-*
 
-# Windows
-Thumbs.db
-
-# Ignore compiled css
-css/
-
-# Sass
-.sass-cache/
-*.css.map
-
-# Jest testing coverage
-coverage/
-
-# ignore node/grunt dependency directories
-node_modules/
-
-# ignore composer vendor directory
-/vendor
-
-# ignore components loaded via Bower
-/bower_components
-
-# ignore jekyll build directory
-/_site
-
-# ignore OS generated files
-ehthumbs.db
-Thumbs.db
-
-# ignore Editor files
-*.sublime-project
-*.sublime-workspace
-*.komodoproject
-
-# ignore log files and databases
+# Logs and coverage
+logs
 *.log
-*.sql
-*.sqlite
+npm-debug.log*
+coverage
 
-# ignore compiled files
-*.com
-*.class
-*.dll
-*.exe
-*.o
-*.so
+# OS and editors
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
 
-# ignore packaged files
-*.7z
-*.dmg
-*.gz
-*.iso
-*.jar
-*.rar
-*.tar
-*.zip
-
-# ignore private/secret files
-*.der
-*.key
-*.pem
+# Machine-specific
+.claude/launch.json
+.claude/settings.local.json
