@@ -23,7 +23,7 @@ describe("translations", () => {
   });
 
   it("never use em dashes", () => {
-    expect(JSON.stringify(en)).not.toContain("—");
-    expect(JSON.stringify(nl)).not.toContain("—");
+    expect(JSON.stringify(en)).not.toContain("\u2014");
+    expect(JSON.stringify(nl)).not.toContain("\u2014");
   });
 });
