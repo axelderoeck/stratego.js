@@ -1,0 +1,12 @@
+services:
+  fogline:
+    container_name: fogline
+    image: ghcr.io/axelderoeck/fogline:latest
+    ports:
+      - ${PORT:-3001}:3001
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+    volumes:
+      - ${PATH_APPDATA}:/data
+    restart: unless-stopped
