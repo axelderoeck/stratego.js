@@ -148,7 +148,10 @@ forgets. It asks on load, every minute and when the page comes back into view.
 The server holds the whole game and only sends what a player may see:
 `boardFor()` hides the kind of every enemy piece until it is revealed by a fight,
 and reveals everything once the game is over. There are no piece ids, so nothing
-can be tracked across views. During setup the client only learns whether the
+can be tracked across views, and nothing says whether a hidden piece has moved:
+remembering that is part of the game. `boardFor()` builds each piece's view
+field by field, so nothing else a stored piece carries reaches the player
+(rooms from older versions still mark the pieces that moved). During setup the client only learns whether the
 opponent is ready; it then draws fog over their whole zone, which leaks nothing
 because a setup always fills all 40 squares.
 

@@ -22,14 +22,12 @@ interface PieceTokenProps {
   side: Side;
   /** null for an enemy piece you cannot see. */
   kind: PieceKind | null;
-  /** A hidden piece that has moved, so it is neither a mine nor the banner. */
-  moved?: boolean;
   /** Accessible name. Leave it out when the surrounding control already names the piece. */
   label?: string;
   className?: string;
 }
 
-export function PieceToken({ side, kind, moved = false, label, className }: PieceTokenProps) {
+export function PieceToken({ side, kind, label, className }: PieceTokenProps) {
   const Icon = kind ? SYMBOLS[kind] : undefined;
   const Badge = kind ? BADGES[kind] : undefined;
   return (
@@ -41,10 +39,7 @@ export function PieceToken({ side, kind, moved = false, label, className }: Piec
       aria-hidden={label ? undefined : true}
     >
       {!kind ? (
-        <>
-          <FogMark className="token-fog" />
-          {moved && <span className="token-moved" />}
-        </>
+        <FogMark className="token-fog" />
       ) : Icon ? (
         <Icon className="token-icon" strokeWidth={2.25} />
       ) : (

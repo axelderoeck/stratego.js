@@ -13,14 +13,14 @@ function must(state: GameState, side: "a" | "b", from: string, to: string) {
 }
 
 describe("startGame", () => {
-  it("puts both armies on the board, hidden and unmoved", () => {
+  it("puts both armies on the board, hidden", () => {
     const setups = {
       a: randomFill(CLASSIC, "a", [], seeded(1)),
       b: randomFill(CLASSIC, "b", [], seeded(2)),
     };
     const state = startGame(CLASSIC, setups, "b");
     expect(state.board.filter(Boolean)).toHaveLength(80);
-    expect(state.board.every((p) => !p || (!p.revealed && !p.moved))).toBe(true);
+    expect(state.board.every((p) => !p || !p.revealed)).toBe(true);
     expect(state.turn).toBe("b");
     expect(state.result).toBeNull();
   });
@@ -51,7 +51,7 @@ describe("play", () => {
       "E3",
     );
     expect(state.board[at("E2")]).toBeNull();
-    expect(state.board[at("E3")]).toMatchObject({ kind: "captain", moved: true, revealed: false });
+    expect(state.board[at("E3")]).toEqual({ side: "a", kind: "captain", revealed: false });
     expect(state.turn).toBe("b");
     expect(state.lastMove).toEqual({
       side: "a",

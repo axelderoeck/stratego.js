@@ -83,7 +83,7 @@ export function Board({
           ? t("board.own", { square: name, piece: t(`pieces.${piece.kind}`) })
           : piece.kind
             ? t("board.enemyKnown", { square: name, piece: t(`pieces.${piece.kind}`) })
-            : t(piece.moved ? "board.enemyMoved" : "board.enemy", { square: name }),
+            : t("board.enemy", { square: name }),
     ];
     if (square === selected) parts.push(t("board.selected"));
     if (targets.includes(square)) parts.push(t(piece ? "board.canAttack" : "board.canMove"));
@@ -155,7 +155,7 @@ export function Board({
                 data-arrive={arriving ? "" : undefined}
                 style={arriving ? slide(field, arriving, viewer) : undefined}
               >
-                <PieceToken side={piece.side} kind={piece.kind} moved={piece.moved} />
+                <PieceToken side={piece.side} kind={piece.kind} />
               </span>
             )}
             {col(shown) === 0 && (

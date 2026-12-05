@@ -23,8 +23,6 @@ export interface Piece {
   kind: PieceKind;
   /** Shown to the opponent since it fought. */
   revealed: boolean;
-  /** Has moved at least once, so it is neither a mine nor the banner. */
-  moved: boolean;
 }
 
 /** Every square of the field; null is empty (blocked squares always are). */

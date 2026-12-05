@@ -20,7 +20,7 @@ export function startGame(field: Field, setups: Record<Side, Placement[]>, first
   const board: Board = Array.from({ length: squareCount(field) }, () => null);
   for (const side of ["a", "b"] as const) {
     for (const { square, kind } of setups[side]) {
-      board[square] = { side, kind, revealed: false, moved: false };
+      board[square] = { side, kind, revealed: false };
     }
   }
   const recent = { a: [], b: [] };
@@ -58,22 +58,21 @@ export function play(
 
   const board = [...state.board];
   const fallen = { a: [...state.fallen.a], b: [...state.fallen.b] };
-  const mover = { ...piece, moved: true };
   const defender = board[to];
   let battle: Battle | null = null;
   let result: GameResult | null = null;
 
   board[from] = null;
   if (!defender) {
-    board[to] = mover;
+    board[to] = piece;
   } else {
-    const outcome = fight(mover.kind, defender.kind);
-    battle = { attacker: mover.kind, defender: defender.kind, outcome };
+    const outcome = fight(piece.kind, defender.kind);
+    battle = { attacker: piece.kind, defender: defender.kind, outcome };
     if (outcome !== "defender") fallen[defender.side].push(defender.kind);
-    if (outcome !== "attacker") fallen[side].push(mover.kind);
+    if (outcome !== "attacker") fallen[side].push(piece.kind);
     board[to] =
       outcome === "attacker"
-        ? { ...mover, revealed: true }
+        ? { ...piece, revealed: true }
         : outcome === "defender"
           ? { ...defender, revealed: true }
           : null;

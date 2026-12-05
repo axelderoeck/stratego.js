@@ -552,18 +552,6 @@
     opacity: 0.5;
   }
 
-  /* A hidden enemy piece that has moved: so not a mine or the banner. */
-  .token-moved {
-    position: absolute;
-    top: 9%;
-    right: 9%;
-    width: 16cqi;
-    height: 16cqi;
-    border-radius: 9999px;
-    background: var(--ink);
-    opacity: 0.85;
-  }
-
   .cell[data-selected] .token {
     transform: translateY(-6%);
     outline: 3px solid var(--mark);

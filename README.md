@@ -155,6 +155,10 @@ Not yet. Your seat belongs to the browser you joined with.
 30 days after the last move. Your name, theme, language, map and time per move
 stay on your device.
 
+**Why does the board not show which enemy pieces have moved?**
+Remembering that is part of the game: a piece that moved is never a mine or the
+banner. The server does not send it either.
+
 **Do the maps change the rules?**
 No. Every field is ten squares wide and each army sets up on its own four back
 rows. A map changes the landscape, where the blocked squares are and, on some

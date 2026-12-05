@@ -3,20 +3,19 @@ import type { PieceKind, PieceView, Side } from "@shared/engine";
 import { PieceToken } from "@/components/game/PieceToken";
 import { useSettings } from "@/stores/settings";
 
-const piece = (side: Side, kind: PieceKind | null, moved = false): PieceView => ({
+const piece = (side: Side, kind: PieceKind | null): PieceView => ({
   side,
   kind,
   revealed: kind !== null,
-  moved,
 });
-const fog = (moved = false) => piece("b", null, moved);
+const fog = () => piece("b", null);
 const own = (kind: PieceKind) => piece("a", kind);
 
 /** A corner of a battlefield for the home page: your army facing the fog. */
 // prettier-ignore
 const FIELD: (PieceView | null)[] = [
-  fog(), fog(true), null, fog(), fog(),
-  null, fog(), piece("b", "scout", true), fog(true), null,
+  fog(), fog(), null, fog(), fog(),
+  null, fog(), piece("b", "scout"), fog(), null,
   own("captain"), null, null, own("scout"), own("sapper"),
   own("mine"), own("banner"), own("mine"), own("general"), own("commander"),
 ];
@@ -35,7 +34,7 @@ export function HeroField() {
         <div key={index} className="cell">
           {item && (
             <span className="piece">
-              <PieceToken side={item.side} kind={item.kind} moved={item.moved} />
+              <PieceToken side={item.side} kind={item.kind} />
             </span>
           )}
         </div>

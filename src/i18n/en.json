@@ -251,7 +251,6 @@
     "label": "Battlefield",
     "own": "{{square}}, your {{piece}}",
     "enemy": "{{square}}, hidden enemy piece",
-    "enemyMoved": "{{square}}, hidden enemy piece that has moved",
     "enemyKnown": "{{square}}, enemy {{piece}}",
     "selected": "selected",
     "canMove": "move here",
@@ -307,7 +306,7 @@
     },
     "reading": {
       "title": "Reading the board",
-      "text": "A dot on a hidden enemy piece means it has moved, so it is not a mine or the banner. Pieces that fought stay revealed. The last move is marked on the board."
+      "text": "Enemy pieces stay in the fog until they fight, and pieces that fought stay revealed. The last move is marked on the board. The board does not show which hidden pieces have moved: remember it yourself, because a piece that moved is never a mine or the banner."
     },
     "time": {
       "title": "Time per move",

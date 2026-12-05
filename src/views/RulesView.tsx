@@ -81,7 +81,6 @@ export function RulesView() {
             {key === "reading" && (
               <div className="flex gap-3" aria-hidden="true">
                 <PieceToken side="b" kind={null} className="size-10" />
-                <PieceToken side="b" kind={null} moved className="size-10" />
                 <PieceToken side="b" kind="scout" className="size-10" />
               </div>
             )}

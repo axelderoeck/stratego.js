@@ -9,12 +9,19 @@ describe("boardFor", () => {
   it("hides enemy pieces that have not fought", () => {
     const view = boardFor(board, "a");
     expect(view[at("A1")]?.kind).toBe("spy");
-    expect(view[at("A10")]).toEqual({ side: "b", kind: null, revealed: false, moved: false });
+    expect(view[at("A10")]).toEqual({ side: "b", kind: null, revealed: false });
     expect(view[at("B10")]?.kind).toBe("scout");
   });
 
   it("hides the other side from player b too", () => {
     expect(boardFor(board, "b")[at("A1")]?.kind).toBeNull();
+  });
+
+  it("never tells whether a hidden piece moved", () => {
+    // Rooms saved by older versions still mark the pieces that moved.
+    const old = [...board];
+    old[at("A10")] = { ...old[at("A10")]!, moved: true } as (typeof old)[number];
+    expect(boardFor(old, "a")[at("A10")]).toEqual({ side: "b", kind: null, revealed: false });
   });
 
   it("shows everything once the game is over", () => {

@@ -56,12 +56,12 @@ export const piecesLeft = (view: GameView, side: Side) => ARMY_SIZE - view.falle
 export function setupBoard(field: Field, you: Side, placements: Placement[], enemyReady: boolean) {
   const board: (PieceView | null)[] = Array(squareCount(field)).fill(null);
   for (const { square, kind } of placements) {
-    board[square] = { side: you, kind, revealed: false, moved: false };
+    board[square] = { side: you, kind, revealed: false };
   }
   if (enemyReady) {
     const enemy = otherSide(you);
     for (const square of zoneSquares(field, enemy)) {
-      board[square] = { side: enemy, kind: null, revealed: false, moved: false };
+      board[square] = { side: enemy, kind: null, revealed: false };
     }
   }
   return board;

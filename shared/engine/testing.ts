@@ -15,7 +15,7 @@ export function boardWith(
 ): Board {
   const board: Board = Array.from({ length: squareCount(field) }, () => null);
   for (const [name, [side, kind]] of Object.entries(pieces)) {
-    board[at(name, field)] = { side, kind, revealed: false, moved: false };
+    board[at(name, field)] = { side, kind, revealed: false };
   }
   return board;
 }

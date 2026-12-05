@@ -251,7 +251,6 @@
     "label": "Slagveld",
     "own": "{{square}}, jouw {{piece}}",
     "enemy": "{{square}}, verborgen vijandelijk stuk",
-    "enemyMoved": "{{square}}, verborgen vijandelijk stuk dat al bewoog",
     "enemyKnown": "{{square}}, vijandelijke {{piece}}",
     "selected": "geselecteerd",
     "canMove": "hierheen gaan",
@@ -307,7 +306,7 @@
     },
     "reading": {
       "title": "Het bord lezen",
-      "text": "Een stip op een verborgen vijandelijk stuk betekent dat het al bewoog, dus het is geen mijn of vaandel. Stukken die vochten blijven onthuld. De laatste zet is gemarkeerd op het bord."
+      "text": "Vijandelijke stukken blijven in de mist tot ze vechten, en stukken die vochten blijven onthuld. De laatste zet is gemarkeerd op het bord. Het bord toont niet welke verborgen stukken al bewogen: onthoud het zelf, want een stuk dat bewoog is nooit een mijn of vaandel."
     },
     "time": {
       "title": "Tijd per zet",
