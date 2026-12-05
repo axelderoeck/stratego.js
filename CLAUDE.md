@@ -131,7 +131,8 @@ src/
                      Headline, FullscreenButton, DuelOverlay, GameOverDialog
   components/templates/ saved setups: TemplatePreview, TemplateNameField,
                      LoadTemplate and SaveTemplate (buttons with dialogs)
-  components/maps/   Obstacles (the blocked areas on a board), MapPreview,
+  components/maps/   Obstacles (the blocked areas on a board), Scenery (more
+                     of them beside the field in a game), MapPreview,
                      MapPicker (the home page choice and its dialog)
   components/army/   ArmyPicker (the home page rules and their dialog),
                      ArmyTable (an army with ranks and abilities), ArmyInfo
@@ -144,6 +145,7 @@ src/
   utils/             connection (the shared connection on a browser
                      WebSocket), seats (localStorage), api, update, theme, cn
   i18n/              en.json, nl.json, setup
+  data/scenery.json  where the scenery lies beside the field
   index.css          design tokens, the board, obstacle patterns, game layout
   maps.css           the palette of every map style
 ```
@@ -320,6 +322,16 @@ in `index.css`:
   field has no frame, only a thin line. Everything with text (the headline,
   both bars, the panels, the info row) sits on a card, so it reads on every
   map.
+- `Scenery` puts more of the map's blocked areas on that ground: lakes,
+  groves, rocks, ice, lava or craters, drawn by the same `.obstacle` rules in
+  organic shapes. It covers the board's grid area; one side box lies left of
+  the field and one right of the column (`--beside`), each as wide as the
+  field and a container, so the patterns (in `cqi`) match the field's.
+  `data/scenery.json` places the features in percent of the field (distance
+  out, from the top, size); every map turns the arrangement its own way
+  round (flipped, sides swapped). On a phone both sides fall off the screen;
+  `overflow-x: clip` on the scene cuts them off without breaking the sticky
+  board.
 - `GameScreen` sets `--rows` from the map, and the board's width follows it:
   a longer field makes a narrower board, so it still fits the height.
 - Portrait: head, enemy bar, board, your bar, panel, stacked, with ground
@@ -483,10 +495,11 @@ All of them are listed in `.env.example`.
   it runs, the store's cache wins over the database.
 - `--header-height` in `index.css` must match the header (h-14 plus its
   border plus the top safe area). The game layout sizes the board from it.
-- The vignette of the game scene is a fixed `::before`; `.game-layout` sits
-  above it with `z-index: 1`. Put new game content inside the layout, and
-  text on a card: the ground changes with every map and theme, so text
-  straight on it cannot keep its contrast.
+- `.game-layout` is its own stacking context (`isolation: isolate`): the
+  scenery (`z-index: -2`) and the vignette (its fixed `::before`, `-1`) paint
+  behind its cards. Put new game content inside the layout, and text on a
+  card: the ground changes with every map and theme, so text straight on it
+  cannot keep its contrast.
 - Do not give `.cell` a `container-type` or anything else that creates a stacking
   context: the arriving piece slides across neighbouring cells and must paint
   above them.

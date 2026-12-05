@@ -233,7 +233,8 @@
   /*
    * The game page. The map's ground fills it edge to edge, a shade darker than
    * the field and with contour lines, as on a survey map, so the map goes on
-   * beyond the squares you play on. GameScreen sets the map style on it.
+   * beyond the squares you play on. GameScreen sets the map style on it. The
+   * scenery may reach past the screen; the page cuts it off there.
    */
   .game-scene {
     /* Rows of the map's field (set by GameScreen); the field is always 10 wide. */
@@ -246,6 +247,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
+    overflow-x: clip;
     padding: 0 max(0.5rem, env(safe-area-inset-right)) env(safe-area-inset-bottom)
       max(0.5rem, env(safe-area-inset-left));
     background-color: var(--terrain);
@@ -262,14 +264,6 @@
       );
   }
 
-  .game-scene::before {
-    position: fixed;
-    inset: 0;
-    background: radial-gradient(ellipse at 50% 50%, transparent 50%, var(--terrain-fog));
-    content: "";
-    pointer-events: none;
-  }
-
   :root:fullscreen .game-scene {
     padding-top: env(safe-area-inset-top);
   }
@@ -282,12 +276,15 @@
   .game-layout {
     /* Ground between the field and its neighbours, where the field draws its edge. */
     --board-edge: 0.25rem;
+    /* What stands right of the field before the ground goes on: the column. */
+    --beside: 0rem;
     /* The height below the header; the visible height follows the iOS note on html. */
     --stage-height: calc(
       100dvh + env(safe-area-inset-top) - var(--header-height) - env(safe-area-inset-bottom) - 1rem
     );
     position: relative;
-    z-index: 1;
+    /* Keeps the scenery and the vignette behind the cards. */
+    isolation: isolate;
     display: grid;
     grid-template-areas: "head" "enemy" "board" "you" "panel";
     gap: 0.75rem;
@@ -296,6 +293,16 @@
     max-width: max(20rem, calc((var(--stage-height) - 17rem) * 10 / var(--rows)));
     margin-inline: auto;
     padding-block: 0.5rem;
+  }
+
+  /* The ground darkens toward the edges of the screen, scenery included. */
+  .game-layout::before {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(ellipse at 50% 50%, transparent 50%, var(--terrain-fog));
+    content: "";
+    pointer-events: none;
   }
 
   /* On a phone the map shows above and below the field too. */
@@ -311,8 +318,44 @@
     box-shadow: 0 0 0 1px color-mix(in oklab, var(--field-ink) 35%, transparent);
   }
 
+  /*
+   * Scenery: more of the map's blocked areas on the ground beside the field
+   * (Scenery.tsx). It covers the board's grid area, and each side is a box as
+   * wide as the field, left of it and right of the column, so the patterns
+   * (in cqi) match the field's. On a phone both sides fall off the screen.
+   */
+  .scenery {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    grid-area: board;
+    pointer-events: none;
+  }
+
+  .scenery-side {
+    position: absolute;
+    inset-block: 0;
+    width: 100%;
+    container-type: inline-size;
+  }
+
+  .scenery-side[data-at="start"] {
+    right: 100%;
+  }
+
+  .scenery-side[data-at="end"] {
+    left: calc(100% + var(--beside));
+  }
+
+  .scenery .obstacle {
+    padding: 0;
+  }
+
   @media (orientation: landscape) and (min-width: 40rem) {
     .game-layout {
+      --column: clamp(18rem, 30vw, 24rem);
+      --column-gap: 1.25rem;
+      --beside: calc(var(--column-gap) + var(--column));
       grid-template-areas:
         "board enemy"
         "board head"
@@ -330,10 +373,10 @@
             )
           )
         )
-        clamp(18rem, 30vw, 24rem);
+        var(--column);
       grid-template-rows: auto auto 1fr auto;
       justify-content: center;
-      column-gap: 1.25rem;
+      column-gap: var(--column-gap);
       max-width: none;
     }
 

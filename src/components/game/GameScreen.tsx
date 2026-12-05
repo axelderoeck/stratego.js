@@ -12,14 +12,15 @@ import { InvitePanel } from "@/components/game/InvitePanel";
 import { PlayerBar } from "@/components/game/PlayerBar";
 import { SetupBoard } from "@/components/game/SetupBoard";
 import { SetupPanel } from "@/components/game/SetupPanel";
+import { Scenery } from "@/components/maps/Scenery";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 /**
  * One game, sized to the screen: the board between both players with the
  * panel below it on a phone, the board at full height with a column beside
- * it in landscape. The map's ground fills the page around it (.game-scene);
- * everything with text sits on a card so it reads on any map. The grid areas
- * live in index.css (.game-layout).
+ * it in landscape. The map's ground fills the page around it (.game-scene),
+ * with scenery beside the field; everything with text sits on a card so it
+ * reads on any map. The grid areas live in index.css (.game-layout).
  */
 export function GameScreen({ view }: { view: GameView }) {
   const { t } = useTranslation();
@@ -37,6 +38,7 @@ export function GameScreen({ view }: { view: GameView }) {
       style={{ "--rows": map.field.rows } as CSSProperties}
     >
       <div className="game-layout">
+        <Scenery map={map} />
         <div className="flex min-w-0 flex-col gap-3 [grid-area:head]">
           <div className="flex items-start gap-3 rounded-2xl border bg-card p-3 shadow-card">
             <Headline view={view} className="min-w-0 flex-1" />
