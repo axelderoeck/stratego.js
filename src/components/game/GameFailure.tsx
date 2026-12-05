@@ -13,7 +13,7 @@ export function GameFailure({ failure }: { failure: Failure }) {
   const title = t(full ? "game.fullTitle" : "game.notFoundTitle");
   useDocumentTitle(title);
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-20 text-center">
+    <div className="mx-auto flex max-w-md flex-col items-center gap-4 px-4 py-20 text-center">
       <span className="grid size-16 place-items-center rounded-2xl bg-accent text-primary">
         <Icon className="size-8" aria-hidden="true" />
       </span>

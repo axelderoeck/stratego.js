@@ -230,7 +230,47 @@
     display: none;
   }
 
-  :root:fullscreen .app-shell[data-route="game"] main {
+  /*
+   * The game page. The map's ground fills it edge to edge, a shade darker than
+   * the field and with contour lines, as on a survey map, so the map goes on
+   * beyond the squares you play on. GameScreen sets the map style on it.
+   */
+  .game-scene {
+    /* Rows of the map's field (set by GameScreen); the field is always 10 wide. */
+    --rows: 10;
+    /* A step darker than the field on every map, light or dark. */
+    --terrain: oklch(from var(--field) calc(l - 0.08) c h);
+    --terrain-line: color-mix(in oklab, var(--frame) 16%, transparent);
+    /* The ground darkens toward the edges of the screen. */
+    --terrain-fog: color-mix(in oklab, var(--frame) 35%, transparent);
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 0 max(0.5rem, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(0.5rem, env(safe-area-inset-left));
+    background-color: var(--terrain);
+    background-image:
+      repeating-radial-gradient(
+        circle at 6% 10%,
+        transparent 0 46px,
+        var(--terrain-line) 46px 48px
+      ),
+      repeating-radial-gradient(
+        circle at 94% 90%,
+        transparent 0 62px,
+        var(--terrain-line) 62px 64px
+      );
+  }
+
+  .game-scene::before {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, transparent 50%, var(--terrain-fog));
+    content: "";
+    pointer-events: none;
+  }
+
+  :root:fullscreen .game-scene {
     padding-top: env(safe-area-inset-top);
   }
 
@@ -240,26 +280,35 @@
    * enemy at the top and you at the bottom, like the armies on the board.
    */
   .game-layout {
-    /* Rows of the map's field (set by GameScreen); the field is always 10 wide. */
-    --rows: 10;
+    /* Ground between the field and its neighbours, where the field draws its edge. */
+    --board-edge: 0.25rem;
     /* The height below the header; the visible height follows the iOS note on html. */
     --stage-height: calc(
       100dvh + env(safe-area-inset-top) - var(--header-height) - env(safe-area-inset-bottom) - 1rem
     );
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-areas: "head" "enemy" "board" "you" "panel";
     gap: 0.75rem;
     width: 100%;
     /* On a short screen, keep the headline, both players and the board in view. */
-    max-width: max(20rem, calc((var(--stage-height) - 13rem) * 10 / var(--rows)));
+    max-width: max(20rem, calc((var(--stage-height) - 17rem) * 10 / var(--rows)));
     margin-inline: auto;
     padding-block: 0.5rem;
   }
 
+  /* On a phone the map shows above and below the field too. */
   .game-board {
     grid-area: board;
-    /* Room for the frame, which the board draws as a shadow. */
-    padding: 0.375rem;
+    margin-block: 0.5rem;
+    padding: var(--board-edge);
+  }
+
+  /* The field on the map: no frame, its grid simply ends in a line. */
+  .game-board .board {
+    border-radius: 0.25rem;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--field-ink) 35%, transparent);
   }
 
   @media (orientation: landscape) and (min-width: 40rem) {
@@ -269,9 +318,18 @@
         "board head"
         "board panel"
         "board you";
-      /* As wide as the field may be to fit the height; the frame does not scale. */
+      /* As wide as the field may be to fit the height; the edge does not scale. */
       grid-template-columns:
-        minmax(0, max(16rem, calc((var(--stage-height) - 0.75rem) * 10 / var(--rows) + 0.75rem)))
+        minmax(
+          0,
+          max(
+            16rem,
+            calc(
+              (var(--stage-height) - 2 * var(--board-edge)) * 10 / var(--rows) + 2 *
+                var(--board-edge)
+            )
+          )
+        )
         clamp(18rem, 30vw, 24rem);
       grid-template-rows: auto auto 1fr auto;
       justify-content: center;
@@ -284,6 +342,7 @@
       position: sticky;
       top: calc(var(--header-height) + 0.5rem);
       align-self: start;
+      margin-block: 0;
     }
   }
 

@@ -17,7 +17,9 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 /**
  * One game, sized to the screen: the board between both players with the
  * panel below it on a phone, the board at full height with a column beside
- * it in landscape. The grid areas live in index.css (.game-layout).
+ * it in landscape. The map's ground fills the page around it (.game-scene);
+ * everything with text sits on a card so it reads on any map. The grid areas
+ * live in index.css (.game-layout).
  */
 export function GameScreen({ view }: { view: GameView }) {
   const { t } = useTranslation();
@@ -28,41 +30,48 @@ export function GameScreen({ view }: { view: GameView }) {
   useDocumentTitle(yourTurn ? t("game.headline.yourTurn") : t("game.code", { code: view.code }));
 
   return (
-    <div className="game-layout" style={{ "--rows": map.field.rows } as CSSProperties}>
-      <div className="flex min-w-0 flex-col gap-3 [grid-area:head]">
-        <div className="flex items-start gap-3">
-          <Headline view={view} className="min-w-0 flex-1" />
-          <FullscreenButton />
+    <div
+      className="game-scene"
+      data-map-style={map.style}
+      data-obstacle={map.obstacle}
+      style={{ "--rows": map.field.rows } as CSSProperties}
+    >
+      <div className="game-layout">
+        <div className="flex min-w-0 flex-col gap-3 [grid-area:head]">
+          <div className="flex items-start gap-3 rounded-2xl border bg-card p-3 shadow-card">
+            <Headline view={view} className="min-w-0 flex-1" />
+            <FullscreenButton />
+          </div>
+          {setup && !view.seats[enemy].taken && <InvitePanel code={view.code} />}
         </div>
-        {setup && !view.seats[enemy].taken && <InvitePanel code={view.code} />}
-      </div>
-      <PlayerBar view={view} side={enemy} className="[grid-area:enemy]" />
-      <div className="game-board">
-        {setup ? <SetupBoard view={view} /> : <BattleBoard view={view} />}
-      </div>
-      <PlayerBar view={view} side={view.you} className="[grid-area:you]" />
-      <div className="@container flex min-w-0 flex-col gap-3 [grid-area:panel]">
-        {setup ? <SetupPanel view={view} /> : <BattlePanel view={view} />}
-        {setup && !view.setup && view.deadline !== null && (
-          <p className="text-sm text-muted-foreground">{t("game.setup.timeNote")}</p>
-        )}
-        <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-          <p className="flex items-center gap-2">
-            <MapIcon className="size-4 shrink-0" aria-hidden="true" />
-            {t("maps.playing", { name: t(`maps.names.${map.id}`) })}
-          </p>
-          {view.bot ? (
-            <p className="flex items-center gap-2">
-              <Bot className="size-4 shrink-0" aria-hidden="true" />
-              {t("bot.noClock")}
-            </p>
-          ) : (
-            <p className="flex items-center gap-2">
-              <Hourglass className="size-4 shrink-0" aria-hidden="true" />
-              {t("time.perMove", { count: view.days })}
-            </p>
-          )}
-          {!sameArmy(view.army, CLASSIC_ARMY) && <ArmyInfo army={view.army} />}
+        <PlayerBar view={view} side={enemy} className="[grid-area:enemy]" />
+        <div className="game-board">
+          {setup ? <SetupBoard view={view} /> : <BattleBoard view={view} />}
+        </div>
+        <PlayerBar view={view} side={view.you} className="[grid-area:you]" />
+        <div className="@container flex min-w-0 flex-col gap-3 [grid-area:panel]">
+          {setup ? <SetupPanel view={view} /> : <BattlePanel view={view} />}
+          <div className="flex flex-col gap-2 rounded-xl border bg-card px-3 py-2.5 text-sm text-muted-foreground shadow-card">
+            {setup && !view.setup && view.deadline !== null && <p>{t("game.setup.timeNote")}</p>}
+            <div className="flex flex-wrap gap-x-5 gap-y-1">
+              <p className="flex items-center gap-2">
+                <MapIcon className="size-4 shrink-0" aria-hidden="true" />
+                {t("maps.playing", { name: t(`maps.names.${map.id}`) })}
+              </p>
+              {view.bot ? (
+                <p className="flex items-center gap-2">
+                  <Bot className="size-4 shrink-0" aria-hidden="true" />
+                  {t("bot.noClock")}
+                </p>
+              ) : (
+                <p className="flex items-center gap-2">
+                  <Hourglass className="size-4 shrink-0" aria-hidden="true" />
+                  {t("time.perMove", { count: view.days })}
+                </p>
+              )}
+              {!sameArmy(view.army, CLASSIC_ARMY) && <ArmyInfo army={view.army} />}
+            </div>
+          </div>
         </div>
       </div>
     </div>

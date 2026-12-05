@@ -16,7 +16,7 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive text-destructive-foreground shadow-[0_2px_0_color-mix(in_oklch,var(--destructive),black_25%)] hover:brightness-[1.08]",
         "destructive-outline":
-          "border-destructive/45 bg-transparent text-destructive hover:bg-destructive/10",
+          "border-destructive/45 bg-card text-destructive hover:bg-[color-mix(in_oklch,var(--destructive)_10%,var(--card))]",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

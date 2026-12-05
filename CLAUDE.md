@@ -40,10 +40,11 @@ There are no accounts. A game is a 5 character code. The creator sends an invite
 link; whoever opens it first takes the second seat. Each seat has a secret token
 that the browser keeps, so a player can close the tab and come back.
 
-Phone-first (portrait). A game fills the screen: in landscape (tablets,
-laptops) the board is as tall as the screen with a column beside it, and a
-full screen button hides the browser and the app header where the browser
-allows it. English and Dutch, light and dark.
+Phone-first (portrait). A game fills the screen, with the map's ground
+running on around the board. In landscape (tablets, laptops) the board is as
+tall as the screen with a column beside it, and a full screen button hides
+the browser and the app header where the browser allows it. English and
+Dutch, light and dark.
 
 Fogline is an original game in the genre of classic hidden-rank board games: its
 own name, logo, art, piece names and look. Never use the name, logo, fonts or
@@ -309,22 +310,31 @@ the fog covers the empty squares of a smaller army too.
 
 ### Game layout
 
-`GameScreen` places five areas (head, enemy, board, you, panel) on the grid
-`.game-layout` in `index.css`:
+`GameScreen` draws the game page, `.game-scene`, and places five areas
+(head, enemy, board, you, panel) on the grid `.game-layout` inside it, both
+in `index.css`:
 
+- The scene carries the map style, so the map's ground fills the page around
+  the field: a shade darker than the field (`--terrain`, in relative color
+  syntax), with contour lines and a vignette toward the screen edges. The
+  field has no frame, only a thin line. Everything with text (the headline,
+  both bars, the panels, the info row) sits on a card, so it reads on every
+  map.
 - `GameScreen` sets `--rows` from the map, and the board's width follows it:
   a longer field makes a narrower board, so it still fits the height.
-- Portrait: head, enemy bar, board, your bar, panel, stacked. The width is
-  capped so the headline, both bars and the board fit on a short screen.
+- Portrait: head, enemy bar, board, your bar, panel, stacked, with ground
+  above and below the board. The width is capped so the headline, both bars
+  and the board fit on a short screen.
 - Landscape from 40rem wide: the board on the left, `--stage-height` tall
   (the screen below the header), sticky so it stays in view when the column
   is longer than the screen. The column has the enemy bar at the top and your
   bar at the bottom, level with the board's edges, and the head and panel in
   between.
 - `.app-shell` holds `--header-height`. `RootLayout` marks the game route
-  with `data-route="game"` and gives it thin margins. In full screen
-  (`:root:fullscreen`) the game route hides the header and the height goes
-  to the board.
+  with `data-route="game"` and leaves its padding to the scene, which keeps
+  the side and bottom safe areas. In full screen (`:root:fullscreen`) the
+  game route hides the header, the scene takes the top safe area and the
+  height goes to the board.
 - `useFullscreen` toggles full screen on the whole document, so dialogs and
   toasts stay visible. `FullscreenButton` hides itself where the browser does
   not allow it (iPhone) and leaves full screen when the game unmounts.
@@ -473,6 +483,10 @@ All of them are listed in `.env.example`.
   it runs, the store's cache wins over the database.
 - `--header-height` in `index.css` must match the header (h-14 plus its
   border plus the top safe area). The game layout sizes the board from it.
+- The vignette of the game scene is a fixed `::before`; `.game-layout` sits
+  above it with `z-index: 1`. Put new game content inside the layout, and
+  text on a card: the ground changes with every map and theme, so text
+  straight on it cannot keep its contrast.
 - Do not give `.cell` a `container-type` or anything else that creates a stacking
   context: the arriving piece slides across neighbouring cells and must paint
   above them.

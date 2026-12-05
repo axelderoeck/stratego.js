@@ -14,7 +14,7 @@ const scrollKey = (location: Location) =>
 /** Header and page area, inside the safe areas of a notched phone. */
 export function RootLayout() {
   const { t } = useTranslation();
-  // A game fills the screen, so its page has thinner margins.
+  // A game draws its own page: the map's ground fills it, safe areas included (GameScreen).
   const game = useMatch("/play/:code") !== null;
   return (
     <div
@@ -33,9 +33,8 @@ export function RootLayout() {
         tabIndex={-1}
         className={cn(
           "flex w-full flex-1 flex-col outline-none",
-          game
-            ? "pr-[max(0.5rem,env(safe-area-inset-right))] pb-[env(safe-area-inset-bottom)] pl-[max(0.5rem,env(safe-area-inset-left))]"
-            : "pr-[max(1rem,env(safe-area-inset-right))] pb-[max(2rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]",
+          !game &&
+            "pr-[max(1rem,env(safe-area-inset-right))] pb-[max(2rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]",
         )}
       >
         <Outlet />
