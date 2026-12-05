@@ -54,6 +54,14 @@ export const removeSelected = (draft: Draft): Draft => ({
   selected: null,
 });
 
+/** Send every piece back to the tray. */
+export const clearDraft = (draft: Draft): Draft => ({
+  ...draft,
+  placements: [],
+  picked: null,
+  selected: null,
+});
+
 /** Put the rest of the army on the free squares at random. */
 export const fillDraft = (draft: Draft, random = Math.random): Draft => ({
   ...draft,

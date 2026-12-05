@@ -3,6 +3,7 @@ import { Check, Shuffle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { COLS, MAPS, RANDOM_MAP, mapOf } from "@shared/engine";
 import type { GameMap } from "@shared/engine";
+import { TILE } from "@/components/common/tile";
 import { MapPreview } from "@/components/maps/MapPreview";
 import {
   Dialog,
@@ -17,9 +18,6 @@ const GROUPS = [
   { key: "classic", maps: MAPS.filter((map) => !map.special) },
   { key: "special", maps: MAPS.filter((map) => map.special) },
 ] as const;
-
-const TILE =
-  "relative flex min-w-0 flex-col items-center gap-2 rounded-xl border bg-background p-3 text-center transition-[background-color,box-shadow] outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/60 aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:ring-2 aria-pressed:ring-primary";
 
 /** The stand-in picture for a random map. */
 function RandomPicture({ className }: { className?: string }) {

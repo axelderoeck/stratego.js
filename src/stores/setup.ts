@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { CLASSIC, mapOf } from "@shared/engine";
 import type { PieceKind, Placement, Square } from "@shared/engine";
-import { fillDraft, pickKind, removeSelected, tapSquare } from "@shared/client/setup";
+import { clearDraft, fillDraft, pickKind, removeSelected, tapSquare } from "@shared/client/setup";
 import type { Draft } from "@shared/client/setup";
 import type { GameView } from "@shared/protocol";
 
@@ -65,6 +65,6 @@ export const setupActions = {
   /** Send the selected piece back to the tray. */
   remove: () => useSetup.setState((state) => removeSelected(state)),
   fill: () => useSetup.setState((state) => fillDraft(state)),
-  clear: () => useSetup.setState({ placements: [], picked: null, selected: null }),
+  clear: () => useSetup.setState((state) => clearDraft(state)),
   use: (placements: Placement[]) => useSetup.setState({ placements, picked: null, selected: null }),
 };

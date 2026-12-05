@@ -4,6 +4,7 @@
   },
   "nav": {
     "main": "Main",
+    "setups": "Setups",
     "rules": "How to play",
     "settings": "Settings",
     "skip": "Skip to content"
@@ -275,6 +276,42 @@
     "perMove_one": "{{count}} day per move",
     "perMove_other": "{{count}} days per move"
   },
+  "templates": {
+    "title": "Your setups",
+    "lead": "Arrange your army once, then load it whenever you set up a game, on any map. Your setups stay on this device.",
+    "new": "New setup",
+    "newTitle": "New setup",
+    "editTitle": "Edit setup",
+    "edit": "Edit",
+    "back": "Your setups",
+    "name": "Name",
+    "namePlaceholder": "e.g. Banner in the corner",
+    "defaultName": "Setup {{number}}",
+    "front": "Your front row is at the top, facing the enemy.",
+    "save": "Save",
+    "saveHint": "Place all 40 pieces to save this setup.",
+    "saved": "Saved {{name}}",
+    "delete": "Delete",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteText": "The setup is removed from this device. Games you set up with it keep their armies.",
+    "empty": "No setups yet",
+    "emptyText": "Build a setup here, or save the one you place in a game. Then load it whenever you set up a game, on any map.",
+    "missingTitle": "Setup not found",
+    "missingText": "This setup is not saved on this device.",
+    "leaveTitle": "Leave without saving?",
+    "leaveText": "Your changes to this setup will be lost.",
+    "leave": "Leave",
+    "stay": "Keep editing",
+    "load": "Load setup",
+    "loadTitle": "Load a saved setup",
+    "loadText": "Your army is placed as saved. You can still change it before you are ready.",
+    "loadReplaces": "This replaces the pieces on the board.",
+    "loadEmpty": "You have no saved setups yet. Save this one once all pieces are placed, or build one on the setups page.",
+    "manage": "Manage setups",
+    "saveThis": "Save setup",
+    "saveTitle": "Save this setup",
+    "saveText": "Load it again whenever you set up a game, on any map. It stays on this device."
+  },
   "rules": {
     "title": "How to play",
     "intro": "Two armies face each other across a field with blocked areas in the middle, like lakes or rocks. You see your own pieces. The enemy's stay hidden in the fog until they fight.",
@@ -284,7 +321,7 @@
     },
     "setup": {
       "title": "Setup",
-      "text": "Place all 40 pieces on your four back rows. Keep the banner safe, guard it with mines and mix in some bluff. The battle starts when both players are ready, and the game picks who moves first."
+      "text": "Place all 40 pieces on your four back rows. Keep the banner safe, guard it with mines and mix in some bluff. Save the setups you like, on the setups page or during a game, and load them in later games. The battle starts when both players are ready, and the game picks who moves first."
     },
     "moving": {
       "title": "Moving",
@@ -333,7 +370,7 @@
     "nameHint": "Your opponent sees this name in new games.",
     "about": "About",
     "version": "Version",
-    "storage": "Games are kept on the server for 30 days after the last move. Your name, theme and language stay on this device."
+    "storage": "Games are kept on the server for 30 days after the last move. Your name, theme, language and saved setups stay on this device."
   },
   "notFound": {
     "title": "Page not found",

@@ -47,8 +47,8 @@ if you like.
 1. Open Fogline, enter your name, pick a map and the days per move, and choose
    **New game**.
 2. Send the invite link to your opponent, or tell them the five-letter code.
-3. Both of you deploy your army. The battle starts when both are ready, and the
-   game picks who moves first.
+3. Both of you deploy your army, piece by piece or with a setup you saved. The
+   battle starts when both are ready, and the game picks who moves first.
 
 New to this kind of game? **How to play** in the app explains the rules in two
 minutes.
@@ -66,6 +66,8 @@ minutes.
 - **Quick setup.** Place pieces one by one, swap them around, or fill the rest at
   random. Your setup is saved while you work on it, and a rematch starts from
   your last one.
+- **Saved setups.** Keep the armies you like and load one in any game, on any
+  map. Build them on the **Setups** page or save the one you just placed.
 - **24 maps.** Play the classic field in a meadow, the dunes, the tundra, a
   lava field and more, or pick a special map: one big lake, a river with two
   crossings, or two or four extra rows between the armies. Can't choose? Let
@@ -152,8 +154,14 @@ pick the game under **Your games** on the home page.
 Not yet. Your seat belongs to the browser you joined with.
 
 **How long are games kept?**
-30 days after the last move. Your name, theme, language, map and time per move
-stay on your device.
+30 days after the last move. Your name, theme, language, map, time per move and
+saved setups stay on your device.
+
+**Can I reuse a setup?**
+Yes. Save it while you set up a game, or build one on the **Setups** page, then
+load it whenever you set up another game. A saved setup fits every map, and you
+can still change it before you are ready. Setups stay on the device you saved
+them on.
 
 **Why does the board not show which enemy pieces have moved?**
 Remembering that is part of the game: a piece that moved is never a mine or the

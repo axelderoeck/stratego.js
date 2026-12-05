@@ -1,6 +1,6 @@
 {
   "name": "fogline",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "A two-player online strategy game of hidden ranks: find and capture the enemy banner.",

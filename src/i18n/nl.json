@@ -4,6 +4,7 @@
   },
   "nav": {
     "main": "Hoofdmenu",
+    "setups": "Opstellingen",
     "rules": "Spelregels",
     "settings": "Instellingen",
     "skip": "Naar de inhoud"
@@ -275,6 +276,42 @@
     "perMove_one": "{{count}} dag per zet",
     "perMove_other": "{{count}} dagen per zet"
   },
+  "templates": {
+    "title": "Jouw opstellingen",
+    "lead": "Stel je leger één keer op en laad het telkens je een spel opstelt, op elke kaart. Je opstellingen blijven op dit toestel.",
+    "new": "Nieuwe opstelling",
+    "newTitle": "Nieuwe opstelling",
+    "editTitle": "Opstelling bewerken",
+    "edit": "Bewerken",
+    "back": "Jouw opstellingen",
+    "name": "Naam",
+    "namePlaceholder": "bv. Vaandel in de hoek",
+    "defaultName": "Opstelling {{number}}",
+    "front": "Je voorste rij staat bovenaan, met de vijand voor je.",
+    "save": "Bewaren",
+    "saveHint": "Plaats alle 40 stukken om deze opstelling te bewaren.",
+    "saved": "{{name}} bewaard",
+    "delete": "Verwijderen",
+    "deleteTitle": "{{name}} verwijderen?",
+    "deleteText": "De opstelling verdwijnt van dit toestel. Spellen die je ermee opstelde houden hun leger.",
+    "empty": "Nog geen opstellingen",
+    "emptyText": "Bouw hier een opstelling, of bewaar die van een spel. Laad ze daarna telkens je een spel opstelt, op elke kaart.",
+    "missingTitle": "Opstelling niet gevonden",
+    "missingText": "Deze opstelling is niet bewaard op dit toestel.",
+    "leaveTitle": "Weggaan zonder te bewaren?",
+    "leaveText": "Je wijzigingen aan deze opstelling gaan verloren.",
+    "leave": "Weggaan",
+    "stay": "Verder bewerken",
+    "load": "Opstelling laden",
+    "loadTitle": "Een bewaarde opstelling laden",
+    "loadText": "Je leger komt te staan zoals bewaard. Je kunt het nog aanpassen voor je klaar bent.",
+    "loadReplaces": "Dit vervangt de stukken op het bord.",
+    "loadEmpty": "Je hebt nog geen bewaarde opstellingen. Bewaar deze zodra alle stukken staan, of bouw er een op de pagina met opstellingen.",
+    "manage": "Opstellingen beheren",
+    "saveThis": "Opstelling bewaren",
+    "saveTitle": "Deze opstelling bewaren",
+    "saveText": "Laad ze opnieuw telkens je een spel opstelt, op elke kaart. Ze blijft op dit toestel."
+  },
   "rules": {
     "title": "Spelregels",
     "intro": "Twee legers staan tegenover elkaar op een veld met geblokkeerde vakjes in het midden, zoals meren of rotsen. Je ziet je eigen stukken. Die van de vijand blijven verborgen in de mist tot ze vechten.",
@@ -284,7 +321,7 @@
     },
     "setup": {
       "title": "Opstelling",
-      "text": "Zet alle 40 stukken op je vier achterste rijen. Houd het vaandel veilig, bewaak het met mijnen en bluf er wat bij. De strijd begint zodra beide spelers klaar zijn, en het spel kiest wie eerst zet."
+      "text": "Zet alle 40 stukken op je vier achterste rijen. Houd het vaandel veilig, bewaak het met mijnen en bluf er wat bij. Bewaar de opstellingen die je goed vindt, op de pagina met opstellingen of tijdens een spel, en laad ze in latere spellen. De strijd begint zodra beide spelers klaar zijn, en het spel kiest wie eerst zet."
     },
     "moving": {
       "title": "Bewegen",
@@ -333,7 +370,7 @@
     "nameHint": "Je tegenstander ziet deze naam in nieuwe spellen.",
     "about": "Over",
     "version": "Versie",
-    "storage": "Spellen blijven 30 dagen na de laatste zet op de server. Je naam, thema en taal blijven op dit toestel."
+    "storage": "Spellen blijven 30 dagen na de laatste zet op de server. Je naam, thema, taal en bewaarde opstellingen blijven op dit toestel."
   },
   "notFound": {
     "title": "Pagina niet gevonden",

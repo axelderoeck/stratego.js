@@ -1,4 +1,4 @@
-import { BookOpen, Settings } from "lucide-react";
+import { BookOpen, Grid3x3, Settings } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink } from "react-router";
 import { LogoMark } from "@/components/brand/marks";
@@ -8,6 +8,7 @@ import { cn } from "@/utils/cn";
 export function AppHeader() {
   const { t } = useTranslation();
   const links = [
+    { to: "/setups", label: t("nav.setups"), Icon: Grid3x3 },
     { to: "/rules", label: t("nav.rules"), Icon: BookOpen },
     { to: "/settings", label: t("nav.settings"), Icon: Settings },
   ];

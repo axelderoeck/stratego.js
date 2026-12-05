@@ -1,7 +1,6 @@
-import { RANDOM_MAP, mapOf } from "@shared/engine";
 import type { PieceKind, PieceView, Side } from "@shared/engine";
 import { PieceToken } from "@/components/game/PieceToken";
-import { useSettings } from "@/stores/settings";
+import { useChosenMap } from "@/hooks/useChosenMap";
 
 const piece = (side: Side, kind: PieceKind | null): PieceView => ({
   side,
@@ -22,8 +21,7 @@ const FIELD: (PieceView | null)[] = [
 
 /** In the look of the map chosen for new games. */
 export function HeroField() {
-  const choice = useSettings((state) => state.map);
-  const map = choice === RANDOM_MAP ? null : mapOf(choice);
+  const map = useChosenMap();
   return (
     <div
       className="board board-mini mx-auto w-full max-w-sm"

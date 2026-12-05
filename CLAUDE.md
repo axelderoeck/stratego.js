@@ -20,6 +20,9 @@ each move 1 to 14 days, the clock starts over after every move, and whoever
 runs out of time loses. When both players are online, moves still arrive live.
 The home page lists a device's games, the ones waiting for the player first.
 
+Players can save setups on their device and load one whenever they set up a
+game. A saved setup fits every map and both sides.
+
 There are no accounts. A game is a 5 character code. The creator sends an invite
 link; whoever opens it first takes the second seat. Each seat has a secret token
 that the browser keeps, so a player can close the tab and come back.
@@ -72,9 +75,10 @@ shared/              all game logic, plain TypeScript: no framework, DOM or Node
   room.ts            a room's flow (pure): act() applies one action,
                      expire() applies the clock, viewOf() is what one player
                      may see, summaryOf() a game in a list, upgradeRoom()
-  client/            what every client needs: the setup draft, the game
-                     connection, seat list, game helpers, time left, the
-                     status and order of a games list, code parsing
+  client/            what every client needs: the setup draft, saved setups
+                     (templates), the game connection, seat list, game
+                     helpers, time left, the status and order of a games
+                     list, code parsing
   protocol.ts        WebSocket messages, GameView, code alphabet, NAME_MAX
 types/runtime.d.ts   the globals shared/ may use (timers)
 server/              runs as TypeScript, no build step
@@ -94,22 +98,27 @@ server/              runs as TypeScript, no build step
   db.ts              node:sqlite, versioned forward-only migrations
 src/
   main.tsx           i18n, CSS, theme sync, service worker, router
-  router/            routes: /, /play/:code, /rules, /settings, 404
+  router/            routes: /, /play/:code, /setups, /setups/new,
+                     /setups/:id, /rules, /settings, 404
   views/             one component per route
   components/ui/     shadcn primitives (restyled)
   components/common/ Panel, PageTitle, Loading, ConfirmButton,
-                     SegmentedControl, TimeLeft
+                     SegmentedControl, TimeLeft, TILE (a choice in a grid)
   components/home/   YourGames: the games of this device on the home page
   components/brand/  LogoMark, FogMark, the home page field
   components/game/   GameScreen (the layout), Board, PieceToken, setup and
-                     battle boards and panels, PlayerBar, Headline,
-                     FullscreenButton, DuelOverlay, GameOverDialog
+                     battle boards and panels, ArmyTray (the tray and its
+                     tools, shared with the setup editor), PlayerBar,
+                     Headline, FullscreenButton, DuelOverlay, GameOverDialog
+  components/templates/ saved setups: TemplatePreview, TemplateNameField,
+                     LoadTemplate and SaveTemplate (buttons with dialogs)
   components/maps/   Obstacles (the blocked areas on a board), MapPreview,
                      MapPicker (the home page choice and its dialog)
   components/layout/ RootLayout (safe areas, skip link, toaster), AppHeader
   hooks/             useDocumentTitle, useSeatName, useFullscreen, useNow
-                     (the clock for time left), useYourGames
-  stores/            Zustand: settings, game, setup
+                     (the clock for time left), useYourGames, useDraft (a
+                     setup draft in component state), useChosenMap
+  stores/            Zustand: settings, game, setup, templates
   utils/             connection (the shared connection on a browser
                      WebSocket), seats (localStorage), api, update, theme, cn
   i18n/              en.json, nl.json, setup
@@ -268,11 +277,31 @@ because a setup always fills all 40 squares.
   until the battle starts, and the field of the game's map. Pick a kind, then
   tap squares; tap a placed piece to move, swap or send it back. The rules of
   the draft are pure functions in `shared/client/setup.ts`.
+- `stores/templates.ts`: the saved setups, persisted as `fogline:templates`,
+  the last saved first. Broken entries are left out when it loads
+  (`isTemplate`), so every template can be placed as it is.
 - Battle selection lives in `BattleBoard` state, tied to the move number, so it
   clears itself when a move comes in.
 - `hooks/useNow.ts` is one clock for every time display: the time in 15 s
   steps through `useSyncExternalStore`, ticking only while something shows it,
   so only `TimeLeft` re-renders.
+
+### Saved setups
+
+- A template (`shared/client/templates.ts`) keeps the 40 kinds as the player
+  sees their own four rows: front row first (the row facing the enemy), each
+  row from left to right. `placementsOf(field, side, kinds)` puts it on any
+  map for either side; side b's pieces land mirrored on the board because b
+  sees it turned around, so the setup looks the same to both. `kindsOf` turns
+  a full setup back into kinds, null until all 40 pieces stand.
+- `/setups` lists them with a preview (edit, delete after a confirm).
+  `/setups/new` and `/setups/:id` edit one on `TEMPLATE_FIELD`, a field of
+  four rows that side a fills, with the game's tray (`ArmyTray`) and a draft
+  in `useDraft`. Leaving with unsaved changes asks first (`useBlocker`).
+- In a game, the setup panel loads a template over the draft
+  (`setupActions.use`) and saves the setup as a new template once all 40
+  pieces stand, also after the player is ready.
+- Templates stay on the device, like the settings: there are no accounts.
 
 ### Updates
 
