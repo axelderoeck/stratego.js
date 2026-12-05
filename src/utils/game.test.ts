@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARMY_SIZE, zoneSquares } from "@shared/engine";
+import { ARMY_SIZE, CLASSIC, zoneSquares } from "@shared/engine";
 import type { LastMove } from "@shared/engine";
 import type { GameView } from "@shared/protocol";
 import { arrivalOf, duelResult, outcomeOf, reasonKey, setupBoard } from "./game";
@@ -50,10 +50,10 @@ describe("game helpers", () => {
   });
 
   it("builds the setup board with fog over a ready enemy", () => {
-    const board = setupBoard("a", [{ square: 95, kind: "banner" }], true);
+    const board = setupBoard(CLASSIC, "a", [{ square: 95, kind: "banner" }], true);
     expect(board[95]).toMatchObject({ side: "a", kind: "banner" });
-    expect(zoneSquares("b").every((square) => board[square]?.kind === null)).toBe(true);
+    expect(zoneSquares(CLASSIC, "b").every((square) => board[square]?.kind === null)).toBe(true);
     expect(board.filter(Boolean)).toHaveLength(1 + ARMY_SIZE);
-    expect(setupBoard("b", [], false).every((square) => square === null)).toBe(true);
+    expect(setupBoard(CLASSIC, "b", [], false).every((square) => square === null)).toBe(true);
   });
 });

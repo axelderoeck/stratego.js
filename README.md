@@ -26,8 +26,8 @@ before they take yours.
 ## What it is
 
 Fogline is a game of hidden information for two players. Both armies line up on
-a field with two lakes in the middle. You see your own pieces; the enemy's stay
-in the fog until two pieces meet in a fight. Then both are turned over, the
+a field with lakes, rocks or rivers in the middle. You see your own pieces; the
+enemy's stay in the fog until two pieces meet in a fight. Then both are turned over, the
 higher rank wins, and the winner stays revealed.
 
 Bluff with your setup, find the enemy's strong pieces with your weak ones, and
@@ -40,7 +40,7 @@ if you like.
 
 ## How to start
 
-1. Open Fogline, enter your name and choose **New game**.
+1. Open Fogline, enter your name, pick a map and choose **New game**.
 2. Send the invite link to your opponent, or tell them the five-letter code.
 3. Both of you deploy your army. The battle starts when both are ready, and the
    game picks who moves first.
@@ -57,6 +57,10 @@ minutes.
 - **Quick setup.** Place pieces one by one, swap them around, or fill the rest at
   random. Your setup is saved while you work on it, and a rematch starts from
   your last one.
+- **24 maps.** Play the classic field in a meadow, the dunes, the tundra, a
+  lava field and more, or pick a special map: one big lake, a river with two
+  crossings, or two or four extra rows between the armies. Can't choose? Let
+  the game pick one at random.
 - **Fights you can follow.** Both pieces are shown face up for a moment, and the
   losses of both sides are listed beside the board.
 - **Fair play.** A piece cannot shuffle back and forth between two squares
@@ -76,6 +80,9 @@ minutes.
 <p align="center">
   <img src="docs/screenshots/home.jpg" width="420" alt="The home page in the light theme" />
   <img src="docs/screenshots/setup-phone.jpg" width="200" alt="Setting up the army on a phone" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/maps.jpg" width="320" alt="The map picker with all 24 maps" />
 </p>
 
 ## Self-hosting
@@ -127,7 +134,13 @@ games** on the home page. Your opponent sees you as offline meanwhile.
 Not yet. Your seat belongs to the browser you joined with.
 
 **How long are games kept?**
-30 days after the last move. Your name, theme and language stay on your device.
+30 days after the last move. Your name, theme, language and map choice stay on
+your device.
+
+**Do the maps change the rules?**
+No. Every field is ten squares wide and each army sets up on its own four back
+rows. A map changes the landscape, where the blocked squares are and, on some
+special maps, how much room lies between the armies.
 
 **Can I play against the computer?**
 No, Fogline is a game between two people.

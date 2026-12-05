@@ -5,10 +5,15 @@ Guidance for working in this repository. It describes the app as it is now.
 ## What this is
 
 **Fogline** is a two-player online strategy game of hidden ranks, played in the
-browser. Each player deploys 40 pieces on their four back rows of a 10 by 10
-field with two lakes. You see your own army; enemy pieces stay hidden in the fog
-until they fight. You win by taking the enemy banner, or when your opponent has
-no piece left that can move.
+browser. Each player deploys 40 pieces on their four back rows of a field ten
+squares wide, with blocked areas between the armies. You see your own army;
+enemy pieces stay hidden in the fog until they fight. You win by taking the
+enemy banner, or when your opponent has no piece left that can move.
+
+Whoever starts a game picks one of 24 maps. Thirteen keep the classic 10 by 10
+field with two blocked areas, each in its own landscape (meadow and ponds,
+dunes, tundra, lava and more). Eleven special maps have other blocked areas or
+12 or 14 rows.
 
 There are no accounts. A game is a 5 character code. The creator sends an invite
 link; whoever opens it first takes the second seat. Each seat has a secret token
@@ -55,8 +60,10 @@ Node 26 is recorded in `.nvmrc`; anything from 22.18 runs the server.
 ```
 shared/              code used by both sides, no framework
   data/army.json     the army: kind, strength, count (strongest first)
-  engine/            the rules, pure functions (board, army, setup, moves,
-                     battle, game, view) with tests; testing.ts has test helpers
+  data/maps.json     the maps: layouts, styles and the list of maps
+  engine/            the rules, pure functions (board, maps, army, setup,
+                     moves, battle, game, view) with tests; testing.ts has
+                     test helpers
   protocol.ts        WebSocket messages, GameView, code alphabet, NAME_MAX
 server/              runs as TypeScript, no build step
   index.ts           entry: starts the server, closes it on SIGINT/SIGTERM
@@ -67,7 +74,7 @@ server/              runs as TypeScript, no build step
                      heartbeat
   rooms.ts           act(): one action on a room (pure); viewOf(): what one
                      player may see; Rooms: create, join, act on the store
-  messages.ts        parse and check client messages, clean names
+  messages.ts        parse and check client messages, clean names and maps
   store.ts           RoomStore: write-through cache over the rooms table
   db.ts              node:sqlite, versioned forward-only migrations
 src/
@@ -80,18 +87,23 @@ src/
   components/game/   GameScreen (the layout), Board, PieceToken, setup and
                      battle boards and panels, PlayerBar, Headline,
                      FullscreenButton, DuelOverlay, GameOverDialog
+  components/maps/   Obstacles (the blocked areas on a board), MapPreview,
+                     MapPicker (the home page choice and its dialog)
   components/layout/ RootLayout (safe areas, skip link, toaster), AppHeader
   hooks/             useDocumentTitle, useSeatName, useFullscreen
   stores/            Zustand: settings, game, setup
   utils/             connection (the WebSocket), seats, api, update, theme,
-                     game helpers, code parsing, cn
+                     game helpers, maps (random pick), code parsing, cn
   i18n/              en.json, nl.json, setup
+  index.css          design tokens, the board, obstacle patterns, game layout
+  maps.css           the palette of every map style
 ```
 
 ### How a game runs
 
-1. `POST /api/games {name}` creates a room and returns `{code, side: "a", token}`.
-   The app stores the seat in `localStorage` (`fogline:seats`, last 8) and opens
+1. `POST /api/games {name, map}` creates a room and returns
+   `{code, side: "a", token}`. An unknown map becomes the default (meadow). The
+   app stores the seat in `localStorage` (`fogline:seats`, last 8) and opens
    `/play/CODE`.
 2. The page opens one WebSocket to `/ws` (`utils/connection.ts`). The server says
    `hello {version}`; the client sends `join {code, name, token?}`. A token gets
@@ -117,11 +129,14 @@ because a setup always fills all 40 squares.
 
 ### Rules (shared/engine)
 
-- Squares 0-99, row by row. Row 0 is side b's back row; side a (the creator)
-  sets up on rows 6-9, side b on rows 0-3. Side b sees the board turned round
-  (`displayIndex`). `squareName` gives map names as side a reads them (A1 is
-  square 90).
-- Lakes: C5, D5, C6, D6 and G5, H5, G6, H6.
+- Every field is 10 squares wide (`COLS`) and 10, 12 or 14 rows long. A
+  `Field` is `{rows, blocked}`; every rule function takes it first. Squares
+  are numbered row by row from 0. Row 0 is side b's back row; side b sets up
+  on rows 0-3, side a (the creator) on the last four rows. Side b sees the
+  board turned round (`displayIndex`). `squareName` gives map names as side a
+  reads them (A1 is the first square of the last row).
+- Blocked squares come from the map. On the classic field: C5, D5, C6, D6 and
+  G5, H5, G6, H6.
 - Pieces move one square straight; scouts run over empty squares and may attack
   at the end. Mines and the banner never move.
 - Fights: higher strength wins, equal both fall. The spy beats the commander only
@@ -134,11 +149,40 @@ because a setup always fills all 40 squares.
 - Who moves first is random. A rematch starts when both players ask; each gets
   their previous setup as a starting point.
 
+### Maps
+
+- `shared/data/maps.json` holds three lists. `layouts` gives the rows between
+  the two setup zones, from side b's end, as strings (`#` blocked, `.` open);
+  `fieldOf` turns them into a `Field`. `styles` gives each style's obstacle
+  kind (water, ice, lava, rock, forest, chasm). `maps` pairs an id with a
+  layout and a style; the order is the order in the picker.
+- `shared/engine/maps.ts` builds `MAPS` with each map's field and its blocked
+  areas (`blockedAreas`: touching squares grouped by bounding box). A map is
+  special when its layout is not `classic`. `mapOf` falls back to meadow.
+- Tests keep every layout fair: point symmetric (both sides get the same
+  field), blocked areas are rectangles, nothing blocked in a setup zone, every
+  open square reachable, 40 squares per zone.
+- The creator's choice is a setting (`map`, or `random`, which `pickMap`
+  resolves when the game is created). The room stores the map id; `GameView`
+  carries it, and a rematch keeps it.
+- Drawing: the board gets `data-map-style` and `data-obstacle`. `maps.css`
+  maps a style's `--map-*` colors to the board tokens (`--field`, `--frame`,
+  `--obstacle` and so on); styles with a dark ground also lighten the marks.
+  The dark theme shows the same map at dusk by mixing every color with
+  `--dusk` in oklab. `Obstacles` draws one element per blocked area over the
+  grid; its pattern per obstacle kind lives in `index.css`, sized in `cqi` of
+  the board.
+- Adding a map: add it to `maps.json` (and a layout or style if new), give it
+  a name in `maps.names` (en and nl), a new layout a line in `maps.layouts`,
+  and a new style a palette in `maps.css`. Tests check all of these.
+
 ### Game layout
 
 `GameScreen` places five areas (head, enemy, board, you, panel) on the grid
 `.game-layout` in `index.css`:
 
+- `GameScreen` sets `--rows` from the map, and the board's width follows it:
+  a longer field makes a narrower board, so it still fits the height.
 - Portrait: head, enemy bar, board, your bar, panel, stacked. The width is
   capped so the headline, both bars and the board fit on a short screen.
 - Landscape from 40rem wide: the board on the left, `--stage-height` tall
@@ -158,14 +202,15 @@ because a setup always fills all 40 squares.
 
 ### Client state
 
-- `stores/settings.ts`: theme, language and name, persisted as `fogline:settings`.
-  Settings are per device on purpose: there are no accounts.
+- `stores/settings.ts`: theme, language, name and the map for new games,
+  persisted as `fogline:settings`. Settings are per device on purpose: there
+  are no accounts.
 - `stores/game.ts`: connection status, the current view, a failure, and two move
   numbers: `seenMove` (last fight shown in the duel overlay) and `baseMove` (moves
   before this visit or battle are not animated or replayed).
 - `stores/setup.ts`: the setup draft, saved per game as `fogline:draft:CODE`
-  until the battle starts. Pick a kind, then tap squares; tap a placed piece to
-  move, swap or send it back.
+  until the battle starts, and the field of the game's map. Pick a kind, then
+  tap squares; tap a placed piece to move, swap or send it back.
 - Battle selection lives in `BattleBoard` state, tied to the move number, so it
   clears itself when a move comes in.
 
@@ -180,7 +225,8 @@ version (`utils/update.ts`), so an installed app never keeps an old build.
 - `DATA_DIR/fogline.db` (SQLite). Table `rooms (code, data, updated_at)` holds
   each room as JSON; `meta` holds the schema version. Migrations live in
   `server/db.ts`: append a new step, never edit an old one. The room JSON carries
-  `v` (`ROOM_VERSION` in `rooms.ts`); upgrade older shapes in `RoomStore.get`.
+  `v` (`ROOM_VERSION` in `rooms.ts`, now 2: rooms got a `map`); `upgradeRoom`
+  brings older shapes up to date in `RoomStore.get`.
 - Rooms untouched for 30 days are removed at start-up and once a day.
 - `GET /api/health` returns `{ok, version}`. `POST /api/games` creates a game.
   Other `/api` paths answer 404 JSON. WebSocket messages are typed in
@@ -226,8 +272,9 @@ All of them are listed in `.env.example`.
   their keys equal and free of em dashes. Piece kinds, sides and results stay
   English keys in data; only the display is translated.
 - Design tokens (colors, fonts, radius, shadow, board and army colors) live in
-  `src/index.css`. Components use the tokens, never hex values. Literal colors
-  exist only in `public/*.svg` and the manifest colors in `vite.config.ts`.
+  `src/index.css`, the map palettes in `src/maps.css`. Components use the
+  tokens, never hex values. Literal colors exist only in `public/*.svg` and
+  the manifest colors in `vite.config.ts`.
 - Tests sit next to the code as `*.test.ts`. Engine, server, stores and utils are
   covered; trivial UI is not.
 - Commits follow Conventional Commits; releases bump `package.json` and get a
@@ -247,6 +294,11 @@ All of them are listed in `.env.example`.
 - The app icons were generated once from `public/logo.svg` with
   `@vite-pwa/assets-generator` (minimal-2023 preset, background `#0b1511`, run
   outside the project). Regenerate them when the logo changes.
+- Mix colors with `color-mix(in oklab, ...)`, not `in oklch`: oklch blends the
+  hues, so grass mixed with the blue dusk turns teal.
+- Vitest turns every CSS import into an empty string, `?raw` included.
+  `vite.config.ts` lets `maps.css` through (`test.css.include`) for the test
+  that checks every style has a palette.
 - `npm audit` reports moderate issues in workbox-build's `glob`/`minimatch`. They
   only run at build time; the runtime image does not contain them.
 - In dev, a second player needs separate storage: open the game on

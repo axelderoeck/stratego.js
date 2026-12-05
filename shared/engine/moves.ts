@@ -1,5 +1,6 @@
 import { isMobile } from "./army.ts";
-import { col, isLake, isOnBoard, row, toSquare } from "./board.ts";
+import { col, isBlocked, isOnField, row, toSquare } from "./board.ts";
+import type { Field } from "./board.ts";
 import type { PieceKind, Side, Square, Step } from "./types.ts";
 
 /** A board as anyone sees it: the kind is null for a piece the viewer cannot see. */
@@ -17,14 +18,19 @@ const DIRECTIONS = [
  * distance over empty squares; every other mobile piece takes one step.
  * `recent` holds the mover's own last moves, for the back-and-forth rule.
  */
-export function targets(board: BoardLike, from: Square, recent: readonly Step[] = []): Square[] {
+export function targets(
+  field: Field,
+  board: BoardLike,
+  from: Square,
+  recent: readonly Step[] = [],
+): Square[] {
   const piece = board[from];
   if (!piece?.kind || !isMobile(piece.kind)) return [];
   const result: Square[] = [];
   for (const [dx, dy] of DIRECTIONS) {
     let x = col(from) + dx;
     let y = row(from) + dy;
-    while (isOnBoard(x, y) && !isLake(toSquare(x, y))) {
+    while (isOnField(field, x, y) && !isBlocked(field, toSquare(x, y))) {
       const square = toSquare(x, y);
       const other = board[square];
       if (other) {
@@ -53,8 +59,8 @@ export function isRepetition(recent: readonly Step[], from: Square, to: Square) 
 }
 
 /** Whether the side has at least one legal move. */
-export function canMove(board: BoardLike, side: Side, recent: readonly Step[]) {
+export function canMove(field: Field, board: BoardLike, side: Side, recent: readonly Step[]) {
   return board.some(
-    (piece, square) => piece?.side === side && targets(board, square, recent).length,
+    (piece, square) => piece?.side === side && targets(field, board, square, recent).length,
   );
 }

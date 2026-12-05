@@ -5,6 +5,7 @@
 @import "@fontsource/barlow/latin-600.css";
 @import "@fontsource/barlow-condensed/latin-600.css";
 @import "@fontsource/barlow-condensed/latin-700.css";
+@import "./maps.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -45,8 +46,8 @@
   --field-line: oklch(0.7 0.05 145);
   --field-ink: oklch(0.32 0.04 150);
   --frame: oklch(0.36 0.045 160);
-  --water: oklch(0.6 0.07 222);
-  --water-line: oklch(0.7 0.06 215);
+  --obstacle: oklch(0.6 0.07 222);
+  --obstacle-line: oklch(0.7 0.06 215);
   --zone: oklch(0.9 0.08 125 / 0.65);
   --hint: oklch(0.24 0.03 160 / 0.5);
   --hint-soft: oklch(0.24 0.03 160 / 0.08);
@@ -91,8 +92,10 @@
   --field-line: oklch(0.31 0.04 150);
   --field-ink: oklch(0.85 0.04 140);
   --frame: oklch(0.26 0.03 160);
-  --water: oklch(0.33 0.055 232);
-  --water-line: oklch(0.43 0.06 225);
+  --obstacle: oklch(0.33 0.055 232);
+  --obstacle-line: oklch(0.43 0.06 225);
+  /* Maps are shown at dusk in the dark theme: their colors mix with this. */
+  --dusk: oklch(0.17 0.03 255);
   --zone: oklch(0.55 0.08 135 / 0.55);
   --hint: oklch(0.96 0.02 140 / 0.6);
   --hint-soft: oklch(0.96 0.02 140 / 0.08);
@@ -237,6 +240,8 @@
    * enemy at the top and you at the bottom, like the armies on the board.
    */
   .game-layout {
+    /* Rows of the map's field (set by GameScreen); the field is always 10 wide. */
+    --rows: 10;
     /* The height below the header; the visible height follows the iOS note on html. */
     --stage-height: calc(
       100dvh + env(safe-area-inset-top) - var(--header-height) - env(safe-area-inset-bottom) - 1rem
@@ -246,7 +251,7 @@
     gap: 0.75rem;
     width: 100%;
     /* On a short screen, keep the headline, both players and the board in view. */
-    max-width: max(20rem, calc(var(--stage-height) - 13rem));
+    max-width: max(20rem, calc((var(--stage-height) - 13rem) * 10 / var(--rows)));
     margin-inline: auto;
     padding-block: 0.5rem;
   }
@@ -264,7 +269,10 @@
         "board head"
         "board panel"
         "board you";
-      grid-template-columns: minmax(0, max(16rem, var(--stage-height))) clamp(18rem, 30vw, 24rem);
+      /* As wide as the field may be to fit the height; the frame does not scale. */
+      grid-template-columns:
+        minmax(0, max(16rem, calc((var(--stage-height) - 0.75rem) * 10 / var(--rows) + 0.75rem)))
+        clamp(18rem, 30vw, 24rem);
       grid-template-rows: auto auto 1fr auto;
       justify-content: center;
       column-gap: 1.25rem;
@@ -281,9 +289,11 @@
 
   /* --- Board --- */
 
+  /* The field. Its width is the container for the sizes of blocked areas (cqi). */
   .board {
     position: relative;
     display: grid;
+    container-type: inline-size;
     grid-template-columns: repeat(10, minmax(0, 1fr));
     border-radius: 0.5rem;
     background-color: var(--field);
@@ -291,10 +301,11 @@
       linear-gradient(to right, var(--field-line) 1px, transparent 1px),
       linear-gradient(to bottom, var(--field-line) 1px, transparent 1px),
       conic-gradient(var(--field-alt) 25%, transparent 0 50%, var(--field-alt) 0 75%, transparent 0);
+    /* --rows is set on the board; the field is always 10 squares wide. */
     background-size:
-      10% 10%,
-      10% 10%,
-      20% 20%;
+      10% calc(100% / var(--rows, 10)),
+      10% calc(100% / var(--rows, 10)),
+      20% calc(200% / var(--rows, 10));
     box-shadow:
       0 0 0 0.375rem var(--frame),
       0 0.75rem 2rem -0.75rem var(--shadow);
@@ -352,25 +363,105 @@
     content: "";
   }
 
-  .lake {
+  /*
+   * A blocked area, placed by Obstacles. The map style picks the kind
+   * (data-obstacle) and the colors (--obstacle, --obstacle-line). Sizes are in
+   * cqi, so patterns look the same on every area and scale with the board.
+   */
+  .obstacle {
     position: absolute;
-    width: 20%;
-    height: 20%;
     padding: 1.5%;
     pointer-events: none;
   }
 
-  .lake > span {
+  .obstacle > span {
     display: block;
     width: 100%;
     height: 100%;
-    border-radius: 32%;
-    background: repeating-radial-gradient(
+    border-radius: 5.4cqi;
+    background-color: var(--obstacle);
+    /* Water, also the look without a map style. */
+    background-image: repeating-radial-gradient(
       circle at 50% 50%,
-      var(--water) 0 11%,
-      var(--water-line) 11% 13%
+      var(--obstacle) 0 1.3cqi,
+      var(--obstacle-line) 1.3cqi 1.6cqi
     );
     box-shadow: inset 0 0.15rem 0.5rem var(--shadow);
+  }
+
+  /* Ice: pale facets with cracks running across. */
+  [data-obstacle="ice"] .obstacle > span {
+    border-radius: 2.5cqi;
+    background-image:
+      linear-gradient(
+        160deg,
+        color-mix(in oklch, var(--obstacle-line) 60%, transparent),
+        transparent 50%
+      ),
+      repeating-linear-gradient(62deg, transparent 0 2.6cqi, var(--obstacle-line) 2.6cqi 2.9cqi),
+      repeating-linear-gradient(
+        -28deg,
+        transparent 0 3.8cqi,
+        color-mix(in oklch, var(--obstacle-line) 70%, transparent) 3.8cqi 4.05cqi
+      );
+  }
+
+  /* Lava: a glowing core with molten rings, warming the squares around it. */
+  [data-obstacle="lava"] .obstacle > span {
+    border-radius: 4.5cqi;
+    background-image:
+      radial-gradient(
+        closest-side,
+        color-mix(in oklch, var(--obstacle-line) 85%, transparent),
+        transparent
+      ),
+      repeating-radial-gradient(
+        circle at 50% 50%,
+        transparent 0 1.2cqi,
+        color-mix(in oklch, var(--obstacle-line) 45%, transparent) 1.2cqi 1.6cqi
+      );
+    box-shadow:
+      inset 0 0 1.2cqi var(--shadow),
+      0 0 1.6cqi color-mix(in oklch, var(--obstacle-line) 35%, transparent);
+  }
+
+  /* Rock: a block with a lit top edge, a dark foot and layered strata. */
+  [data-obstacle="rock"] .obstacle > span {
+    border-radius: 2cqi;
+    background-image: repeating-linear-gradient(
+      172deg,
+      transparent 0 1.6cqi,
+      color-mix(in oklch, var(--obstacle-line) 65%, transparent) 1.6cqi 1.9cqi
+    );
+    box-shadow:
+      inset 0 -0.7cqi 0 var(--obstacle-line),
+      inset 0 0.5cqi 0 color-mix(in oklch, var(--obstacle) 65%, white),
+      0 0.3cqi 0.8cqi var(--shadow);
+  }
+
+  /* Forest: a canopy of round tree crowns. */
+  [data-obstacle="forest"] .obstacle > span {
+    border-radius: 5cqi;
+    background-image:
+      radial-gradient(circle, var(--obstacle-line) 0 1.25cqi, transparent 1.35cqi),
+      radial-gradient(
+        circle,
+        color-mix(in oklch, var(--obstacle-line) 55%, var(--obstacle)) 0 1.5cqi,
+        transparent 1.6cqi
+      );
+    background-position:
+      0.4cqi 0.6cqi,
+      2cqi 2.2cqi;
+    background-size:
+      3.4cqi 3.4cqi,
+      4.2cqi 4.2cqi;
+  }
+
+  /* Chasm: a drop into darkness behind a rim. */
+  [data-obstacle="chasm"] .obstacle > span {
+    border-radius: 3cqi;
+    background-image: radial-gradient(farthest-side, var(--obstacle-line) 0 45%, var(--obstacle));
+    box-shadow: inset 0 0.8cqi 1.2cqi color-mix(in oklch, var(--obstacle-line) 80%, black);
   }
 
   /* --- Pieces --- */
@@ -482,6 +573,37 @@
   .cell[data-target][data-occupied] .token {
     outline: 2.5px dashed var(--mark);
     outline-offset: 2px;
+  }
+
+  /*
+   * A map in miniature (MapPreview): sized by --preview-size, with both setup
+   * zones tinted in the army colors to show how much room lies between them.
+   */
+  .map-preview {
+    width: calc(var(--preview-size, 6rem) * 10 / var(--rows, 10));
+    height: var(--preview-size, 6rem);
+    border-radius: 0.25rem;
+    box-shadow: 0 0 0 0.25rem var(--frame);
+  }
+
+  .map-preview::before,
+  .map-preview::after {
+    position: absolute;
+    inset-inline: 0;
+    height: calc(400% / var(--rows, 10));
+    content: "";
+  }
+
+  .map-preview::before {
+    top: 0;
+    border-radius: 0.25rem 0.25rem 0 0;
+    background: color-mix(in oklch, var(--cobalt) 10%, transparent);
+  }
+
+  .map-preview::after {
+    bottom: 0;
+    border-radius: 0 0 0.25rem 0.25rem;
+    background: color-mix(in oklch, var(--copper) 10%, transparent);
   }
 
   /* The small field on the home page: 5 by 4 squares. */

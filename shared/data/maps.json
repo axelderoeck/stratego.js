@@ -1,0 +1,71 @@
+{
+  "layouts": {
+    "classic": ["..##..##..", "..##..##.."],
+    "greatLake": ["...####...", "...####..."],
+    "threePonds": [".#..##..#.", ".#..##..#."],
+    "stones": ["#...#..#..", "..#..#...#"],
+    "fords": ["##.####.##", "##.####.##"],
+    "long": ["..........", "..##..##..", "..##..##..", ".........."],
+    "river": ["..........", "#.##..##.#", "#.##..##.#", ".........."],
+    "isles": [".##....##.", "....##....", "....##....", ".##....##."],
+    "gorge": ["##......##", "...####...", "...####...", "##......##"],
+    "craters": ["#....#....", "...#....#.", ".#....#...", "....#....#"],
+    "twinRivers": [
+      "..........",
+      ".#####.###",
+      "..........",
+      "..........",
+      "###.#####.",
+      ".........."
+    ],
+    "pass": [
+      "..........",
+      "...#..#...",
+      ".##....##.",
+      ".##....##.",
+      "...#..#...",
+      ".........."
+    ]
+  },
+  "styles": {
+    "meadow": "water",
+    "dunes": "rock",
+    "tundra": "ice",
+    "ember": "lava",
+    "marsh": "water",
+    "orchard": "forest",
+    "heath": "rock",
+    "saltpan": "water",
+    "canyon": "chasm",
+    "nightfall": "water",
+    "jungle": "forest",
+    "bloom": "water",
+    "lunar": "chasm"
+  },
+  "maps": [
+    { "id": "meadow", "layout": "classic", "style": "meadow" },
+    { "id": "dunes", "layout": "classic", "style": "dunes" },
+    { "id": "tundra", "layout": "classic", "style": "tundra" },
+    { "id": "ember", "layout": "classic", "style": "ember" },
+    { "id": "marsh", "layout": "classic", "style": "marsh" },
+    { "id": "orchard", "layout": "classic", "style": "orchard" },
+    { "id": "heath", "layout": "classic", "style": "heath" },
+    { "id": "saltpan", "layout": "classic", "style": "saltpan" },
+    { "id": "canyon", "layout": "classic", "style": "canyon" },
+    { "id": "nightfall", "layout": "classic", "style": "nightfall" },
+    { "id": "jungle", "layout": "classic", "style": "jungle" },
+    { "id": "bloom", "layout": "classic", "style": "bloom" },
+    { "id": "lunar", "layout": "classic", "style": "lunar" },
+    { "id": "saltLake", "layout": "greatLake", "style": "saltpan" },
+    { "id": "lotusPonds", "layout": "threePonds", "style": "bloom" },
+    { "id": "standingStones", "layout": "stones", "style": "heath" },
+    { "id": "lavaFords", "layout": "fords", "style": "ember" },
+    { "id": "caravanRoad", "layout": "long", "style": "dunes" },
+    { "id": "jungleRiver", "layout": "river", "style": "jungle" },
+    { "id": "moonlitLakes", "layout": "isles", "style": "nightfall" },
+    { "id": "gorge", "layout": "gorge", "style": "canyon" },
+    { "id": "craterField", "layout": "craters", "style": "lunar" },
+    { "id": "twinRivers", "layout": "twinRivers", "style": "marsh" },
+    { "id": "glacierPass", "layout": "pass", "style": "tundra" }
+  ]
+}

@@ -1,5 +1,8 @@
+import { mapOf } from "@shared/engine";
 import type { PieceKind, PieceView, Side } from "@shared/engine";
 import { PieceToken } from "@/components/game/PieceToken";
+import { useSettings } from "@/stores/settings";
+import { RANDOM_MAP } from "@/utils/maps";
 
 const piece = (side: Side, kind: PieceKind | null, moved = false): PieceView => ({
   side,
@@ -19,9 +22,16 @@ const FIELD: (PieceView | null)[] = [
   own("mine"), own("banner"), own("mine"), own("general"), own("commander"),
 ];
 
+/** In the look of the map chosen for new games. */
 export function HeroField() {
+  const choice = useSettings((state) => state.map);
+  const map = choice === RANDOM_MAP ? null : mapOf(choice);
   return (
-    <div className="board board-mini mx-auto w-full max-w-sm" aria-hidden="true">
+    <div
+      className="board board-mini mx-auto w-full max-w-sm"
+      data-map-style={map?.style}
+      aria-hidden="true"
+    >
       {FIELD.map((item, index) => (
         <div key={index} className="cell">
           {item && (

@@ -1,12 +1,14 @@
 import { create } from "zustand";
-import { inZone, randomFill, trayCounts } from "@shared/engine";
-import type { PieceKind, Placement, Side, Square } from "@shared/engine";
+import { CLASSIC, inZone, mapOf, randomFill, trayCounts } from "@shared/engine";
+import type { Field, PieceKind, Placement, Side, Square } from "@shared/engine";
 import type { GameView } from "@shared/protocol";
 
 interface SetupState {
   /** The game this draft belongs to; null when no setup is going on. */
   code: string | null;
   side: Side;
+  /** The field of the game's map, for the zone and random fill. */
+  field: Field;
   placements: Placement[];
   /** Kind chosen in the tray, placed with the next tap on an empty square. */
   picked: PieceKind | null;
@@ -14,7 +16,14 @@ interface SetupState {
   selected: Square | null;
 }
 
-const EMPTY: SetupState = { code: null, side: "a", placements: [], picked: null, selected: null };
+const EMPTY: SetupState = {
+  code: null,
+  side: "a",
+  field: CLASSIC,
+  placements: [],
+  picked: null,
+  selected: null,
+};
 
 /** The player's setup while they arrange it. Kept per game on this device until the battle starts. */
 export const useSetup = create<SetupState>(() => EMPTY);
@@ -50,7 +59,8 @@ export function syncSetup(view: GameView) {
   }
   if (state.code === view.code && state.side === view.you) return;
   const placements = loadDraft(view.code) ?? view.previousSetup ?? [];
-  useSetup.setState({ ...EMPTY, code: view.code, side: view.you, placements });
+  const { field } = mapOf(view.map);
+  useSetup.setState({ ...EMPTY, code: view.code, side: view.you, field, placements });
 }
 
 /** Keep a picked kind while some are left in the tray. */
@@ -68,7 +78,7 @@ export const setupActions = {
   /** A tap on a board square: place, move, swap or select. */
   tap(square: Square) {
     useSetup.setState((state): Partial<SetupState> => {
-      if (!inZone(state.side, square)) return { selected: null };
+      if (!inZone(state.field, state.side, square)) return { selected: null };
       const occupant = state.placements.find((p) => p.square === square);
       const { selected, picked } = state;
 
@@ -102,7 +112,7 @@ export const setupActions = {
 
   fill() {
     useSetup.setState((state) => ({
-      placements: randomFill(state.side, state.placements),
+      placements: randomFill(state.field, state.side, state.placements),
       picked: null,
       selected: null,
     }));

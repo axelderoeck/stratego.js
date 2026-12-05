@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { randomFill, targets } from "../shared/engine/index.ts";
+import { CLASSIC, mapOf, randomFill, targets } from "../shared/engine/index.ts";
 import { seeded } from "../shared/engine/testing.ts";
 import type { GameView } from "../shared/protocol.ts";
 import { openDatabase } from "./db.ts";
@@ -7,8 +7,8 @@ import { Rooms } from "./rooms.ts";
 import { RoomStore } from "./store.ts";
 
 const ONLINE = { a: true, b: true };
-const setupA = randomFill("a", [], seeded(1));
-const setupB = randomFill("b", [], seeded(2));
+const setupA = randomFill(CLASSIC, "a", [], seeded(1));
+const setupB = randomFill(CLASSIC, "b", [], seeded(2));
 
 function makeRooms(now = () => 1_000) {
   const db = openDatabase(":memory:");
@@ -31,7 +31,7 @@ function firstMove(view: GameView) {
   const board = view.board!;
   for (let from = 0; from < board.length; from++) {
     if (board[from]?.side !== view.you) continue;
-    const [to] = targets(board, from, view.recent);
+    const [to] = targets(mapOf(view.map).field, board, from, view.recent);
     if (to !== undefined) return { from, to };
   }
   throw new Error("no legal move");
@@ -130,6 +130,21 @@ describe("Rooms", () => {
     expect(view.previousSetup).toEqual(setupB);
   });
 
+  it("plays on the map the creator picked", () => {
+    const { rooms } = makeRooms();
+    const { code } = rooms.create("Ada", "caravanRoad");
+    rooms.join(code, "Bo");
+    const long = mapOf("caravanRoad").field;
+    expect(rooms.view(code, "b", ONLINE)?.map).toBe("caravanRoad");
+    // A classic setup misses the zone on a field of twelve rows.
+    expect(rooms.act(code, "a", { t: "ready", setup: setupA })).toBe("setup");
+    const ready = (side: "a" | "b", seed: number) =>
+      rooms.act(code, side, { t: "ready", setup: randomFill(long, side, [], seeded(seed)) });
+    expect(ready("a", 3)).toBeNull();
+    expect(ready("b", 4)).toBeNull();
+    expect(rooms.view(code, "a", ONLINE)?.board).toHaveLength(120);
+  });
+
   it("refuses actions that do not fit the phase", () => {
     const { rooms } = makeRooms();
     const { code } = rooms.create("Ada");
@@ -145,6 +160,27 @@ describe("RoomStore", () => {
     const { code } = rooms.create("Ada");
     const restarted = new Rooms(new RoomStore(db));
     expect(restarted.view(code, "a", ONLINE)?.seats.a.name).toBe("Ada");
+  });
+
+  it("upgrades rooms saved before there were maps", () => {
+    const { db } = makeRooms();
+    const old = {
+      v: 1,
+      code: "OLD23",
+      createdAt: 1,
+      updatedAt: 1_000,
+      seats: { a: { token: "t", name: "Ada" } },
+      setups: {},
+      previousSetups: {},
+      game: null,
+      rematch: [],
+    };
+    db.prepare("INSERT INTO rooms (code, data, updated_at) VALUES (?, ?, ?)").run(
+      old.code,
+      JSON.stringify(old),
+      old.updatedAt,
+    );
+    expect(new RoomStore(db).get(old.code)).toMatchObject({ v: 2, map: "meadow" });
   });
 
   it("prunes rooms nobody touched", () => {

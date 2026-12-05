@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import { upgradeRoom } from "./rooms.ts";
 import type { Room } from "./rooms.ts";
 
 /** Rooms by code: kept in memory, written through to SQLite on every change. */
@@ -16,7 +17,7 @@ export class RoomStore {
     const row = this.db.prepare("SELECT data FROM rooms WHERE code = ?").get(code) as
       { data: string } | undefined;
     if (!row) return null;
-    const room = JSON.parse(row.data) as Room;
+    const room = upgradeRoom(JSON.parse(row.data) as Room);
     this.cache.set(code, room);
     return room;
   }

@@ -1,4 +1,4 @@
-import { otherSide } from "@shared/engine";
+import { mapOf, otherSide } from "@shared/engine";
 import type { GameView } from "@shared/protocol";
 import { Board } from "@/components/game/Board";
 import { setupActions, useSetup } from "@/stores/setup";
@@ -10,9 +10,11 @@ export function SetupBoard({ view }: { view: GameView }) {
   const selected = useSetup((state) => state.selected);
   const locked = view.setup !== null;
   const enemyReady = view.seats[otherSide(view.you)].ready;
-  const pieces = setupBoard(view.you, view.setup ?? draft, enemyReady);
+  const map = mapOf(view.map);
+  const pieces = setupBoard(map.field, view.you, view.setup ?? draft, enemyReady);
   return (
     <Board
+      map={map}
       viewer={view.you}
       pieces={pieces}
       zone={locked ? null : view.you}

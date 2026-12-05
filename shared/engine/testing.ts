@@ -1,17 +1,21 @@
-import { SIZE, SQUARES } from "./board.ts";
+import { CLASSIC, COLS, squareCount } from "./board.ts";
+import type { Field } from "./board.ts";
 import type { Board, GameState, PieceKind, Side, Square } from "./types.ts";
 
 /** A square from its map name: "A1" is side a's back-left corner. */
-export function at(name: string): Square {
+export function at(name: string, field: Field = CLASSIC): Square {
   const x = name.toUpperCase().charCodeAt(0) - 65;
-  return (SIZE - Number(name.slice(1))) * SIZE + x;
+  return (field.rows - Number(name.slice(1))) * COLS + x;
 }
 
 /** A board holding only the given pieces, e.g. { A1: ["a", "scout"] }. */
-export function boardWith(pieces: Record<string, [Side, PieceKind]>): Board {
-  const board: Board = Array.from({ length: SQUARES }, () => null);
+export function boardWith(
+  pieces: Record<string, [Side, PieceKind]>,
+  field: Field = CLASSIC,
+): Board {
+  const board: Board = Array.from({ length: squareCount(field) }, () => null);
   for (const [name, [side, kind]] of Object.entries(pieces)) {
-    board[at(name)] = { side, kind, revealed: false, moved: false };
+    board[at(name, field)] = { side, kind, revealed: false, moved: false };
   }
   return board;
 }

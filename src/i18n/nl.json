@@ -165,6 +165,60 @@
       "move": "Die zet mag niet."
     }
   },
+  "maps": {
+    "label": "Kaart",
+    "change": "Wijzigen",
+    "title": "Kies een kaart",
+    "text": "De regels zijn op elke kaart dezelfde. Speciale kaarten hebben andere geblokkeerde vakjes of meer rijen tussen de legers.",
+    "random": "Willekeurige kaart",
+    "randomText": "Een van de {{count}} kaarten, gekozen als het spel begint",
+    "classic": "Klassiek veld",
+    "classicText": "Tien bij tien met twee geblokkeerde stukken, in elk landschap.",
+    "special": "Speciale velden",
+    "specialText": "Andere geblokkeerde vakjes, of meer ruimte tussen de legers.",
+    "size": "{{cols}} × {{rows}}",
+    "playing": "Kaart: {{name}}",
+    "names": {
+      "meadow": "Weide",
+      "dunes": "Duinen",
+      "tundra": "Toendra",
+      "ember": "Sintelvelden",
+      "marsh": "Moeras",
+      "orchard": "Boomgaard",
+      "heath": "Heide",
+      "saltpan": "Zoutvlakte",
+      "canyon": "Canyon",
+      "nightfall": "Nachtveld",
+      "jungle": "Jungle",
+      "bloom": "Bloesem",
+      "lunar": "Maanstof",
+      "saltLake": "Zoutmeer",
+      "lotusPonds": "Lotusvijvers",
+      "standingStones": "Staande stenen",
+      "lavaFords": "Lavarivier",
+      "caravanRoad": "Karavaanweg",
+      "jungleRiver": "Junglerivier",
+      "moonlitLakes": "Maanmeren",
+      "gorge": "De Kloof",
+      "craterField": "Kraterveld",
+      "twinRivers": "Tweestromenland",
+      "glacierPass": "Gletsjerpas"
+    },
+    "layouts": {
+      "classic": "Twee geblokkeerde stukken in het midden",
+      "greatLake": "Eén groot meer in het midden",
+      "threePonds": "Drie vijvers en vier doorgangen",
+      "stones": "Verspreide stenen",
+      "fords": "Een rivier met twee oversteekplaatsen",
+      "long": "Twee extra rijen tussen de legers",
+      "river": "Twee extra rijen en een rivier met drie oversteekplaatsen",
+      "isles": "Twee extra rijen met verspreide meren",
+      "gorge": "Twee extra rijen rond een diepe kloof",
+      "craters": "Twee extra rijen vol kraters",
+      "twinRivers": "Vier extra rijen en twee rivieren",
+      "pass": "Vier extra rijen en een smalle pas"
+    }
+  },
   "board": {
     "label": "Slagveld",
     "own": "{{square}}, jouw {{piece}}",
@@ -178,7 +232,7 @@
   },
   "rules": {
     "title": "Spelregels",
-    "intro": "Twee legers staan tegenover elkaar op een veld met twee meren. Je ziet je eigen stukken. Die van de vijand blijven verborgen in de mist tot ze vechten.",
+    "intro": "Twee legers staan tegenover elkaar op een veld met geblokkeerde vakjes in het midden, zoals meren of rotsen. Je ziet je eigen stukken. Die van de vijand blijven verborgen in de mist tot ze vechten.",
     "goal": {
       "title": "Doel",
       "text": "Verover het vijandelijke vaandel. Je wint ook als je tegenstander geen stuk meer heeft dat kan bewegen."
@@ -189,7 +243,7 @@
     },
     "moving": {
       "title": "Bewegen",
-      "text": "Zet in je beurt één stuk één vakje vooruit, achteruit of opzij. Nooit schuin, nooit in een meer en nooit op je eigen stuk. Verkenners lopen elk aantal lege vakjes in een rechte lijn. Mijnen en het vaandel bewegen nooit."
+      "text": "Zet in je beurt één stuk één vakje vooruit, achteruit of opzij. Nooit schuin, nooit op een geblokkeerd vakje en nooit op je eigen stuk. Verkenners lopen elk aantal lege vakjes in een rechte lijn. Mijnen en het vaandel bewegen nooit."
     },
     "fights": {
       "title": "Gevechten",
@@ -208,6 +262,10 @@
     "reading": {
       "title": "Het bord lezen",
       "text": "Een stip op een verborgen vijandelijk stuk betekent dat het al bewoog, dus het is geen mijn of vaandel. Stukken die vochten blijven onthuld. De laatste zet is gemarkeerd op het bord."
+    },
+    "maps": {
+      "title": "Kaarten",
+      "text": "Wie een spel begint, kiest de kaart. De meeste kaarten houden het klassieke veld in een ander landschap. Speciale kaarten hebben andere geblokkeerde vakjes of meer rijen tussen de legers. De regels blijven dezelfde: geen stuk mag op een geblokkeerd vakje komen, of het nu water, rots, ijs of lava is."
     },
     "start": "Start een spel"
   },

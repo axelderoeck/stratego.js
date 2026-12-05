@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { NAME_MAX } from "@shared/protocol";
 import { HeroField } from "@/components/brand/HeroField";
 import { Panel } from "@/components/common/Panel";
+import { MapPicker } from "@/components/maps/MapPicker";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,6 +14,7 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useSettings } from "@/stores/settings";
 import { createGame } from "@/utils/api";
 import { parseGameCode } from "@/utils/code";
+import { pickMap } from "@/utils/maps";
 import { recentSeats, saveSeat } from "@/utils/seats";
 
 export function HomeView() {
@@ -20,6 +22,8 @@ export function HomeView() {
   const navigate = useNavigate();
   const name = useSettings((state) => state.name);
   const setName = useSettings((state) => state.setName);
+  const map = useSettings((state) => state.map);
+  const setMap = useSettings((state) => state.setMap);
   const [creating, setCreating] = useState(false);
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState(false);
@@ -29,7 +33,7 @@ export function HomeView() {
   async function start() {
     setCreating(true);
     try {
-      const game = await createGame(name.trim());
+      const game = await createGame({ name: name.trim(), map: pickMap(map) });
       saveSeat(game);
       navigate(`/play/${game.code}`);
     } catch {
@@ -84,6 +88,7 @@ export function HomeView() {
               {t("home.nameHint")}
             </p>
           </div>
+          <MapPicker value={map} onChange={setMap} />
           <Button size="lg" onClick={start} disabled={creating}>
             {creating ? (
               <LoaderCircle className="animate-spin motion-reduce:animate-none" />

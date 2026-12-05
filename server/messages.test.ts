@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanName, parseMessage } from "./messages.ts";
+import { cleanMap, cleanName, parseMessage } from "./messages.ts";
 
 const parse = (value: unknown) => parseMessage(JSON.stringify(value));
 
@@ -18,7 +18,8 @@ describe("parseMessage", () => {
   it("reads a setup and keeps only squares and kinds", () => {
     const message = parse({ t: "ready", setup: [{ square: 60, kind: "spy", extra: true }] });
     expect(message).toEqual({ t: "ready", setup: [{ square: 60, kind: "spy" }] });
-    expect(parse({ t: "ready", setup: [{ square: 100, kind: "spy" }] })).toBeNull();
+    // Squares past 99 exist on longer maps; the room checks them against its field.
+    expect(parse({ t: "ready", setup: [{ square: 1.5, kind: "spy" }] })).toBeNull();
     expect(parse({ t: "ready", setup: [{ square: 60, kind: "king" }] })).toBeNull();
     expect(parse({ t: "ready", setup: "all" })).toBeNull();
   });
@@ -37,6 +38,14 @@ describe("parseMessage", () => {
     expect(parseMessage("not json")).toBeNull();
     expect(parse([1, 2])).toBeNull();
     expect(parse({ t: "cheat" })).toBeNull();
+  });
+});
+
+describe("cleanMap", () => {
+  it("keeps known maps and falls back to the default", () => {
+    expect(cleanMap("lavaFords")).toBe("lavaFords");
+    expect(cleanMap("atlantis")).toBe("meadow");
+    expect(cleanMap(undefined)).toBe("meadow");
   });
 });
 

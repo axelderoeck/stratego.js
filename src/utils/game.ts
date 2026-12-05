@@ -1,5 +1,13 @@
-import { ARMY_SIZE, SQUARES, otherSide, zoneSquares } from "@shared/engine";
-import type { GameResult, LastMove, PieceView, Placement, Side, Square } from "@shared/engine";
+import { ARMY_SIZE, otherSide, squareCount, zoneSquares } from "@shared/engine";
+import type {
+  Field,
+  GameResult,
+  LastMove,
+  PieceView,
+  Placement,
+  Side,
+  Square,
+} from "@shared/engine";
 import type { GameView } from "@shared/protocol";
 
 export type GameOutcome = "victory" | "defeat" | "draw";
@@ -45,14 +53,14 @@ export function arrivalOf(move: LastMove | null, after: number): Arrival | null 
 export const piecesLeft = (view: GameView, side: Side) => ARMY_SIZE - view.fallen[side].length;
 
 /** The board while setting up: your own pieces, and fog over the enemy zone once they are ready. */
-export function setupBoard(you: Side, placements: Placement[], enemyReady: boolean) {
-  const board: (PieceView | null)[] = Array(SQUARES).fill(null);
+export function setupBoard(field: Field, you: Side, placements: Placement[], enemyReady: boolean) {
+  const board: (PieceView | null)[] = Array(squareCount(field)).fill(null);
   for (const { square, kind } of placements) {
     board[square] = { side: you, kind, revealed: false, moved: false };
   }
   if (enemyReady) {
     const enemy = otherSide(you);
-    for (const square of zoneSquares(enemy)) {
+    for (const square of zoneSquares(field, enemy)) {
       board[square] = { side: enemy, kind: null, revealed: false, moved: false };
     }
   }

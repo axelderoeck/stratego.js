@@ -1,5 +1,13 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { boardFor, play, resign, setupError, startGame } from "../shared/engine/index.ts";
+import {
+  DEFAULT_MAP,
+  boardFor,
+  mapOf,
+  play,
+  resign,
+  setupError,
+  startGame,
+} from "../shared/engine/index.ts";
 import type { GameState, Placement, Side } from "../shared/engine/index.ts";
 import { CODE_ALPHABET, CODE_LENGTH } from "../shared/protocol.ts";
 import type {
@@ -13,7 +21,7 @@ import type {
 import type { RoomStore } from "./store.ts";
 
 /** Bump when the stored shape changes, and upgrade older rooms in RoomStore.get. */
-export const ROOM_VERSION = 1;
+export const ROOM_VERSION = 2;
 
 export interface Seat {
   /** Secret that lets this player come back to the seat. */
@@ -26,6 +34,8 @@ export interface Room {
   code: string;
   createdAt: number;
   updatedAt: number;
+  /** The map the creator picked: the shape and look of the field. */
+  map: string;
   seats: Partial<Record<Side, Seat>>;
   /** Setups submitted for the coming battle: a side with a setup is ready. */
   setups: Partial<Record<Side, Placement[]>>;
@@ -39,6 +49,13 @@ export interface Room {
 
 export type Action = Exclude<ClientMessage, { t: "join" } | { t: "ping" }>;
 
+/** Bring a room saved by an older version up to date. */
+export function upgradeRoom(room: Room): Room {
+  // Version 1 had no maps: every game was on the classic field, now "meadow".
+  if (room.v < 2) return { ...room, v: 2, map: DEFAULT_MAP };
+  return room;
+}
+
 export const phaseOf = (room: Room): Phase =>
   !room.game ? "setup" : room.game.result ? "over" : "battle";
 
@@ -50,14 +67,15 @@ export function act(
   random = Math.random,
 ): Room | ErrorCode {
   const phase = phaseOf(room);
+  const { field } = mapOf(room.map);
   switch (action.t) {
     case "ready": {
       if (phase !== "setup") return "invalid";
-      if (setupError(side, action.setup)) return "setup";
+      if (setupError(field, side, action.setup)) return "setup";
       const setups = { ...room.setups, [side]: action.setup };
       if (!setups.a || !setups.b) return { ...room, setups };
       const first: Side = random() < 0.5 ? "a" : "b";
-      const game = startGame({ a: setups.a, b: setups.b }, first);
+      const game = startGame(field, { a: setups.a, b: setups.b }, first);
       return { ...room, setups: {}, previousSetups: setups, game };
     }
     case "unready": {
@@ -67,7 +85,7 @@ export function act(
     }
     case "move": {
       if (phase !== "battle" || !room.game) return "move";
-      const result = play(room.game, side, action.from, action.to);
+      const result = play(field, room.game, side, action.from, action.to);
       return "error" in result ? "move" : { ...room, game: result.state };
     }
     case "resign":
@@ -95,6 +113,7 @@ export function viewOf(room: Room, you: Side, online: Record<Side, boolean>): Ga
   });
   return {
     code: room.code,
+    map: room.map,
     you,
     phase,
     seats: { a: seat("a"), b: seat("b") },
@@ -127,7 +146,8 @@ export class Rooms {
     this.now = options.now ?? Date.now;
   }
 
-  create(name: string): CreatedGame {
+  /** A new room with the creator in seat a; `map` must be a known map id. */
+  create(name: string, map: string = DEFAULT_MAP): CreatedGame {
     const code = this.newCode();
     const token = randomUUID();
     const time = this.now();
@@ -136,6 +156,7 @@ export class Rooms {
       code,
       createdAt: time,
       updatedAt: time,
+      map,
       seats: { a: { token, name } },
       setups: {},
       previousSetups: {},

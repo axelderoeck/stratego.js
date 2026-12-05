@@ -165,6 +165,60 @@
       "move": "That move is not allowed."
     }
   },
+  "maps": {
+    "label": "Map",
+    "change": "Change",
+    "title": "Choose a map",
+    "text": "The rules are the same on every map. Special maps change the blocked areas or add rows between the armies.",
+    "random": "Random map",
+    "randomText": "One of the {{count}} maps, picked when the game starts",
+    "classic": "Classic field",
+    "classicText": "Ten by ten with two blocked areas, in every landscape.",
+    "special": "Special fields",
+    "specialText": "Other blocked areas, or more room between the armies.",
+    "size": "{{cols}} × {{rows}}",
+    "playing": "Map: {{name}}",
+    "names": {
+      "meadow": "Meadow",
+      "dunes": "Dunes",
+      "tundra": "Tundra",
+      "ember": "Ember Fields",
+      "marsh": "Marsh",
+      "orchard": "Orchard",
+      "heath": "Heath",
+      "saltpan": "Salt Pan",
+      "canyon": "Canyon",
+      "nightfall": "Nightfall",
+      "jungle": "Jungle",
+      "bloom": "Blossom",
+      "lunar": "Moon Dust",
+      "saltLake": "Salt Lake",
+      "lotusPonds": "Lotus Ponds",
+      "standingStones": "Standing Stones",
+      "lavaFords": "Lava Fords",
+      "caravanRoad": "Caravan Road",
+      "jungleRiver": "Jungle River",
+      "moonlitLakes": "Moonlit Lakes",
+      "gorge": "The Gorge",
+      "craterField": "Crater Field",
+      "twinRivers": "Twin Rivers",
+      "glacierPass": "Glacier Pass"
+    },
+    "layouts": {
+      "classic": "Two blocked areas in the middle",
+      "greatLake": "One big lake in the middle",
+      "threePonds": "Three ponds and four lanes",
+      "stones": "Scattered stones",
+      "fords": "A river with two crossings",
+      "long": "Two extra rows between the armies",
+      "river": "Two extra rows and a river with three crossings",
+      "isles": "Two extra rows of scattered lakes",
+      "gorge": "Two extra rows around a deep gorge",
+      "craters": "Two extra rows of craters",
+      "twinRivers": "Four extra rows and two rivers",
+      "pass": "Four extra rows and a narrow pass"
+    }
+  },
   "board": {
     "label": "Battlefield",
     "own": "{{square}}, your {{piece}}",
@@ -178,7 +232,7 @@
   },
   "rules": {
     "title": "How to play",
-    "intro": "Two armies face each other across a field with two lakes. You see your own pieces. The enemy's stay hidden in the fog until they fight.",
+    "intro": "Two armies face each other across a field with blocked areas in the middle, like lakes or rocks. You see your own pieces. The enemy's stay hidden in the fog until they fight.",
     "goal": {
       "title": "Goal",
       "text": "Take the enemy banner. You also win when your opponent has no piece left that can move."
@@ -189,7 +243,7 @@
     },
     "moving": {
       "title": "Moving",
-      "text": "On your turn, move one piece one square forward, back or sideways. Never diagonally, never into a lake and never onto your own piece. Scouts run any number of empty squares in a straight line. Mines and the banner never move."
+      "text": "On your turn, move one piece one square forward, back or sideways. Never diagonally, never into a blocked square and never onto your own piece. Scouts run any number of empty squares in a straight line. Mines and the banner never move."
     },
     "fights": {
       "title": "Fights",
@@ -208,6 +262,10 @@
     "reading": {
       "title": "Reading the board",
       "text": "A dot on a hidden enemy piece means it has moved, so it is not a mine or the banner. Pieces that fought stay revealed. The last move is marked on the board."
+    },
+    "maps": {
+      "title": "Maps",
+      "text": "Whoever starts a game picks the map. Most maps keep the classic field in another landscape. Special maps have other blocked areas or more rows between the armies. The rules stay the same: no piece may enter a blocked square, whether it is water, rock, ice or lava."
     },
     "start": "Start a game"
   },

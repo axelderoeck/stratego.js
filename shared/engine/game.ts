@@ -1,5 +1,6 @@
 import { fight } from "./battle.ts";
-import { SQUARES, otherSide } from "./board.ts";
+import { otherSide, squareCount } from "./board.ts";
+import type { Field } from "./board.ts";
 import { canMove, targets } from "./moves.ts";
 import type {
   Battle,
@@ -15,8 +16,8 @@ import type {
 export type MoveError = "over" | "turn" | "piece" | "target";
 
 /** Put both (already validated) setups on the board and start the battle. */
-export function startGame(setups: Record<Side, Placement[]>, first: Side): GameState {
-  const board: Board = Array.from({ length: SQUARES }, () => null);
+export function startGame(field: Field, setups: Record<Side, Placement[]>, first: Side): GameState {
+  const board: Board = Array.from({ length: squareCount(field) }, () => null);
   for (const side of ["a", "b"] as const) {
     for (const { square, kind } of setups[side]) {
       board[square] = { side, kind, revealed: false, moved: false };
@@ -30,19 +31,20 @@ export function startGame(setups: Record<Side, Placement[]>, first: Side): GameS
     lastMove: null,
     recent,
     fallen: { a: [], b: [] },
-    result: stuckResult(board, recent, first),
+    result: stuckResult(field, board, recent, first),
   };
 }
 
 /** Where the piece on `from` may go right now. */
-export function legalTargets(state: GameState, from: Square) {
+export function legalTargets(field: Field, state: GameState, from: Square) {
   const piece = state.board[from];
   if (!piece || state.result) return [];
-  return targets(state.board, from, state.recent[piece.side]);
+  return targets(field, state.board, from, state.recent[piece.side]);
 }
 
 /** Play one move (or attack) for `side`, returning the new state or why it is refused. */
 export function play(
+  field: Field,
   state: GameState,
   side: Side,
   from: Square,
@@ -52,7 +54,7 @@ export function play(
   if (state.turn !== side) return { error: "turn" };
   const piece = state.board[from];
   if (!piece || piece.side !== side) return { error: "piece" };
-  if (!legalTargets(state, from).includes(to)) return { error: "target" };
+  if (!legalTargets(field, state, from).includes(to)) return { error: "target" };
 
   const board = [...state.board];
   const fallen = { a: [...state.fallen.a], b: [...state.fallen.b] };
@@ -89,7 +91,7 @@ export function play(
       lastMove: { side, from, to, number: moveCount, battle },
       recent,
       fallen,
-      result: result ?? stuckResult(board, recent, next),
+      result: result ?? stuckResult(field, board, recent, next),
     },
   };
 }
@@ -101,9 +103,14 @@ export function resign(state: GameState, side: Side): GameState {
 }
 
 /** A player who cannot move on their turn loses; if neither can move it is a draw. */
-function stuckResult(board: Board, recent: Record<Side, Step[]>, toMove: Side): GameResult | null {
-  if (canMove(board, toMove, recent[toMove])) return null;
+function stuckResult(
+  field: Field,
+  board: Board,
+  recent: Record<Side, Step[]>,
+  toMove: Side,
+): GameResult | null {
+  if (canMove(field, board, toMove, recent[toMove])) return null;
   const other = otherSide(toMove);
-  if (canMove(board, other, recent[other])) return { winner: other, reason: "immobile" };
+  if (canMove(field, board, other, recent[other])) return { winner: other, reason: "immobile" };
   return { winner: null, reason: "stalemate" };
 }

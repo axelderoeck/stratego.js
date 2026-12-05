@@ -32,6 +32,8 @@ export interface SeatView {
 /** Everything one player may know about the game. */
 export interface GameView {
   code: string;
+  /** The map id; mapOf() in shared/engine gives its field and look. */
+  map: string;
   you: Side;
   phase: Phase;
   seats: Record<Side, SeatView>;
@@ -67,6 +69,12 @@ export type ServerMessage =
   | { t: "state"; view: GameView }
   | { t: "error"; code: ErrorCode }
   | { t: "pong" };
+
+/** Body of POST /api/games. An unknown map falls back to the default map. */
+export interface NewGame {
+  name: string;
+  map: string;
+}
 
 /** Answer to POST /api/games. */
 export interface CreatedGame {

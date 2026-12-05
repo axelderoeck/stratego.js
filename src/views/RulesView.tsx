@@ -1,14 +1,17 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { ARMY } from "@shared/engine";
+import { ARMY, mapOf } from "@shared/engine";
 import { Panel } from "@/components/common/Panel";
 import { PageTitle } from "@/components/common/PageTitle";
 import { PieceToken } from "@/components/game/PieceToken";
+import { MapPreview } from "@/components/maps/MapPreview";
 import { buttonVariants } from "@/components/ui/button";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const BASICS = ["goal", "setup", "moving", "fights"] as const;
 const DETAILS = ["fairPlay", "reading"] as const;
+/** A classic field and three special ones, from the same to the most different. */
+const SAMPLE_MAPS = ["meadow", "lavaFords", "caravanRoad", "glacierPass"].map(mapOf);
 
 export function RulesView() {
   const { t, i18n } = useTranslation();
@@ -81,6 +84,20 @@ export function RulesView() {
           </Panel>
         ))}
       </div>
+
+      <Panel title={t("rules.maps.title")}>
+        <p>{t("rules.maps.text")}</p>
+        <ul className="grid grid-cols-2 gap-4 [--preview-size:6rem] sm:grid-cols-4">
+          {SAMPLE_MAPS.map((map) => (
+            <li key={map.id} className="flex flex-col items-center gap-2 text-center">
+              <span className="grid h-(--preview-size) place-items-center p-1">
+                <MapPreview map={map} />
+              </span>
+              <span className="text-sm font-semibold">{t(`maps.names.${map.id}`)}</span>
+            </li>
+          ))}
+        </ul>
+      </Panel>
 
       <Link to="/" className={buttonVariants({ size: "lg", className: "self-start" })}>
         {t("rules.start")}

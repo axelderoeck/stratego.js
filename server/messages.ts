@@ -1,4 +1,4 @@
-import { isKind, isSquare } from "../shared/engine/index.ts";
+import { DEFAULT_MAP, isKind, isMapId, isSquare } from "../shared/engine/index.ts";
 import type { Placement } from "../shared/engine/index.ts";
 import { NAME_MAX } from "../shared/protocol.ts";
 import type { ClientMessage } from "../shared/protocol.ts";
@@ -16,6 +16,9 @@ export function cleanName(value: unknown) {
   const clean = value.replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ");
   return clean.trim().slice(0, NAME_MAX).trim();
 }
+
+/** A map id the server knows, or the default map. */
+export const cleanMap = (value: unknown) => (isMapId(value) ? value : DEFAULT_MAP);
 
 /** Parse and check a message from a client; null when it is not one we know. */
 export function parseMessage(raw: string): ClientMessage | null {

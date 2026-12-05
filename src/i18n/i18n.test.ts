@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LAYOUTS, MAPS } from "@shared/engine";
 import en from "./en.json";
 import nl from "./nl.json";
 
@@ -20,6 +21,11 @@ describe("translations", () => {
       typeof value === "string" ? value.trim() === "" : Object.values(value as object).some(empty);
     expect(empty(en)).toBe(false);
     expect(empty(nl)).toBe(false);
+  });
+
+  it("name every map and describe every layout", () => {
+    for (const map of MAPS) expect(en.maps.names).toHaveProperty(map.id);
+    for (const layout of Object.keys(LAYOUTS)) expect(en.maps.layouts).toHaveProperty(layout);
   });
 
   it("never use em dashes", () => {

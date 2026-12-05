@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { DEFAULT_MAP } from "@shared/engine";
 import { NAME_MAX } from "@shared/protocol";
 import i18n, { startLanguage, type Language } from "@/i18n";
 
@@ -10,9 +11,12 @@ interface SettingsState {
   language: Language;
   /** Shown to the opponent; empty means "Player". */
   name: string;
+  /** The map for new games: a map id, or "random". */
+  map: string;
   setTheme: (theme: ThemeChoice) => void;
   setLanguage: (language: Language) => void;
   setName: (name: string) => void;
+  setMap: (map: string) => void;
 }
 
 /** Preferences of whoever uses this device. There are no accounts, so they stay here. */
@@ -22,6 +26,7 @@ export const useSettings = create<SettingsState>()(
       theme: "system",
       language: startLanguage,
       name: "",
+      map: DEFAULT_MAP,
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => {
         void i18n.changeLanguage(language);
@@ -29,11 +34,12 @@ export const useSettings = create<SettingsState>()(
         set({ language });
       },
       setName: (name) => set({ name: name.slice(0, NAME_MAX) }),
+      setMap: (map) => set({ map }),
     }),
     {
       name: "fogline:settings",
       version: 1,
-      partialize: ({ theme, language, name }) => ({ theme, language, name }),
+      partialize: ({ theme, language, name, map }) => ({ theme, language, name, map }),
     },
   ),
 );

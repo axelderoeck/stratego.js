@@ -1,19 +1,19 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  LAKE_ORIGINS,
-  SIZE,
-  SQUARES,
+  COLS,
   col,
   displayIndex,
   inZone,
-  isLake,
-  isOnBoard,
+  isBlocked,
+  isOnField,
   row,
+  squareCount,
   squareName,
   toSquare,
 } from "@shared/engine";
-import type { PieceView, Side, Square } from "@shared/engine";
+import type { Field, GameMap, PieceView, Side, Square } from "@shared/engine";
+import { Obstacles } from "@/components/maps/Obstacles";
 import { PieceToken } from "@/components/game/PieceToken";
 import type { Arrival } from "@/utils/game";
 
@@ -25,6 +25,8 @@ const STEPS: Record<string, [number, number]> = {
 };
 
 interface BoardProps {
+  /** The map: the field's shape and look. */
+  map: GameMap;
   viewer: Side;
   pieces: readonly (PieceView | null)[];
   /** Tint this side's setup zone. */
@@ -40,18 +42,10 @@ interface BoardProps {
   onSquare?: (square: Square) => void;
 }
 
-/** The top-left corner of each lake, as the viewer sees the board. */
-const lakeCorners = (viewer: Side) =>
-  LAKE_ORIGINS.map((origin) =>
-    Math.min(
-      ...[origin, origin + 1, origin + SIZE, origin + SIZE + 1].map((s) => displayIndex(s, viewer)),
-    ),
-  );
-
 /** How far the arriving piece starts from its new square, in squares. */
-function slide({ from, to }: Arrival, viewer: Side): CSSProperties {
-  const start = displayIndex(from, viewer);
-  const end = displayIndex(to, viewer);
+function slide(field: Field, { from, to }: Arrival, viewer: Side): CSSProperties {
+  const start = displayIndex(field, from, viewer);
+  const end = displayIndex(field, to, viewer);
   return {
     "--from-x": `${(col(start) - col(end)) * 100}%`,
     "--from-y": `${(row(start) - row(end)) * 100}%`,
@@ -63,6 +57,7 @@ function slide({ from, to }: Arrival, viewer: Side): CSSProperties {
  * a time is in the tab order; the arrow keys move between squares.
  */
 export function Board({
+  map,
   viewer,
   pieces,
   zone = null,
@@ -74,10 +69,12 @@ export function Board({
 }: BoardProps) {
   const { t } = useTranslation();
   const cells = useRef<(HTMLButtonElement | null)[]>([]);
-  const [focus, setFocus] = useState(() => displayIndex(SQUARES - SIZE, viewer));
+  const { field } = map;
+  const count = squareCount(field);
+  const [focus, setFocus] = useState(() => displayIndex(field, count - COLS, viewer));
 
   function label(square: Square) {
-    const name = squareName(square);
+    const name = squareName(field, square);
     const piece = pieces[square];
     const parts = [
       !piece
@@ -98,15 +95,18 @@ export function Board({
     const step = STEPS[event.key];
     if (!step) return;
     event.preventDefault();
-    const shown = displayIndex(focus, viewer);
+    const shown = displayIndex(field, focus, viewer);
     let x = col(shown);
     let y = row(shown);
     do {
       x += step[0];
       y += step[1];
-    } while (isOnBoard(x, y) && isLake(displayIndex(toSquare(x, y), viewer)));
-    if (!isOnBoard(x, y)) return;
-    const next = displayIndex(toSquare(x, y), viewer);
+    } while (
+      isOnField(field, x, y) &&
+      isBlocked(field, displayIndex(field, toSquare(x, y), viewer))
+    );
+    if (!isOnField(field, x, y)) return;
+    const next = displayIndex(field, toSquare(x, y), viewer);
     setFocus(next);
     cells.current[next]?.focus();
   }
@@ -116,14 +116,19 @@ export function Board({
       role="group"
       aria-label={t("board.label")}
       className="board"
+      data-map-style={map.style}
+      data-obstacle={map.obstacle}
+      style={{ "--rows": field.rows } as CSSProperties}
       data-interactive={onSquare ? "" : undefined}
       onKeyDown={onKeyDown}
     >
-      {Array.from({ length: SQUARES }, (_, shown) => {
-        const square = displayIndex(shown, viewer);
-        if (isLake(square)) return <div key={square} className="cell" aria-hidden="true" />;
+      {Array.from({ length: count }, (_, shown) => {
+        const square = displayIndex(field, shown, viewer);
+        if (isBlocked(field, square)) {
+          return <div key={square} className="cell" aria-hidden="true" />;
+        }
         const piece = pieces[square];
-        const name = squareName(square);
+        const name = squareName(field, square);
         const arriving = arrival?.to === square ? arrival : null;
         return (
           <button
@@ -135,7 +140,7 @@ export function Board({
             className="cell"
             tabIndex={square === focus ? 0 : -1}
             aria-label={label(square)}
-            data-zone={zone && inZone(zone, square) ? "" : undefined}
+            data-zone={zone && inZone(field, zone, square) ? "" : undefined}
             data-trace={trace.includes(square) ? "" : undefined}
             data-target={targets.includes(square) ? "" : undefined}
             data-occupied={piece ? "" : undefined}
@@ -148,7 +153,7 @@ export function Board({
                 key={arriving ? `move-${arriving.key}` : "still"}
                 className="piece"
                 data-arrive={arriving ? "" : undefined}
-                style={arriving ? slide(arriving, viewer) : undefined}
+                style={arriving ? slide(field, arriving, viewer) : undefined}
               >
                 <PieceToken side={piece.side} kind={piece.kind} moved={piece.moved} />
               </span>
@@ -158,7 +163,7 @@ export function Board({
                 {name.slice(1)}
               </span>
             )}
-            {row(shown) === SIZE - 1 && (
+            {row(shown) === field.rows - 1 && (
               <span className="coord right-[6%] bottom-[4%]" aria-hidden="true">
                 {name[0]}
               </span>
@@ -166,16 +171,7 @@ export function Board({
           </button>
         );
       })}
-      {lakeCorners(viewer).map((corner) => (
-        <div
-          key={corner}
-          className="lake"
-          style={{ left: `${col(corner) * 10}%`, top: `${row(corner) * 10}%` }}
-          aria-hidden="true"
-        >
-          <span />
-        </div>
-      ))}
+      <Obstacles map={map} viewer={viewer} />
     </div>
   );
 }

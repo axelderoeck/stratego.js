@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CLASSIC } from "./board.ts";
 import { legalTargets, play, resign, startGame } from "./game.ts";
 import { randomFill } from "./setup.ts";
 import { at, boardWith, seeded, stateWith } from "./testing.ts";
@@ -6,15 +7,18 @@ import type { GameState } from "./types.ts";
 
 /** Play a move that must be legal. */
 function must(state: GameState, side: "a" | "b", from: string, to: string) {
-  const result = play(state, side, at(from), at(to));
+  const result = play(CLASSIC, state, side, at(from), at(to));
   if ("error" in result) throw new Error(`refused: ${result.error}`);
   return result.state;
 }
 
 describe("startGame", () => {
   it("puts both armies on the board, hidden and unmoved", () => {
-    const setups = { a: randomFill("a", [], seeded(1)), b: randomFill("b", [], seeded(2)) };
-    const state = startGame(setups, "b");
+    const setups = {
+      a: randomFill(CLASSIC, "a", [], seeded(1)),
+      b: randomFill(CLASSIC, "b", [], seeded(2)),
+    };
+    const state = startGame(CLASSIC, setups, "b");
     expect(state.board.filter(Boolean)).toHaveLength(80);
     expect(state.board.every((p) => !p || (!p.revealed && !p.moved))).toBe(true);
     expect(state.turn).toBe("b");
@@ -26,17 +30,17 @@ describe("startGame", () => {
       a: [{ square: at("A1"), kind: "banner" as const }],
       b: [{ square: at("A10"), kind: "scout" as const }],
     };
-    expect(startGame(setups, "a").result).toEqual({ winner: "b", reason: "immobile" });
+    expect(startGame(CLASSIC, setups, "a").result).toEqual({ winner: "b", reason: "immobile" });
   });
 });
 
 describe("play", () => {
   it("refuses moves out of turn, of enemy pieces, or to illegal squares", () => {
     const state = stateWith(boardWith({ E2: ["a", "captain"], E9: ["b", "captain"] }));
-    expect(play(state, "b", at("E9"), at("E8"))).toEqual({ error: "turn" });
-    expect(play(state, "a", at("E9"), at("E8"))).toEqual({ error: "piece" });
-    expect(play(state, "a", at("E2"), at("E4"))).toEqual({ error: "target" });
-    expect(play(state, "a", at("A1"), at("A2"))).toEqual({ error: "piece" });
+    expect(play(CLASSIC, state, "b", at("E9"), at("E8"))).toEqual({ error: "turn" });
+    expect(play(CLASSIC, state, "a", at("E9"), at("E8"))).toEqual({ error: "piece" });
+    expect(play(CLASSIC, state, "a", at("E2"), at("E4"))).toEqual({ error: "target" });
+    expect(play(CLASSIC, state, "a", at("A1"), at("A2"))).toEqual({ error: "piece" });
   });
 
   it("moves a piece and hands the turn over", () => {
@@ -103,8 +107,8 @@ describe("play", () => {
     );
     const state = must(start, "a", "E4", "E5");
     expect(state.result).toEqual({ winner: "a", reason: "banner" });
-    expect(play(state, "b", at("A10"), at("A9"))).toEqual({ error: "over" });
-    expect(legalTargets(state, at("A10"))).toEqual([]);
+    expect(play(CLASSIC, state, "b", at("A10"), at("A9"))).toEqual({ error: "over" });
+    expect(legalTargets(CLASSIC, state, at("A10"))).toEqual([]);
   });
 
   it("wins when the opponent has nothing left that can move", () => {
@@ -135,8 +139,8 @@ describe("play", () => {
     state = must(state, "b", "J9", "J10");
     state = must(state, "a", "E2", "E3");
     state = must(state, "b", "J10", "J9");
-    expect(play(state, "a", at("E3"), at("E2"))).toEqual({ error: "target" });
-    expect(legalTargets(state, at("E3"))).not.toContain(at("E2"));
+    expect(play(CLASSIC, state, "a", at("E3"), at("E2"))).toEqual({ error: "target" });
+    expect(legalTargets(CLASSIC, state, at("E3"))).not.toContain(at("E2"));
   });
 });
 

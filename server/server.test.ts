@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { randomFill, targets } from "../shared/engine/index.ts";
+import { CLASSIC, randomFill, targets } from "../shared/engine/index.ts";
 import { seeded } from "../shared/engine/testing.ts";
 import type { ClientMessage, CreatedGame, GameView, ServerMessage } from "../shared/protocol.ts";
 import { startServer } from "./server.ts";
@@ -93,7 +93,7 @@ describe("game server", () => {
     const response = await fetch(`http://${host}/api/games`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: "Ada" }),
+      body: JSON.stringify({ name: "Ada", map: "tundra" }),
     });
     expect(response.status).toBe(201);
     const created = (await response.json()) as CreatedGame;
@@ -102,7 +102,9 @@ describe("game server", () => {
     expect(await ada.next("hello")).toMatchObject({ version: expect.any(String) });
     ada.send({ t: "join", code: created.code, name: "Ada", token: created.token });
     expect(await ada.next("joined")).toMatchObject({ side: "a" });
-    await ada.view((view) => view.phase === "setup" && !view.seats.b.taken);
+    await ada.view(
+      (view) => view.phase === "setup" && !view.seats.b.taken && view.map === "tundra",
+    );
 
     const bo = await Client.open();
     bo.send({ t: "join", code: created.code.toLowerCase(), name: "Bo" });
@@ -114,8 +116,8 @@ describe("game server", () => {
     expect(await third.next("error")).toEqual({ t: "error", code: "full" });
     third.close();
 
-    ada.send({ t: "ready", setup: randomFill("a", [], seeded(1)) });
-    bo.send({ t: "ready", setup: randomFill("b", [], seeded(2)) });
+    ada.send({ t: "ready", setup: randomFill(CLASSIC, "a", [], seeded(1)) });
+    bo.send({ t: "ready", setup: randomFill(CLASSIC, "b", [], seeded(2)) });
     const start = await ada.view((view) => view.phase === "battle");
     expect(start.turn).toBe("a");
     await bo.view((view) => view.phase === "battle");
@@ -124,9 +126,9 @@ describe("game server", () => {
     expect(await bo.next("error")).toEqual({ t: "error", code: "move" });
 
     const from = start.board!.findIndex(
-      (piece, square) => piece?.side === "a" && targets(start.board!, square).length > 0,
+      (piece, square) => piece?.side === "a" && targets(CLASSIC, start.board!, square).length > 0,
     );
-    const [to] = targets(start.board!, from);
+    const [to] = targets(CLASSIC, start.board!, from);
     ada.send({ t: "move", from, to });
     const seen = await bo.view((view) => view.lastMove?.number === 1);
     expect(seen.lastMove).toMatchObject({ side: "a", from, to });

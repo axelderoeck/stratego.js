@@ -1,5 +1,7 @@
+import type { CSSProperties } from "react";
+import { MapIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { otherSide } from "@shared/engine";
+import { mapOf, otherSide } from "@shared/engine";
 import type { GameView } from "@shared/protocol";
 import { BattleBoard } from "@/components/game/BattleBoard";
 import { BattlePanel } from "@/components/game/BattlePanel";
@@ -19,12 +21,13 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 export function GameScreen({ view }: { view: GameView }) {
   const { t } = useTranslation();
   const enemy = otherSide(view.you);
+  const map = mapOf(view.map);
   const setup = view.phase === "setup";
   const yourTurn = view.phase === "battle" && view.turn === view.you;
   useDocumentTitle(yourTurn ? t("game.headline.yourTurn") : t("game.code", { code: view.code }));
 
   return (
-    <div className="game-layout">
+    <div className="game-layout" style={{ "--rows": map.field.rows } as CSSProperties}>
       <div className="flex min-w-0 flex-col gap-3 [grid-area:head]">
         <div className="flex items-start gap-3">
           <Headline view={view} className="min-w-0 flex-1" />
@@ -39,6 +42,10 @@ export function GameScreen({ view }: { view: GameView }) {
       <PlayerBar view={view} side={view.you} className="[grid-area:you]" />
       <div className="@container flex min-w-0 flex-col gap-3 [grid-area:panel]">
         {setup ? <SetupPanel view={view} /> : <BattlePanel view={view} />}
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <MapIcon className="size-4 shrink-0" aria-hidden="true" />
+          {t("maps.playing", { name: t(`maps.names.${map.id}`) })}
+        </p>
       </div>
     </div>
   );

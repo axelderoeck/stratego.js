@@ -1,0 +1,190 @@
+/*
+ * Map styles: the colors of each map's field and blocked areas, as designed
+ * for daylight. The dark theme shows the same map at dusk by mixing every
+ * color with --dusk. How blocked areas are drawn (water, ice, lava, rock,
+ * forest, chasm) comes from shared/data/maps.json and lives in index.css.
+ *
+ * A style sets --map-field, --map-field-alt, --map-line (grid), --map-ink
+ * (coordinates), --map-frame, --map-obstacle and --map-obstacle-line. Styles
+ * with a dark ground also set the marks (--hint, --mark, --zone, --trace)
+ * light, as the dark theme does.
+ */
+@layer components {
+  [data-map-style] {
+    --field: var(--map-field);
+    --field-alt: var(--map-field-alt);
+    --field-line: var(--map-line);
+    --field-ink: var(--map-ink);
+    --frame: var(--map-frame);
+    --obstacle: var(--map-obstacle);
+    --obstacle-line: var(--map-obstacle-line);
+  }
+
+  .dark [data-map-style] {
+    --field: color-mix(in oklab, var(--map-field) 55%, var(--dusk));
+    --field-alt: color-mix(in oklab, var(--map-field-alt) 55%, var(--dusk));
+    --field-line: color-mix(in oklab, var(--map-line) 55%, var(--dusk));
+    --field-ink: color-mix(in oklab, var(--map-field) 60%, white);
+    --frame: color-mix(in oklab, var(--map-frame) 55%, var(--dusk));
+    --obstacle: color-mix(in oklab, var(--map-obstacle) 60%, var(--dusk));
+    --obstacle-line: color-mix(in oklab, var(--map-obstacle-line) 65%, var(--dusk));
+  }
+
+  /* Light marks for a dark ground. */
+  [data-map-style="ember"],
+  [data-map-style="nightfall"] {
+    --hint: oklch(0.96 0.02 80 / 0.65);
+    --hint-soft: oklch(0.96 0.02 80 / 0.1);
+    --mark: oklch(0.97 0.01 80);
+    --trace: oklch(0.85 0.11 90 / 0.32);
+  }
+
+  /* Grass and two ponds: the classic look. */
+  [data-map-style="meadow"] {
+    --map-field: oklch(0.8 0.055 140);
+    --map-field-alt: oklch(0.775 0.058 140);
+    --map-line: oklch(0.7 0.05 145);
+    --map-ink: oklch(0.32 0.04 150);
+    --map-frame: oklch(0.36 0.045 160);
+    --map-obstacle: oklch(0.6 0.07 222);
+    --map-obstacle-line: oklch(0.7 0.06 215);
+  }
+
+  /* Warm sand around sandstone outcrops. */
+  [data-map-style="dunes"] {
+    --map-field: oklch(0.86 0.055 82);
+    --map-field-alt: oklch(0.835 0.06 80);
+    --map-line: oklch(0.77 0.06 76);
+    --map-ink: oklch(0.4 0.06 60);
+    --map-frame: oklch(0.46 0.07 52);
+    --map-obstacle: oklch(0.66 0.09 50);
+    --map-obstacle-line: oklch(0.52 0.09 42);
+  }
+
+  /* Snow and frozen lakes. */
+  [data-map-style="tundra"] {
+    --map-field: oklch(0.94 0.012 235);
+    --map-field-alt: oklch(0.915 0.016 236);
+    --map-line: oklch(0.84 0.025 238);
+    --map-ink: oklch(0.42 0.04 245);
+    --map-frame: oklch(0.44 0.035 245);
+    --map-obstacle: oklch(0.8 0.06 220);
+    --map-obstacle-line: oklch(0.95 0.025 215);
+    --zone: oklch(0.86 0.06 200 / 0.55);
+  }
+
+  /* Dark basalt and pools of lava. */
+  [data-map-style="ember"] {
+    --map-field: oklch(0.37 0.022 35);
+    --map-field-alt: oklch(0.345 0.022 35);
+    --map-line: oklch(0.29 0.02 35);
+    --map-ink: oklch(0.8 0.04 55);
+    --map-frame: oklch(0.22 0.015 35);
+    --map-obstacle: oklch(0.45 0.13 32);
+    --map-obstacle-line: oklch(0.74 0.15 60);
+    --zone: oklch(0.72 0.08 60 / 0.28);
+  }
+
+  /* Olive bog with murky water. */
+  [data-map-style="marsh"] {
+    --map-field: oklch(0.72 0.05 112);
+    --map-field-alt: oklch(0.695 0.052 112);
+    --map-line: oklch(0.62 0.05 112);
+    --map-ink: oklch(0.3 0.04 115);
+    --map-frame: oklch(0.36 0.04 100);
+    --map-obstacle: oklch(0.46 0.05 165);
+    --map-obstacle-line: oklch(0.56 0.07 135);
+  }
+
+  /* Autumn straw and russet trees. */
+  [data-map-style="orchard"] {
+    --map-field: oklch(0.81 0.075 88);
+    --map-field-alt: oklch(0.785 0.08 86);
+    --map-line: oklch(0.71 0.075 80);
+    --map-ink: oklch(0.38 0.06 60);
+    --map-frame: oklch(0.42 0.07 45);
+    --map-obstacle: oklch(0.55 0.12 42);
+    --map-obstacle-line: oklch(0.72 0.13 70);
+  }
+
+  /* Heather moor with granite boulders. */
+  [data-map-style="heath"] {
+    --map-field: oklch(0.7 0.045 345);
+    --map-field-alt: oklch(0.675 0.048 345);
+    --map-line: oklch(0.61 0.045 340);
+    --map-ink: oklch(0.3 0.04 335);
+    --map-frame: oklch(0.34 0.03 320);
+    --map-obstacle: oklch(0.64 0.012 250);
+    --map-obstacle-line: oklch(0.5 0.014 250);
+  }
+
+  /* A pale salt crust with brine pools. */
+  [data-map-style="saltpan"] {
+    --map-field: oklch(0.93 0.018 45);
+    --map-field-alt: oklch(0.905 0.022 45);
+    --map-line: oklch(0.85 0.028 40);
+    --map-ink: oklch(0.45 0.04 35);
+    --map-frame: oklch(0.52 0.04 35);
+    --map-obstacle: oklch(0.76 0.075 192);
+    --map-obstacle-line: oklch(0.88 0.05 188);
+    --zone: oklch(0.88 0.06 150 / 0.5);
+  }
+
+  /* Sunlit rock above deep chasms. */
+  [data-map-style="canyon"] {
+    --map-field: oklch(0.73 0.085 58);
+    --map-field-alt: oklch(0.705 0.09 55);
+    --map-line: oklch(0.63 0.085 50);
+    --map-ink: oklch(0.32 0.06 45);
+    --map-frame: oklch(0.38 0.07 38);
+    --map-obstacle: oklch(0.47 0.07 40);
+    --map-obstacle-line: oklch(0.22 0.04 35);
+  }
+
+  /* A field at night with moonlit water. */
+  [data-map-style="nightfall"] {
+    --map-field: oklch(0.44 0.04 195);
+    --map-field-alt: oklch(0.415 0.042 195);
+    --map-line: oklch(0.36 0.035 200);
+    --map-ink: oklch(0.85 0.03 195);
+    --map-frame: oklch(0.25 0.03 230);
+    --map-obstacle: oklch(0.31 0.05 250);
+    --map-obstacle-line: oklch(0.64 0.04 235);
+    --zone: oklch(0.72 0.06 170 / 0.28);
+  }
+
+  /* Deep green undergrowth and dense canopy. */
+  [data-map-style="jungle"] {
+    --map-field: oklch(0.66 0.085 148);
+    --map-field-alt: oklch(0.635 0.088 148);
+    --map-line: oklch(0.56 0.08 148);
+    --map-ink: oklch(0.26 0.05 150);
+    --map-frame: oklch(0.3 0.05 155);
+    --map-obstacle: oklch(0.4 0.08 155);
+    --map-obstacle-line: oklch(0.56 0.11 140);
+  }
+
+  /* Fallen petals around quiet ponds. */
+  [data-map-style="bloom"] {
+    --map-field: oklch(0.87 0.035 355);
+    --map-field-alt: oklch(0.845 0.04 355);
+    --map-line: oklch(0.78 0.045 355);
+    --map-ink: oklch(0.42 0.06 355);
+    --map-frame: oklch(0.44 0.05 345);
+    --map-obstacle: oklch(0.68 0.06 205);
+    --map-obstacle-line: oklch(0.84 0.05 355);
+    --zone: oklch(0.93 0.06 110 / 0.55);
+  }
+
+  /* Grey dust and craters. */
+  [data-map-style="lunar"] {
+    --map-field: oklch(0.76 0.006 250);
+    --map-field-alt: oklch(0.735 0.007 250);
+    --map-line: oklch(0.66 0.008 250);
+    --map-ink: oklch(0.3 0.01 250);
+    --map-frame: oklch(0.27 0.01 250);
+    --map-obstacle: oklch(0.6 0.008 250);
+    --map-obstacle-line: oklch(0.34 0.01 250);
+    --zone: oklch(0.9 0.04 110 / 0.5);
+  }
+}
