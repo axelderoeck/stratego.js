@@ -36,7 +36,8 @@ move.
 
 Play at your own pace: whoever starts a game gives each move 1 to 14 days, so
 a game can run for weeks between other things. Or play it in one sitting, with
-moves arriving the moment they are made.
+moves arriving the moment they are made. No one to play with right now? Play
+the computer instead.
 
 There are no accounts and nothing to install: start a game, send the link, and
 play in any browser, on a phone or a laptop. You can add it to your home screen
@@ -44,11 +45,13 @@ if you like.
 
 ## How to start
 
-1. Open Fogline, enter your name, pick a map and the days per move, change the
-   army under **Rules** if you like, and choose **New game**.
-2. Send the invite link to your opponent, or tell them the five-letter code.
-3. Both of you deploy your army, piece by piece or with a setup you saved. The
-   battle starts when both are ready, and the game picks who moves first.
+1. Open Fogline and choose your opponent: a friend or the computer. Pick a map
+   (and, against a friend, your name and the days per move), change the army
+   under **Rules** if you like, and choose **New game**.
+2. Playing a friend? Send them the invite link, or tell them the five-letter
+   code. The computer joins by itself.
+3. Deploy your army, piece by piece or with a setup you saved. The battle
+   starts when both sides are ready, and the game picks who moves first.
 
 New to this kind of game? **How to play** in the app explains the rules in two
 minutes.
@@ -61,6 +64,9 @@ minutes.
   waiting for you on top, and how much time is left in each.
 - **Live when you are both there.** Moves arrive instantly. Close the tab and
   come back later: your seat is kept on your device.
+- **Play the computer.** No one around? The computer sets up at once and
+  answers every move in a moment, without a clock. It only knows what a player
+  in its seat would know.
 - **Real hidden information.** The server only sends what you may see, so the
   enemy's ranks cannot be read from the network either.
 - **Quick setup.** Place pieces one by one, swap them around, or fill the rest at
@@ -157,8 +163,8 @@ pick the game under **Your games** on the home page.
 Not yet. Your seat belongs to the browser you joined with.
 
 **How long are games kept?**
-30 days after the last move. Your name, theme, language, map, time per move and
-saved setups stay on your device.
+30 days after the last move. Your name, theme, language, saved setups and the
+choices for new games stay on your device.
 
 **Can I reuse a setup?**
 Yes. Save it while you set up a game, or build one on the **Setups** page, then
@@ -181,7 +187,11 @@ rows. A map changes the landscape, where the blocked squares are and, on some
 special maps, how much room lies between the armies.
 
 **Can I play against the computer?**
-No, Fogline is a game between two people.
+Yes. Choose **The computer** as your opponent when you start a game. It runs on
+the Fogline server itself: no account, no API key and nothing to pay, whether
+you use a hosted Fogline or run your own. It plays fair, seeing only what a
+player in its seat would see, and it is a simple opponent that looks one move
+ahead: good for practice and for learning the game. These games have no clock.
 
 **Can someone cheat by looking at the network traffic?**
 No. The server never sends the rank of a piece you are not allowed to see.

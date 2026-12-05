@@ -6,6 +6,7 @@ import { WebSocketServer } from "ws";
 import { DAY } from "../shared/engine/index.ts";
 import { createApp } from "./app.ts";
 import { openDatabase } from "./db.ts";
+import { BotPlayer } from "./bot.ts";
 import { Hub } from "./hub.ts";
 import { Rooms } from "./rooms.ts";
 import { RoomStore } from "./store.ts";
@@ -22,6 +23,8 @@ export interface ServerOptions {
   distDir: string;
   /** Picks who moves first, and random setups when time runs out. */
   random?: () => number;
+  /** How long the computer waits before it plays (ms). */
+  botDelay?: number;
 }
 
 /** Start the HTTP API, the WebSocket hub on /ws and the room store. */
@@ -34,6 +37,7 @@ export function startServer(options: ServerOptions) {
 
   const rooms = new Rooms(store, { random: options.random });
   const hub = new Hub(rooms);
+  const bot = new BotPlayer(rooms, options.botDelay);
   const server = createServer(createApp(rooms, options.distDir));
   const wss = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 });
 
@@ -47,7 +51,12 @@ export function startServer(options: ServerOptions) {
 
   const timers = [
     setInterval(() => hub.heartbeat(), 30_000),
-    setInterval(() => rooms.tick(hub.codes()), CLOCK_TICK),
+    setInterval(() => {
+      const codes = hub.codes();
+      rooms.tick(codes);
+      // Catch up on a turn the computer missed, say while the server restarted.
+      for (const code of codes) bot.wake(code);
+    }, CLOCK_TICK),
     setInterval(prune, DAY),
   ];
   for (const timer of timers) timer.unref();
@@ -58,6 +67,7 @@ export function startServer(options: ServerOptions) {
 
   async function close() {
     for (const timer of timers) clearInterval(timer);
+    bot.close();
     for (const ws of wss.clients) ws.terminate();
     wss.close();
     await new Promise((resolve) => server.close(resolve));

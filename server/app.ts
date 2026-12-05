@@ -19,7 +19,8 @@ export function createApp(rooms: Rooms, distDir: string) {
   app.post("/api/games", (req, res) => {
     const body = req.body ?? {};
     const { map, army } = cleanRules(body.map, body.army);
-    const created = rooms.create(cleanName(body.name), map, cleanDays(body.days), army);
+    const bot = body.bot === true;
+    const created = rooms.create(cleanName(body.name), map, cleanDays(body.days), army, bot);
     res.status(201).json(created);
   });
 

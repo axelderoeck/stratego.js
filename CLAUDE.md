@@ -27,6 +27,11 @@ each move 1 to 14 days, the clock starts over after every move, and whoever
 runs out of time loses. When both players are online, moves still arrive live.
 The home page lists a device's games, the ones waiting for the player first.
 
+Players can also play the computer: a simple opponent that runs in the
+server, so it costs nothing and needs no API key. It sees only what a player
+in its seat would see, sets up at once, answers every move within seconds and
+always agrees to a rematch. Games against the computer have no clock.
+
 Players can save setups on their device and load one whenever they set up a
 game. A saved setup is for one army and fits every game with that army, on
 either side.
@@ -83,23 +88,28 @@ shared/              all game logic, plain TypeScript: no framework, DOM or Node
   room.ts            a room's flow (pure): act() applies one action,
                      expire() applies the clock, viewOf() is what one player
                      may see, summaryOf() a game in a list, upgradeRoom()
+  bot/               the computer (pure): its setup, its move choice and
+                     memory, and what it does in a room
   client/            what every client needs: the setup draft, saved setups
                      (templates), the game connection, seat list, game
                      helpers, time left, the status and order of a games
                      list, code parsing
-  protocol.ts        WebSocket messages, GameView, code alphabet, NAME_MAX
+  protocol.ts        WebSocket messages, GameView, code alphabet, NAME_MAX,
+                     BOT_SIDE
 types/runtime.d.ts   the globals shared/ may use (timers)
 server/              runs as TypeScript, no build step
   index.ts           entry: starts the server, closes it on SIGINT/SIGTERM
   config.ts          env vars (API_PORT, DATA_DIR) and the dist path
   server.ts          startServer(): HTTP, WebSocket upgrade on /ws, timers
-                     (heartbeat, clocks, pruning)
+                     (heartbeat, clocks, pruning), the computer
   app.ts             Express: /api routes, static dist, SPA fallback
   hub.ts             WebSocket connections: join, actions, per-side broadcasts
                      after every change to a room, heartbeat
   rooms.ts           Rooms: create, join and act on stored rooms, with codes
                      and seat tokens; loads rooms with their clock applied,
-                     tick(), summaries(), subscribe()
+                     tick(), summaries(), subscribe(), and the computer's
+                     turns (botWaiting, playBot)
+  bot.ts             BotPlayer: plays the computer's seat after every change
   messages.ts        parse and check client messages and API bodies, clean
                      names, maps and days (a "random" map is picked here)
   store.ts           RoomStore: write-through cache over the rooms table
@@ -139,8 +149,9 @@ src/
 
 ### How a game runs
 
-1. `POST /api/games {name, map, days, army}` creates a room and returns
-   `{code, side: "a", token}`. An unknown map becomes the default (meadow),
+1. `POST /api/games {name, map, days, army, bot}` creates a room and returns
+   `{code, side: "a", token}`. With `bot: true` the computer takes seat b at
+   once (see The computer). An unknown map becomes the default (meadow),
    unknown days the default (3), and an army that cannot play or does not fit
    the map the classic army (`cleanRules`). The app stores the seat in `localStorage`
    (`fogline:seats`, last 30) and opens `/play/CODE`.
@@ -230,9 +241,38 @@ the fog covers the empty squares of a smaller army too.
   time left with `timeParts()` (two units, minutes rounded up) and warn about
   their own clock under `isLow()` (a quarter of the time per move, at most a
   day). `PlayerBar` shows the time of whoever has to act; the dot beside it
-  says whether that player is online.
+  says whether that player is online (the computer gets none).
 - Rooms from before the clock (v2) get 14 days, and their clock starts with
   their next move.
+- Games against the computer have no clock: `since` stays null.
+
+### The computer
+
+- A game against the computer is a room with `bot` set. The computer holds
+  seat b (`BOT_SIDE` in `shared/protocol.ts`) with an empty token, which no
+  join can claim (`sideOf` in `server/rooms.ts` ignores empty tokens), and
+  an empty name. Clients call it Computer (`isComputer` in
+  `shared/client/game.ts`); `GameView`, `GameSummary` and `NewGame` carry
+  `bot`.
+- It plays fair: it decides on `viewOf(room, "b")`, the view a player in its
+  seat gets, plus `room.bot.moved`, the enemy pieces it saw move. `act()`
+  keeps that memory up to date from every move (`remember`).
+- `shared/bot/` holds all of it, pure, with its randomness passed in:
+  - `setup.ts`: banners on the back row with mines around them, some scouts
+    in front, the rest at random.
+  - `play.ts`: `chooseMove` looks one move ahead and scores every legal move:
+    the expected result of an attack from the odds of each hidden kind (mines
+    and banners only among pieces that never moved), a bonus for probing
+    with a cheap piece, moving forward, hunting pieces it knows it beats,
+    getting away from danger, and a little chance.
+  - `turn.ts`: `botTurn` says whether it has something to do (set up, move,
+    agree to a rematch), `botAction` what, `afterFight` whether a fight just
+    happened.
+- The server plays it: `BotPlayer` (`server/bot.ts`) hears every room change
+  and calls `Rooms.playBot` after `BOT_DELAY` (900 ms), three and a half
+  times that right after a fight so the player sees the fight first. The
+  30 s tick wakes it too, which picks games up again after a restart.
+  `startServer({ botDelay })` shortens the pause in tests.
 
 ### Maps
 
@@ -294,8 +334,9 @@ the fog covers the empty squares of a smaller army too.
 
 ### Client state
 
-- `stores/settings.ts`: theme, language, name, and the map, days per move and
-  army (null for the classic army) for new games, persisted as `fogline:settings`. Settings are per device on purpose: there
+- `stores/settings.ts`: theme, language, name, and the opponent (friend or
+  bot), map, days per move and army (null for the classic army) for new
+  games, persisted as `fogline:settings`. Settings are per device on purpose: there
   are no accounts.
 - `stores/game.ts`: connection status, the current view, a failure, and two move
   numbers: `seenMove` (last fight shown in the duel overlay) and `baseMove` (moves
@@ -365,11 +406,12 @@ typecheck` checks it with `tsconfig.shared.json`, which knows only ES2023
 - `DATA_DIR/fogline.db` (SQLite). Table `rooms (code, data, updated_at)` holds
   each room as JSON; `meta` holds the schema version. Migrations live in
   `server/db.ts`: append a new step, never edit an old one. The room JSON carries
-  `v` (`ROOM_VERSION` in `shared/room.ts`, now 4: version 2 added `map`, 3
-  added `days` and `since`, 4 added `army`); `upgradeRoom` brings older shapes up to date in
-  `RoomStore.get`.
+  `v` (`ROOM_VERSION` in `shared/room.ts`, now 5: version 2 added `map`, 3
+  added `days` and `since`, 4 added `army`, 5 added `bot`); `upgradeRoom`
+  brings older shapes up to date in `RoomStore.get`.
 - Rooms untouched for 30 days are removed at start-up and once a day.
-- `GET /api/health` returns `{ok, version}`. `POST /api/games` creates a game.
+- `GET /api/health` returns `{ok, version}`. `POST /api/games` creates a game,
+  against the computer with `bot: true`.
   `POST /api/games/summaries` sums up the games of a list of seats (a POST, so
   the tokens stay out of URLs and logs; at most 50 games). Other `/api` paths
   answer 404 JSON. WebSocket messages are typed in

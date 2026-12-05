@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { ArrowRight, BookOpen, LoaderCircle, Swords } from "lucide-react";
+import { ArrowRight, BookOpen, Bot, LoaderCircle, Swords, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -17,14 +17,14 @@ import { NAME_MAX } from "@shared/protocol";
 import { ArmyPicker } from "@/components/army/ArmyPicker";
 import { HeroField } from "@/components/brand/HeroField";
 import { Panel } from "@/components/common/Panel";
-import { SegmentedControl } from "@/components/common/SegmentedControl";
+import { SegmentedControl, type SegmentOption } from "@/components/common/SegmentedControl";
 import { YourGames } from "@/components/home/YourGames";
 import { MapPicker } from "@/components/maps/MapPicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { useSettings } from "@/stores/settings";
+import { useSettings, type Opponent } from "@/stores/settings";
 import { createGame } from "@/utils/api";
 import { cn } from "@/utils/cn";
 import { recentSeats, saveSeat } from "@/utils/seats";
@@ -42,6 +42,9 @@ export function HomeView() {
   const setDays = useSettings((state) => state.setDays);
   const army = useSettings((state) => state.army) ?? CLASSIC_ARMY;
   const setArmy = useSettings((state) => state.setArmy);
+  const opponent = useSettings((state) => state.opponent);
+  const setOpponent = useSettings((state) => state.setOpponent);
+  const bot = opponent === "bot";
   const random = map === RANDOM_MAP;
   const room = random ? MAX_ARMY : mapOf(map).capacity;
   const fits = armySize(army) <= room;
@@ -51,11 +54,15 @@ export function HomeView() {
   // On a phone, a returning player sees their games without scrolling past the picture.
   const [returning] = useState(() => recentSeats().length > 0);
   useDocumentTitle();
+  const opponents: SegmentOption<Opponent>[] = [
+    { value: "friend", label: t("home.opponents.friend"), icon: Users },
+    { value: "bot", label: t("home.opponents.bot"), icon: Bot },
+  ];
 
   async function start() {
     setCreating(true);
     try {
-      const game = await createGame({ name: name.trim(), map, days, army });
+      const game = await createGame({ name: name.trim(), map, days, army, bot });
       saveSeat(game);
       navigate(`/play/${game.code}`);
     } catch {
@@ -96,34 +103,44 @@ export function HomeView() {
 
       <div className="grid gap-4 md:grid-cols-2">
         <Panel title={t("home.start")}>
-          <p className="text-muted-foreground">{t("home.startText")}</p>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="player-name">{t("home.name")}</Label>
-            <Input
-              id="player-name"
-              value={name}
-              maxLength={NAME_MAX}
-              autoComplete="nickname"
-              placeholder={t("home.namePlaceholder")}
-              aria-describedby="player-name-hint"
-              onChange={(event) => setName(event.target.value)}
-            />
-            <p id="player-name-hint" className="text-sm text-muted-foreground">
-              {t("home.nameHint")}
-            </p>
-          </div>
+          <SegmentedControl
+            label={t("home.opponent")}
+            hint={t(bot ? "home.botText" : "home.startText")}
+            value={opponent}
+            options={opponents}
+            onChange={setOpponent}
+          />
+          {!bot && (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="player-name">{t("home.name")}</Label>
+              <Input
+                id="player-name"
+                value={name}
+                maxLength={NAME_MAX}
+                autoComplete="nickname"
+                placeholder={t("home.namePlaceholder")}
+                aria-describedby="player-name-hint"
+                onChange={(event) => setName(event.target.value)}
+              />
+              <p id="player-name-hint" className="text-sm text-muted-foreground">
+                {t("home.nameHint")}
+              </p>
+            </div>
+          )}
           <MapPicker value={map} pieces={armySize(army)} onChange={setMap} />
           <ArmyPicker army={army} room={room} random={random} onChange={setArmy} />
-          <SegmentedControl
-            label={t("home.days")}
-            hint={t("home.daysHint")}
-            value={String(days)}
-            options={DAY_OPTIONS}
-            onChange={(value) => {
-              const next = Number(value);
-              if (isDays(next)) setDays(next);
-            }}
-          />
+          {!bot && (
+            <SegmentedControl
+              label={t("home.days")}
+              hint={t("home.daysHint")}
+              value={String(days)}
+              options={DAY_OPTIONS}
+              onChange={(value) => {
+                const next = Number(value);
+                if (isDays(next)) setDays(next);
+              }}
+            />
+          )}
           {!fits && (
             <p className="text-sm font-semibold text-destructive">
               {t("army.tooBig", { count: armySize(army) })}

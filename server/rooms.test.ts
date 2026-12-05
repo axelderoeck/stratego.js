@@ -188,16 +188,16 @@ describe("Rooms and the clock", () => {
     const stop = rooms.subscribe((code) => heard.push(code));
     const { code } = rooms.create("Ada", "meadow", 1);
     rooms.join(code, "Bo");
-    expect(heard).toEqual([code]);
+    expect(heard).toEqual([code, code]);
     rooms.tick([code]);
-    expect(heard).toHaveLength(1);
+    expect(heard).toHaveLength(2);
     time += DAY;
     rooms.tick([code, "ZZZZZ"]);
-    expect(heard).toHaveLength(2);
+    expect(heard).toHaveLength(3);
     expect(rooms.view(code, "b", ONLINE)?.phase).toBe("battle");
     stop();
     rooms.act(code, "a", { t: "resign" });
-    expect(heard).toHaveLength(2);
+    expect(heard).toHaveLength(3);
   });
 
   it("sums up the games a device holds seats in", () => {
@@ -222,6 +222,30 @@ describe("Rooms and the clock", () => {
 });
 
 describe("RoomStore", () => {
+  it("plays the computer's seat when it is its turn, without a clock", () => {
+    const { rooms } = makeRooms();
+    const { code } = rooms.create("Ada", "meadow", 3, CLASSIC_ARMY, true);
+    expect(rooms.join(code, "Bo")).toEqual({ error: "full" });
+    expect(rooms.join(code, "Bo", "")).toEqual({ error: "full" });
+    expect(rooms.botWaiting(code)).toBe("move");
+    rooms.playBot(code);
+    expect(rooms.botWaiting(code)).toBeNull();
+    expect(rooms.view(code, "a", ONLINE)?.seats.b).toMatchObject({ taken: true, ready: true });
+
+    rooms.act(code, "a", { t: "ready", setup: setupA });
+    const start = rooms.view(code, "a", ONLINE)!;
+    expect(start).toMatchObject({ phase: "battle", turn: "a", deadline: null, bot: true });
+    expect(rooms.botWaiting(code)).toBeNull();
+    rooms.act(code, "a", { t: "move", ...firstMove(start) });
+    expect(rooms.botWaiting(code)).toBe("move");
+    rooms.playBot(code);
+    expect(rooms.view(code, "a", ONLINE)).toMatchObject({
+      turn: "a",
+      deadline: null,
+      lastMove: { side: "b", number: 2 },
+    });
+  });
+
   it("keeps rooms across restarts", () => {
     const { db, rooms } = makeRooms();
     const { code } = rooms.create("Ada");
@@ -248,11 +272,12 @@ describe("RoomStore", () => {
       old.updatedAt,
     );
     expect(new RoomStore(db).get(old.code)).toMatchObject({
-      v: 4,
+      v: 5,
       map: "meadow",
       days: 14,
       since: null,
       army: CLASSIC_ARMY,
+      bot: null,
     });
   });
 

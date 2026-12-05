@@ -16,11 +16,17 @@
   "home": {
     "title": "Hidden ranks. One banner.",
     "lead": "A strategy game for two. Deploy forty pieces in secret, probe the enemy lines and take their banner before they take yours.",
+    "opponent": "Opponent",
+    "opponents": {
+      "friend": "A friend",
+      "bot": "The computer"
+    },
     "name": "Your name",
     "nameHint": "Your opponent sees this name.",
     "namePlaceholder": "e.g. Sam",
     "start": "Start a game",
     "startText": "You get a link to send to your opponent.",
+    "botText": "Play right away. The computer sets up at once and answers every move, and there is no clock.",
     "create": "New game",
     "creating": "Creating game",
     "createFailed": "Could not create a game. Check your connection and try again.",
@@ -193,6 +199,10 @@
       "setup": "Your setup is not complete.",
       "move": "That move is not allowed."
     }
+  },
+  "bot": {
+    "name": "Computer",
+    "noClock": "Against the computer, no clock"
   },
   "maps": {
     "label": "Map",
@@ -381,7 +391,7 @@
     },
     "time": {
       "title": "Time per move",
-      "text": "Whoever starts a game picks the time per move, from 1 to 14 days, so you can play at your own pace. The clock starts over after every move, and whoever runs out of time loses. Setting up gets the same time: whoever is not ready by then gets their last setup, or a random one."
+      "text": "Whoever starts a game picks the time per move, from 1 to 14 days, so you can play at your own pace. The clock starts over after every move, and whoever runs out of time loses. Setting up gets the same time: whoever is not ready by then gets their last setup, or a random one. Against the computer there is no clock at all."
     },
     "maps": {
       "title": "Maps",

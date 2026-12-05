@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { CLASSIC_ARMY, DEFAULT_DAYS, DEFAULT_MAP } from "../shared/engine/index.ts";
 import type { Army, Side } from "../shared/engine/index.ts";
-import { CODE_ALPHABET, CODE_LENGTH } from "../shared/protocol.ts";
+import { BOT_SIDE, CODE_ALPHABET, CODE_LENGTH } from "../shared/protocol.ts";
 import type {
   CreatedGame,
   ErrorCode,
@@ -9,6 +9,7 @@ import type {
   SummaryRequest,
   SummaryResponse,
 } from "../shared/protocol.ts";
+import { afterFight, botAction, botTurn } from "../shared/bot/turn.ts";
 import { act, addOpponent, expire, newRoom, summaryOf, viewOf } from "../shared/room.ts";
 import type { Action, Room } from "../shared/room.ts";
 import type { RoomStore } from "./store.ts";
@@ -46,16 +47,20 @@ export class Rooms {
     return () => this.listeners.delete(listener);
   }
 
-  /** A new room with the creator in seat a; `map`, `days` and `army` must be valid. */
+  /**
+   * A new room with the creator in seat a, and the computer in seat b when
+   * `bot` is set; `map`, `days` and `army` must be valid.
+   */
   create(
     name: string,
     map: string = DEFAULT_MAP,
     days: number = DEFAULT_DAYS,
     army: Army = CLASSIC_ARMY,
+    bot = false,
   ): CreatedGame {
     const code = this.newCode();
     const seat = { token: randomUUID(), name };
-    this.store.save(newRoom({ code, seat, map, days, army, now: this.now() }));
+    this.save(newRoom({ code, seat, map, days, army, bot, now: this.now() }));
     return { code, side: "a", token: seat.token };
   }
 
@@ -84,6 +89,25 @@ export class Rooms {
     if (typeof result === "string") return result;
     this.save(result);
     return null;
+  }
+
+  /**
+   * Whether the computer has its part to play in this room: null when it has
+   * not, "fight" right after a fight, "move" otherwise.
+   */
+  botWaiting(code: string) {
+    const room = this.store.get(code);
+    if (!room || !botTurn(room)) return null;
+    return afterFight(room) ? "fight" : "move";
+  }
+
+  /** Let the computer play its part: a setup, a move or a rematch. */
+  playBot(code: string) {
+    const room = this.load(code);
+    const action = room && botAction(room, this.random);
+    if (!room || !action) return;
+    const result = act(room, BOT_SIDE, action, this.now(), this.random);
+    if (typeof result !== "string") this.save(result);
   }
 
   view(code: string, side: Side, online: Record<Side, boolean>) {

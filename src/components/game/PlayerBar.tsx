@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { piecesLeft } from "@shared/client/game";
+import { isComputer, piecesLeft } from "@shared/client/game";
 import type { Side } from "@shared/engine";
 import type { GameView } from "@shared/protocol";
 import { TimeLeft } from "@/components/common/TimeLeft";
@@ -26,6 +26,7 @@ export function PlayerBar({
   const moving = view.phase === "battle" && view.turn === side;
   const settingUp = view.phase === "setup" && seat.taken && !seat.ready;
   const presence = t(seat.connected ? "game.status.online" : "game.status.offline");
+  const present = seat.taken && !isComputer(view, side);
 
   const status = !seat.taken
     ? t("game.status.waiting")
@@ -63,7 +64,7 @@ export function PlayerBar({
           moving ? "font-semibold text-foreground" : "text-muted-foreground",
         )}
       >
-        {seat.taken && (
+        {present && (
           <>
             <span
               className={cn(

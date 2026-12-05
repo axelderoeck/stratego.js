@@ -14,6 +14,8 @@ import { NAME_MAX } from "@shared/protocol";
 import i18n, { startLanguage, type Language } from "@/i18n";
 
 export type ThemeChoice = "system" | "light" | "dark";
+/** Who a new game is against: a friend through a link, or the computer. */
+export type Opponent = "friend" | "bot";
 
 interface SettingsState {
   theme: ThemeChoice;
@@ -26,12 +28,14 @@ interface SettingsState {
   days: DaysPerMove;
   /** The army for new games; null is the classic army. */
   army: Army | null;
+  opponent: Opponent;
   setTheme: (theme: ThemeChoice) => void;
   setLanguage: (language: Language) => void;
   setName: (name: string) => void;
   setMap: (map: string) => void;
   setDays: (days: DaysPerMove) => void;
   setArmy: (army: Army) => void;
+  setOpponent: (opponent: Opponent) => void;
 }
 
 /** Preferences of whoever uses this device. There are no accounts, so they stay here. */
@@ -44,6 +48,7 @@ export const useSettings = create<SettingsState>()(
       map: DEFAULT_MAP,
       days: DEFAULT_DAYS,
       army: null,
+      opponent: "friend",
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => {
         void i18n.changeLanguage(language);
@@ -54,23 +59,29 @@ export const useSettings = create<SettingsState>()(
       setMap: (map) => set({ map }),
       setDays: (days) => set({ days }),
       setArmy: (army) => set({ army: sameArmy(army, CLASSIC_ARMY) ? null : army }),
+      setOpponent: (opponent) => set({ opponent }),
     }),
     {
       name: "fogline:settings",
       version: 1,
-      partialize: ({ theme, language, name, map, days, army }) => ({
+      partialize: ({ theme, language, name, map, days, army, opponent }) => ({
         theme,
         language,
         name,
         map,
         days,
         army,
+        opponent,
       }),
       // A stored army that cannot play is left out: new games get the classic army.
       merge: (stored, current) => {
         const state = { ...current, ...(stored as Partial<SettingsState>) };
         const army = parseArmy(state.army);
-        return { ...state, army: army && !armyError(army, MAX_ARMY) ? army : null };
+        return {
+          ...state,
+          army: army && !armyError(army, MAX_ARMY) ? army : null,
+          opponent: state.opponent === "bot" ? "bot" : "friend",
+        };
       },
     },
   ),

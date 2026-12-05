@@ -8,6 +8,7 @@ import type {
   Side,
   Square,
 } from "../engine/index.ts";
+import { BOT_SIDE } from "../protocol.ts";
 import type { GameView } from "../protocol.ts";
 
 export type GameOutcome = "victory" | "defeat" | "draw";
@@ -19,6 +20,9 @@ export interface Arrival {
   /** Changes with every move, so the animation plays again. */
   key: number;
 }
+
+/** Whether the computer plays this seat. */
+export const isComputer = (view: GameView, side: Side) => view.bot && side === BOT_SIDE;
 
 export function outcomeOf(view: GameView): GameOutcome | null {
   if (!view.result) return null;

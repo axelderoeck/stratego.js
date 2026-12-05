@@ -16,11 +16,17 @@
   "home": {
     "title": "Verborgen rangen. Eén vaandel.",
     "lead": "Een strategiespel voor twee. Stel veertig stukken in het geheim op, tast de vijandelijke linies af en verover hun vaandel voor zij het jouwe hebben.",
+    "opponent": "Tegenstander",
+    "opponents": {
+      "friend": "Een vriend",
+      "bot": "De computer"
+    },
     "name": "Je naam",
     "nameHint": "Je tegenstander ziet deze naam.",
     "namePlaceholder": "bv. Sam",
     "start": "Start een spel",
     "startText": "Je krijgt een link om naar je tegenstander te sturen.",
+    "botText": "Speel meteen. De computer stelt direct op en antwoordt op elke zet, en er loopt geen klok.",
     "create": "Nieuw spel",
     "creating": "Spel aanmaken",
     "createFailed": "Kon geen spel aanmaken. Controleer je verbinding en probeer opnieuw.",
@@ -193,6 +199,10 @@
       "setup": "Je opstelling is niet compleet.",
       "move": "Die zet mag niet."
     }
+  },
+  "bot": {
+    "name": "Computer",
+    "noClock": "Tegen de computer, zonder klok"
   },
   "maps": {
     "label": "Kaart",
@@ -381,7 +391,7 @@
     },
     "time": {
       "title": "Tijd per zet",
-      "text": "Wie een spel begint, kiest de tijd per zet, van 1 tot 14 dagen, zodat je op je eigen tempo speelt. Na elke zet begint de klok opnieuw, en wie geen tijd meer heeft, verliest. Voor de opstelling krijg je dezelfde tijd: wie dan nog niet klaar is, krijgt de vorige opstelling of een willekeurige."
+      "text": "Wie een spel begint, kiest de tijd per zet, van 1 tot 14 dagen, zodat je op je eigen tempo speelt. Na elke zet begint de klok opnieuw, en wie geen tijd meer heeft, verliest. Voor de opstelling krijg je dezelfde tijd: wie dan nog niet klaar is, krijgt de vorige opstelling of een willekeurige. Tegen de computer loopt er helemaal geen klok."
     },
     "maps": {
       "title": "Kaarten",

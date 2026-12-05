@@ -77,7 +77,11 @@ function GameRow({ game }: { game: GameSummary }) {
   const { t } = useTranslation();
   const opponent = game.seats[otherSide(game.you)];
   const urgent = needsYou(game);
-  const name = opponent.taken ? opponent.name || t("game.opponent") : t("home.games.open");
+  const name = game.bot
+    ? t("bot.name")
+    : opponent.taken
+      ? opponent.name || t("game.opponent")
+      : t("home.games.open");
 
   return (
     <li>

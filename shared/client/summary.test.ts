@@ -17,6 +17,7 @@ function game(code: string, extra: Partial<GameSummary> = {}): GameSummary {
     deadline: 1_000,
     result: null,
     updatedAt: 0,
+    bot: false,
     ...extra,
   };
 }

@@ -52,6 +52,19 @@ export const isOnField = (field: Field, x: number, y: number) =>
 
 export const isBlocked = (field: Field, square: Square) => field.blocked.has(square);
 
+/** The squares next to a square, straight up, right, down and left, on the field. */
+export function neighbours(field: Field, square: Square): Square[] {
+  const x = col(square);
+  const y = row(square);
+  const around = [
+    [x, y - 1],
+    [x + 1, y],
+    [x, y + 1],
+    [x - 1, y],
+  ];
+  return around.filter(([nx, ny]) => isOnField(field, nx, ny)).map(([nx, ny]) => toSquare(nx, ny));
+}
+
 export const otherSide = (side: Side): Side => (side === "a" ? "b" : "a");
 
 /** Side b sets up on the first rows, side a on the last ones. */

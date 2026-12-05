@@ -31,6 +31,7 @@ beforeAll(async () => {
     dataDir,
     distDir: path.join(dataDir, "no-build"),
     random: () => 0.1,
+    botDelay: 5,
   });
   host = `127.0.0.1:${await server.ready}`;
 });
@@ -168,6 +169,34 @@ describe("game server", () => {
 
     bo.close();
     await ada.view((view) => !view.seats.b.connected);
+    ada.close();
+  });
+
+  it("plays a game against the computer", async () => {
+    const created = (await (
+      await post("/api/games", { name: "Ada", bot: true })
+    ).json()) as CreatedGame;
+    const ada = await Client.open();
+    ada.send({ t: "join", code: created.code, name: "Ada", token: created.token });
+    await ada.view(
+      (view) => view.bot && view.seats.b.ready && view.seats.b.connected && view.deadline === null,
+    );
+
+    const third = await Client.open();
+    third.send({ t: "join", code: created.code, name: "Cy" });
+    expect(await third.next("error")).toEqual({ t: "error", code: "full" });
+    third.close();
+
+    ada.send({ t: "ready", setup: randomFill(CLASSIC, "a", [], CLASSIC_ARMY, seeded(3)) });
+    const start = await ada.view((view) => view.phase === "battle");
+    expect(start).toMatchObject({ turn: "a", deadline: null });
+    const from = start.board!.findIndex(
+      (piece, square) => piece?.side === "a" && targets(CLASSIC, start.board!, square).length > 0,
+    );
+    const [to] = targets(CLASSIC, start.board!, from);
+    ada.send({ t: "move", from, to });
+    const answer = await ada.view((view) => view.lastMove?.number === 2);
+    expect(answer).toMatchObject({ turn: "a", deadline: null, lastMove: { side: "b" } });
     ada.close();
   });
 

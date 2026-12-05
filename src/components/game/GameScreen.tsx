@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Hourglass, MapIcon } from "lucide-react";
+import { Bot, Hourglass, MapIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { CLASSIC_ARMY, mapOf, otherSide, sameArmy } from "@shared/engine";
 import type { GameView } from "@shared/protocol";
@@ -51,10 +51,17 @@ export function GameScreen({ view }: { view: GameView }) {
             <MapIcon className="size-4 shrink-0" aria-hidden="true" />
             {t("maps.playing", { name: t(`maps.names.${map.id}`) })}
           </p>
-          <p className="flex items-center gap-2">
-            <Hourglass className="size-4 shrink-0" aria-hidden="true" />
-            {t("time.perMove", { count: view.days })}
-          </p>
+          {view.bot ? (
+            <p className="flex items-center gap-2">
+              <Bot className="size-4 shrink-0" aria-hidden="true" />
+              {t("bot.noClock")}
+            </p>
+          ) : (
+            <p className="flex items-center gap-2">
+              <Hourglass className="size-4 shrink-0" aria-hidden="true" />
+              {t("time.perMove", { count: view.days })}
+            </p>
+          )}
           {!sameArmy(view.army, CLASSIC_ARMY) && <ArmyInfo army={view.army} />}
         </div>
       </div>

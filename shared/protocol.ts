@@ -16,6 +16,8 @@ export const CODE_LENGTH = 5;
 /** Room codes leave out letters that are easy to mix up (I, L, O, 0, 1). */
 export const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 export const NAME_MAX = 24;
+/** In a game against the computer, the computer holds seat b. */
+export const BOT_SIDE: Side = "b";
 
 export type Phase = "setup" | "battle" | "over";
 
@@ -59,6 +61,8 @@ export interface GameView {
   deadline: number | null;
   /** The pieces each side has: the classic army unless the creator changed it. */
   army: Army;
+  /** Seat b is the computer. Such a game has no clock. */
+  bot: boolean;
 }
 
 export type ClientMessage =
@@ -91,6 +95,8 @@ export interface NewGame {
    * cannot play on the map; a random map is one it fits.
    */
   army?: Army;
+  /** Play the computer, which takes seat b at once. */
+  bot?: boolean;
 }
 
 /** Answer to POST /api/games. */
@@ -113,6 +119,8 @@ export interface GameSummary {
   result: GameResult | null;
   /** Last change, in ms. */
   updatedAt: number;
+  /** Seat b is the computer. */
+  bot: boolean;
 }
 
 /** Body of POST /api/games/summaries: the seats a device holds. */

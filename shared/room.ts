@@ -12,7 +12,9 @@ import {
   startGame,
   timeOut,
 } from "./engine/index.ts";
-import type { Army, GameState, Placement, Side } from "./engine/index.ts";
+import type { Army, GameState, Placement, Side, Square } from "./engine/index.ts";
+import { remember } from "./bot/play.ts";
+import { BOT_SIDE } from "./protocol.ts";
 import type {
   ClientMessage,
   ErrorCode,
@@ -30,7 +32,7 @@ import type {
  */
 
 /** Bump when the stored shape changes, and bring older rooms up to date in upgradeRoom. */
-export const ROOM_VERSION = 4;
+export const ROOM_VERSION = 5;
 
 export interface Seat {
   /** Secret that lets this player come back to the seat. */
@@ -64,6 +66,11 @@ export interface Room {
   game: GameState | null;
   /** Sides that asked for a rematch. */
   rematch: Side[];
+  /**
+   * In a game against the computer: what it remembers, the squares of the
+   * enemy pieces it saw move. null in a game between two players.
+   */
+  bot: { moved: Square[] } | null;
 }
 
 export type Action = Exclude<ClientMessage, { t: "join" } | { t: "ping" }>;
@@ -76,11 +83,14 @@ interface NewRoom {
   days: number;
   /** The classic army when left out. */
   army?: Army;
+  /** Play the computer: it takes seat b at once, and there is no clock. */
+  bot?: boolean;
   now: number;
 }
 
 /** A room with only its creator; the clock waits for an opponent. */
-export function newRoom({ code, seat, map, days, army = CLASSIC_ARMY, now }: NewRoom): Room {
+export function newRoom(game: NewRoom): Room {
+  const { code, seat, map, days, army = CLASSIC_ARMY, bot = false, now } = game;
   return {
     v: ROOM_VERSION,
     code,
@@ -90,11 +100,13 @@ export function newRoom({ code, seat, map, days, army = CLASSIC_ARMY, now }: New
     days,
     army,
     since: null,
-    seats: { a: seat },
+    // The computer's seat has no token, so nobody can take it.
+    seats: bot ? { a: seat, b: { token: "", name: "" } } : { a: seat },
     setups: {},
     previousSetups: {},
     game: null,
     rematch: [],
+    bot: bot ? { moved: [] } : null,
   };
 }
 
@@ -114,11 +126,16 @@ export function upgradeRoom(room: Room): Room {
   if (next.v < 3) next = { ...next, v: 3, days: 14, since: null };
   // Version 3 had one army for every game.
   if (next.v < 4) next = { ...next, v: 4, army: CLASSIC_ARMY };
+  // Version 4 had no computer opponent.
+  if (next.v < 5) next = { ...next, v: 5, bot: null };
   return next;
 }
 
 /** The field the game is played on: the map's, with zones deep enough for the army. */
-const fieldOfRoom = (room: Room) => fieldFor(mapOf(room.map).field, room.army);
+export const fieldOfRoom = (room: Room) => fieldFor(mapOf(room.map).field, room.army);
+
+/** When the clock starts over: now, or never in a game against the computer. */
+const clockFrom = (room: Room, now: number) => (room.bot ? null : now);
 
 export const phaseOf = (room: Room): Phase =>
   !room.game ? "setup" : room.game.result ? "over" : "battle";
@@ -157,7 +174,9 @@ export function act(
       if (phase !== "battle" || !room.game) return "move";
       const result = play(field, room.game, side, action.from, action.to);
       if ("error" in result) return "move";
-      return { ...room, game: result.state, since: result.state.result ? null : now };
+      const { state } = result;
+      const bot = room.bot && { moved: remember(room.bot.moved, state.lastMove!, BOT_SIDE) };
+      return { ...room, game: state, since: state.result ? null : clockFrom(room, now), bot };
     }
     case "resign":
       if (phase !== "battle" || !room.game) return "invalid";
@@ -166,7 +185,7 @@ export function act(
       if (phase !== "over") return "invalid";
       const rematch = room.rematch.includes(side) ? room.rematch : [...room.rematch, side];
       if (rematch.length < 2) return { ...room, rematch };
-      return { ...room, rematch: [], setups: {}, game: null, since: now };
+      return { ...room, rematch: [], setups: {}, game: null, since: clockFrom(room, now) };
     }
   }
 }
@@ -201,7 +220,9 @@ function startBattle(
 ): Room {
   const first: Side = random() < 0.5 ? "a" : "b";
   const game = startGame(fieldOfRoom(room), setups, first);
-  return { ...room, setups: {}, previousSetups: setups, game, since: game.result ? null : now };
+  const since = game.result ? null : clockFrom(room, now);
+  const bot = room.bot && { moved: [] };
+  return { ...room, setups: {}, previousSetups: setups, game, since, bot };
 }
 
 const seatOf = (room: Room, side: Side): Omit<SeatView, "connected"> => ({
@@ -217,7 +238,9 @@ const turnOf = (room: Room) => (phaseOf(room) === "battle" && room.game ? room.g
 export function viewOf(room: Room, you: Side, online: Record<Side, boolean>): GameView {
   const phase = phaseOf(room);
   const game = room.game;
-  const seat = (side: Side): SeatView => ({ ...seatOf(room, side), connected: online[side] });
+  // The computer is always there.
+  const connected = (side: Side) => online[side] || (side === BOT_SIDE && room.bot !== null);
+  const seat = (side: Side): SeatView => ({ ...seatOf(room, side), connected: connected(side) });
   return {
     code: room.code,
     map: room.map,
@@ -235,6 +258,7 @@ export function viewOf(room: Room, you: Side, online: Record<Side, boolean>): Ga
     days: room.days,
     deadline: deadlineIn(room),
     army: room.army,
+    bot: room.bot !== null,
   };
 }
 
@@ -251,5 +275,6 @@ export function summaryOf(room: Room, you: Side): GameSummary {
     deadline: deadlineIn(room),
     result: room.game?.result ?? null,
     updatedAt: room.updatedAt,
+    bot: room.bot !== null,
   };
 }
