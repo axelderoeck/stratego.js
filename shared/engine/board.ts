@@ -2,14 +2,18 @@ import type { Side, Square } from "./types.ts";
 
 /** Every field is 10 squares wide. Maps change the rows and the blocked squares. */
 export const COLS = 10;
-/** Each side sets up on its four back rows: 40 squares for 40 pieces. */
+/** Each side sets up on at least its four back rows: room for 40 pieces. */
 export const ZONE_ROWS = 4;
+/** Rows that stay between the armies when a big army sets up on more rows. */
+const MIN_GAP = 2;
 
 /** The shape of a battlefield. */
 export interface Field {
   rows: number;
   /** Squares no piece may enter: lakes, rocks, rivers. */
   blocked: ReadonlySet<Square>;
+  /** The rows each side sets up on: four, or more in a game with a bigger army. */
+  zoneRows: number;
 }
 
 /** A blocked area, in squares from the top-left corner as side a sees the field. */
@@ -35,7 +39,7 @@ export function fieldOf(middle: readonly string[]): Field {
       if (mark === "#") blocked.add(toSquare(x, ZONE_ROWS + y));
     });
   });
-  return { rows: middle.length + 2 * ZONE_ROWS, blocked };
+  return { rows: middle.length + 2 * ZONE_ROWS, blocked, zoneRows: ZONE_ROWS };
 }
 
 /** The classic field: ten by ten with two 2x2 lakes in the middle. */
@@ -50,12 +54,37 @@ export const isBlocked = (field: Field, square: Square) => field.blocked.has(squ
 
 export const otherSide = (side: Side): Side => (side === "a" ? "b" : "a");
 
-/** Side b sets up on the first four rows, side a on the last four. */
+/** Side b sets up on the first rows, side a on the last ones. */
 export function inZone(field: Field, side: Side, square: Square) {
   const y = row(square);
-  const from = side === "b" ? 0 : field.rows - ZONE_ROWS;
-  return y >= from && y < from + ZONE_ROWS;
+  const from = side === "b" ? 0 : field.rows - field.zoneRows;
+  return y >= from && y < from + field.zoneRows;
 }
+
+const isOpenRow = (field: Field, y: number) =>
+  Array.from({ length: COLS }, (_, x) => toSquare(x, y)).every((s) => !field.blocked.has(s));
+
+/**
+ * The most rows a side can set up on: its four back rows and the open rows in
+ * front of them, keeping two rows between the armies.
+ */
+export function maxZoneRows(field: Field) {
+  let rows = ZONE_ROWS;
+  while (
+    field.rows - 2 * (rows + 1) >= MIN_GAP &&
+    isOpenRow(field, rows) &&
+    isOpenRow(field, field.rows - 1 - rows)
+  ) {
+    rows += 1;
+  }
+  return rows;
+}
+
+/** The most pieces each side can set up on a field. */
+export const capacityOf = (field: Field) => maxZoneRows(field) * COLS;
+
+/** The rows an army of this many pieces sets up on: four, or more for a bigger army. */
+export const zoneRowsFor = (pieces: number) => Math.max(ZONE_ROWS, Math.ceil(pieces / COLS));
 
 /** All squares in a side's setup zone, in board order. */
 export function zoneSquares(field: Field, side: Side): Square[] {

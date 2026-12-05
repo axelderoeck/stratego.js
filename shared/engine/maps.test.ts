@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { ARMY_SIZE } from "./army.ts";
 import {
   COLS,
   ZONE_ROWS,
   col,
   isBlocked,
+  maxZoneRows,
   row,
   squareCount,
   toSquare,
   zoneSquares,
 } from "./board.ts";
 import type { Field } from "./board.ts";
-import { DEFAULT_MAP, LAYOUTS, MAPS, isMapId, mapOf } from "./maps.ts";
+import { DEFAULT_MAP, LAYOUTS, MAPS, MAX_ARMY, isMapId, mapOf } from "./maps.ts";
 
 /** Every open square, reached from side b's zone over open squares. */
 function reachable(field: Field) {
@@ -61,7 +61,23 @@ describe("maps", () => {
         expect(row(square), id).toBeLessThan(field.rows - ZONE_ROWS);
       }
       expect(reachable(field), id).toBe(squareCount(field) - field.blocked.size);
-      expect(zoneSquares(field, "a"), id).toHaveLength(ARMY_SIZE);
+      expect(zoneSquares(field, "a"), id).toHaveLength(40);
+    }
+  });
+
+  it("gives a bigger army more rows where the rows in front of the zones are open", () => {
+    const roomy = MAPS.filter((map) => map.capacity > 40).map((map) => map.id);
+    expect(roomy).toEqual(["caravanRoad", "jungleRiver", "twinRivers", "glacierPass"]);
+    expect(MAX_ARMY).toBe(50);
+    for (const { id, field, capacity } of MAPS) {
+      const deep = { ...field, zoneRows: maxZoneRows(field) };
+      expect(capacity, id).toBe(deep.zoneRows * COLS);
+      // The deeper zones are open, and two rows stay between the armies.
+      expect(
+        zoneSquares(deep, "a").some((s) => isBlocked(field, s)),
+        id,
+      ).toBe(false);
+      expect(field.rows - 2 * deep.zoneRows, id).toBeGreaterThanOrEqual(2);
     }
   });
 

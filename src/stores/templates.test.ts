@@ -9,11 +9,13 @@ vi.stubGlobal("localStorage", {
 });
 
 const { useTemplates } = await import("./templates");
-const { TEMPLATE_FIELD, kindsOf } = await import("@shared/client/templates");
-const { randomFill } = await import("@shared/engine");
+const { kindsOf, templateField } = await import("@shared/client/templates");
+const { CLASSIC_ARMY, randomFill } = await import("@shared/engine");
 const { seeded } = await import("@shared/engine/testing");
 
-const kinds = kindsOf(TEMPLATE_FIELD, "a", randomFill(TEMPLATE_FIELD, "a", [], seeded(1)))!;
+const field = templateField(CLASSIC_ARMY);
+const setup = randomFill(field, "a", [], CLASSIC_ARMY, seeded(1));
+const kinds = kindsOf(field, "a", setup, CLASSIC_ARMY)!;
 const names = () => useTemplates.getState().templates.map((template) => template.name);
 
 describe("templates store", () => {

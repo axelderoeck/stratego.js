@@ -4,8 +4,17 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { parseGameCode } from "@shared/client/code";
-import { DAYS_PER_MOVE, isDays } from "@shared/engine";
+import {
+  CLASSIC_ARMY,
+  DAYS_PER_MOVE,
+  MAX_ARMY,
+  RANDOM_MAP,
+  armySize,
+  isDays,
+  mapOf,
+} from "@shared/engine";
 import { NAME_MAX } from "@shared/protocol";
+import { ArmyPicker } from "@/components/army/ArmyPicker";
 import { HeroField } from "@/components/brand/HeroField";
 import { Panel } from "@/components/common/Panel";
 import { SegmentedControl } from "@/components/common/SegmentedControl";
@@ -31,6 +40,11 @@ export function HomeView() {
   const setMap = useSettings((state) => state.setMap);
   const days = useSettings((state) => state.days);
   const setDays = useSettings((state) => state.setDays);
+  const army = useSettings((state) => state.army) ?? CLASSIC_ARMY;
+  const setArmy = useSettings((state) => state.setArmy);
+  const random = map === RANDOM_MAP;
+  const room = random ? MAX_ARMY : mapOf(map).capacity;
+  const fits = armySize(army) <= room;
   const [creating, setCreating] = useState(false);
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState(false);
@@ -41,7 +55,7 @@ export function HomeView() {
   async function start() {
     setCreating(true);
     try {
-      const game = await createGame({ name: name.trim(), map, days });
+      const game = await createGame({ name: name.trim(), map, days, army });
       saveSeat(game);
       navigate(`/play/${game.code}`);
     } catch {
@@ -98,7 +112,8 @@ export function HomeView() {
               {t("home.nameHint")}
             </p>
           </div>
-          <MapPicker value={map} onChange={setMap} />
+          <MapPicker value={map} pieces={armySize(army)} onChange={setMap} />
+          <ArmyPicker army={army} room={room} random={random} onChange={setArmy} />
           <SegmentedControl
             label={t("home.days")}
             hint={t("home.daysHint")}
@@ -109,7 +124,12 @@ export function HomeView() {
               if (isDays(next)) setDays(next);
             }}
           />
-          <Button size="lg" onClick={start} disabled={creating}>
+          {!fits && (
+            <p className="text-sm font-semibold text-destructive">
+              {t("army.tooBig", { count: armySize(army) })}
+            </p>
+          )}
+          <Button size="lg" onClick={start} disabled={creating || !fits}>
             {creating ? (
               <LoaderCircle className="animate-spin motion-reduce:animate-none" />
             ) : (

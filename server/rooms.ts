@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { DEFAULT_DAYS, DEFAULT_MAP } from "../shared/engine/index.ts";
-import type { Side } from "../shared/engine/index.ts";
+import { CLASSIC_ARMY, DEFAULT_DAYS, DEFAULT_MAP } from "../shared/engine/index.ts";
+import type { Army, Side } from "../shared/engine/index.ts";
 import { CODE_ALPHABET, CODE_LENGTH } from "../shared/protocol.ts";
 import type {
   CreatedGame,
@@ -46,11 +46,16 @@ export class Rooms {
     return () => this.listeners.delete(listener);
   }
 
-  /** A new room with the creator in seat a; `map` and `days` must be valid. */
-  create(name: string, map: string = DEFAULT_MAP, days: number = DEFAULT_DAYS): CreatedGame {
+  /** A new room with the creator in seat a; `map`, `days` and `army` must be valid. */
+  create(
+    name: string,
+    map: string = DEFAULT_MAP,
+    days: number = DEFAULT_DAYS,
+    army: Army = CLASSIC_ARMY,
+  ): CreatedGame {
     const code = this.newCode();
     const seat = { token: randomUUID(), name };
-    this.store.save(newRoom({ code, seat, map, days, now: this.now() }));
+    this.store.save(newRoom({ code, seat, map, days, army, now: this.now() }));
     return { code, side: "a", token: seat.token };
   }
 

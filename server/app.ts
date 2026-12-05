@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import express from "express";
 import type { ErrorRequestHandler, Response } from "express";
-import { cleanDays, cleanMap, cleanName, parseSeats } from "./messages.ts";
+import { cleanDays, cleanName, cleanRules, parseSeats } from "./messages.ts";
 import type { Rooms } from "./rooms.ts";
 import { APP_VERSION } from "./version.ts";
 
@@ -18,7 +18,8 @@ export function createApp(rooms: Rooms, distDir: string) {
 
   app.post("/api/games", (req, res) => {
     const body = req.body ?? {};
-    const created = rooms.create(cleanName(body.name), cleanMap(body.map), cleanDays(body.days));
+    const { map, army } = cleanRules(body.map, body.army);
+    const created = rooms.create(cleanName(body.name), map, cleanDays(body.days), army);
     res.status(201).json(created);
   });
 

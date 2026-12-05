@@ -1,10 +1,12 @@
 import { inZone, randomFill, trayCounts } from "../engine/index.ts";
-import type { Field, PieceKind, Placement, Side, Square } from "../engine/index.ts";
+import type { Army, Field, PieceKind, Placement, Side, Square } from "../engine/index.ts";
 
 /** A setup while the player arranges it: what is placed and what they hold. */
 export interface Draft {
   side: Side;
   field: Field;
+  /** The pieces to place. */
+  army: Army;
   placements: Placement[];
   /** Kind chosen in the tray, placed with the next tap on an empty square. */
   picked: PieceKind | null;
@@ -13,12 +15,12 @@ export interface Draft {
 }
 
 /** Keep a picked kind while some are left in the tray. */
-const stillPicked = (placements: Placement[], kind: PieceKind) =>
-  trayCounts(placements)[kind] > 0 ? kind : null;
+const stillPicked = (draft: Draft, placements: Placement[], kind: PieceKind) =>
+  trayCounts(placements, draft.army)[kind] > 0 ? kind : null;
 
 /** Choose a kind in the tray, or put it down again; kinds that ran out cannot be picked. */
 export function pickKind(draft: Draft, kind: PieceKind): Draft {
-  if (trayCounts(draft.placements)[kind] === 0) return draft;
+  if (trayCounts(draft.placements, draft.army)[kind] === 0) return draft;
   return { ...draft, picked: draft.picked === kind ? null : kind, selected: null };
 }
 
@@ -42,7 +44,7 @@ export function tapSquare(draft: Draft, square: Square): Draft {
     const placements = occupant
       ? draft.placements.map((p) => (p.square === square ? { square, kind: picked } : p))
       : [...draft.placements, { square, kind: picked }];
-    return { ...draft, placements, picked: stillPicked(placements, picked) };
+    return { ...draft, placements, picked: stillPicked(draft, placements, picked) };
   }
   return occupant ? { ...draft, selected: square } : draft;
 }
@@ -65,7 +67,7 @@ export const clearDraft = (draft: Draft): Draft => ({
 /** Put the rest of the army on the free squares at random. */
 export const fillDraft = (draft: Draft, random = Math.random): Draft => ({
   ...draft,
-  placements: randomFill(draft.field, draft.side, draft.placements, random),
+  placements: randomFill(draft.field, draft.side, draft.placements, draft.army, random),
   picked: null,
   selected: null,
 });

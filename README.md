@@ -44,8 +44,8 @@ if you like.
 
 ## How to start
 
-1. Open Fogline, enter your name, pick a map and the days per move, and choose
-   **New game**.
+1. Open Fogline, enter your name, pick a map and the days per move, change the
+   army under **Rules** if you like, and choose **New game**.
 2. Send the invite link to your opponent, or tell them the five-letter code.
 3. Both of you deploy your army, piece by piece or with a setup you saved. The
    battle starts when both are ready, and the game picks who moves first.
@@ -66,8 +66,11 @@ minutes.
 - **Quick setup.** Place pieces one by one, swap them around, or fill the rest at
   random. Your setup is saved while you work on it, and a rematch starts from
   your last one.
-- **Saved setups.** Keep the armies you like and load one in any game, on any
-  map. Build them on the **Setups** page or save the one you just placed.
+- **Saved setups.** Keep the armies you like and load one in any game with the
+  same pieces, on any map. Build them on the **Setups** page or save the one
+  you just placed.
+- **Your own army.** Set how many pieces of each kind both players get when you
+  start a game: fewer for a quick game, or up to 50 each on the biggest maps.
 - **24 maps.** Play the classic field in a meadow, the dunes, the tundra, a
   lava field and more, or pick a special map: one big lake, a river with two
   crossings, or two or four extra rows between the armies. Can't choose? Let
@@ -159,13 +162,18 @@ saved setups stay on your device.
 
 **Can I reuse a setup?**
 Yes. Save it while you set up a game, or build one on the **Setups** page, then
-load it whenever you set up another game. A saved setup fits every map, and you
-can still change it before you are ready. Setups stay on the device you saved
+load it whenever you set up another game. A saved setup fits every game with the
+same pieces, and you can still change it before you are ready. Setups stay on the device you saved
 them on.
 
 **Why does the board not show which enemy pieces have moved?**
 Remembering that is part of the game: a piece that moved is never a mine or the
 banner. The server does not send it either.
+
+**Can we play with other pieces?**
+Yes. When you start a game, open **Rules** and set how many pieces of each kind
+there are. Both players get the same army. Most maps have room for 40 pieces
+each; four special maps fit 50, on five rows.
 
 **Do the maps change the rules?**
 No. Every field is ten squares wide and each army sets up on its own four back

@@ -1,6 +1,7 @@
 import { Check, Lock, Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ARMY_SIZE, mapOf } from "@shared/engine";
+import { gameField } from "@shared/client/game";
+import { armySize, mapOf } from "@shared/engine";
 import type { Placement } from "@shared/engine";
 import type { GameView } from "@shared/protocol";
 import { Panel } from "@/components/common/Panel";
@@ -34,7 +35,8 @@ function LockedPanel({ view, setup }: { view: GameView; setup: Placement[] }) {
           {t("game.setup.unready")}
         </Button>
         <SaveTemplate
-          field={mapOf(view.map).field}
+          field={gameField(view)}
+          army={view.army}
           side={view.you}
           placements={setup}
           size="default"
@@ -50,19 +52,22 @@ function ArmyPanel({ view }: { view: GameView }) {
   const picked = useSetup((state) => state.picked);
   const selected = useSetup((state) => state.selected);
   const side = useSetup((state) => state.side);
-  const map = mapOf(view.map);
+  const field = useSetup((state) => state.field);
+  const army = useSetup((state) => state.army);
+  const total = armySize(army);
 
   return (
     <Panel
       title={t("game.setup.tray")}
       aside={
         <span className="text-sm text-muted-foreground tabular-nums">
-          {t("game.setup.placed", { count: placements.length, total: ARMY_SIZE })}
+          {t("game.setup.placed", { count: placements.length, total })}
         </span>
       }
     >
       <ArmyTray
         side={side}
+        army={army}
         placements={placements}
         picked={picked}
         selected={selected}
@@ -71,17 +76,19 @@ function ArmyPanel({ view }: { view: GameView }) {
 
       <div className="flex flex-wrap gap-2">
         <LoadTemplate
-          map={map}
+          field={field}
+          army={army}
+          mapStyle={mapOf(view.map).style}
           side={side}
           replaces={placements.length > 0}
           onLoad={setupActions.use}
         />
-        <SaveTemplate field={map.field} side={side} placements={placements} />
+        <SaveTemplate field={field} army={army} side={side} placements={placements} />
       </div>
 
       <Button
         size="lg"
-        disabled={placements.length !== ARMY_SIZE}
+        disabled={placements.length !== total}
         onClick={() => connection.send({ t: "ready", setup: placements })}
       >
         <Check />

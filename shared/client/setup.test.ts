@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARMY_SIZE, CLASSIC } from "../engine/index.ts";
+import { CLASSIC, CLASSIC_ARMY } from "../engine/index.ts";
 import type { PieceKind } from "../engine/index.ts";
 import { at, seeded } from "../engine/testing.ts";
 import { fillDraft, pickKind, removeSelected, tapSquare } from "./setup.ts";
@@ -20,6 +20,7 @@ const run = (...steps: Step[]) =>
   steps.reduce((draft, step) => step(draft), {
     side: "a",
     field: CLASSIC,
+    army: CLASSIC_ARMY,
     placements: [],
     picked: null,
     selected: null,
@@ -60,7 +61,15 @@ describe("setup draft", () => {
 
   it("fills the rest at random around what is placed", () => {
     const draft = run(pick("banner"), tap("A1"), (d) => fillDraft(d, seeded(1)));
-    expect(draft.placements).toHaveLength(ARMY_SIZE);
+    expect(draft.placements).toHaveLength(40);
     expect(draft.placements).toContainEqual({ square: at("A1"), kind: "banner" });
+  });
+
+  it("places only the pieces of the game's army", () => {
+    const army = { ...CLASSIC_ARMY, spy: 0, scout: 1 };
+    const draft = run((d) => ({ ...d, army }), pick("spy"), pick("scout"), tap("A1"), tap("B1"));
+    expect(draft.picked).toBeNull();
+    expect(draft.placements).toEqual([{ square: at("A1"), kind: "scout" }]);
+    expect(fillDraft(draft, seeded(1)).placements).toHaveLength(32);
   });
 });

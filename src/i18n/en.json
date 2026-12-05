@@ -126,7 +126,7 @@
       "shareText": "Join my game of Fogline:"
     },
     "setup": {
-      "hint": "Pick a piece, then tap a square on your four rows. Tap a placed piece to move or swap it.",
+      "hint": "Pick a piece, then tap a square on your back rows. Tap a placed piece to move or swap it.",
       "tray": "Pieces to place",
       "left": "{{count}} left",
       "placed": "{{count}} of {{total}} placed",
@@ -246,7 +246,36 @@
       "craters": "Two extra rows of craters",
       "twinRivers": "Four extra rows and two rivers",
       "pass": "Four extra rows and a narrow pass"
-    }
+    },
+    "room": "Room for {{count}} pieces each",
+    "roomNeeded": "Your army has {{count}} pieces each: only maps with room for them can be picked."
+  },
+  "army": {
+    "label": "Rules",
+    "classic": "Classic army",
+    "custom": "Custom army",
+    "size_one": "{{count}} piece each",
+    "size_other": "{{count}} pieces each",
+    "customCount_one": "Custom army: {{count}} piece",
+    "customCount_other": "Custom army: {{count}} pieces",
+    "change": "Change",
+    "title": "Game rules",
+    "text": "Set how many pieces of each kind there are. Both players get the same army.",
+    "pieces": "Pieces",
+    "total": "{{count}} of {{room}}",
+    "rank": "Rank {{strength}}",
+    "fewer": "One less: {{piece}}",
+    "more": "One more: {{piece}}",
+    "reset": "Classic army",
+    "done": "Done",
+    "room": "This map has room for {{count}} pieces each.",
+    "roomRandom": "The biggest maps have room for {{count}} pieces each. A random map is one with room for your army.",
+    "noBanner": "Without a banner, you win by leaving the enemy no piece that can move.",
+    "banners": "With more than one banner, taking any one of them wins.",
+    "immobile": "Give the army at least one piece that can move.",
+    "tooBig": "Your army has {{count}} pieces, more than this map has room for. Pick a bigger map or change the army.",
+    "gameTitle": "The army in this game",
+    "gameText": "Whoever started the game set these pieces. Both players have the same army."
   },
   "board": {
     "label": "Battlefield",
@@ -278,7 +307,7 @@
   },
   "templates": {
     "title": "Your setups",
-    "lead": "Arrange your army once, then load it whenever you set up a game, on any map. Your setups stay on this device.",
+    "lead": "Arrange your army once, then load it whenever you set up a game with the same pieces, on any map. A new setup is for the army in your game rules. Your setups stay on this device.",
     "new": "New setup",
     "newTitle": "New setup",
     "editTitle": "Edit setup",
@@ -289,7 +318,7 @@
     "defaultName": "Setup {{number}}",
     "front": "Your front row is at the top, facing the enemy.",
     "save": "Save",
-    "saveHint": "Place all 40 pieces to save this setup.",
+    "saveHint": "Place all pieces to save this setup.",
     "saved": "Saved {{name}}",
     "delete": "Delete",
     "deleteTitle": "Delete {{name}}?",
@@ -310,7 +339,8 @@
     "manage": "Manage setups",
     "saveThis": "Save setup",
     "saveTitle": "Save this setup",
-    "saveText": "Load it again whenever you set up a game, on any map. It stays on this device."
+    "saveText": "Load it again whenever you set up a game, on any map. It stays on this device.",
+    "loadNone": "None of your saved setups is for this army. A setup fits games with the same pieces."
   },
   "rules": {
     "title": "How to play",
@@ -321,7 +351,7 @@
     },
     "setup": {
       "title": "Setup",
-      "text": "Place all 40 pieces on your four back rows. Keep the banner safe, guard it with mines and mix in some bluff. Save the setups you like, on the setups page or during a game, and load them in later games. The battle starts when both players are ready, and the game picks who moves first."
+      "text": "Place all your pieces on your back rows: 40 pieces on four rows in the classic army. Keep the banner safe, guard it with mines and mix in some bluff. Save the setups you like, on the setups page or during a game, and load them in later games. The battle starts when both players are ready, and the game picks who moves first."
     },
     "moving": {
       "title": "Moving",
@@ -336,6 +366,10 @@
       "piece": "Piece",
       "rank": "Rank",
       "count": "Count"
+    },
+    "custom": {
+      "title": "Your own army",
+      "text": "Whoever starts a game may change how many pieces of each kind there are, under Rules. Both players get the same army. A smaller army leaves empty squares on your rows. A bigger one needs room: four special maps fit 50 pieces each, on five rows. Without a banner, you win by leaving the enemy no piece that can move. With more banners, taking any one of them wins."
     },
     "fairPlay": {
       "title": "Fair play",

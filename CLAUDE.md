@@ -5,8 +5,9 @@ Guidance for working in this repository. It describes the app as it is now.
 ## What this is
 
 **Fogline** is a two-player online strategy game of hidden ranks, played in the
-browser. Each player deploys 40 pieces on their four back rows of a field ten
-squares wide, with blocked areas between the armies. You see your own army;
+browser. Each player deploys an army on their back rows of a field ten
+squares wide, with blocked areas between the armies: 40 pieces on four rows in
+the classic army. You see your own army;
 enemy pieces stay hidden in the fog until they fight. You win by taking the
 enemy banner, or when your opponent has no piece left that can move.
 
@@ -15,13 +16,20 @@ field with two blocked areas, each in its own landscape (meadow and ponds,
 dunes, tundra, lava and more). Eleven special maps have other blocked areas or
 12 or 14 rows.
 
+The creator can also change the army under Rules: how many pieces of each
+kind both sides get. Any count goes, as long as the army has a piece that can
+move and fits the map: 40 pieces on most maps, 50 on five rows on the four
+maps with open rows in front of the setup zones. Advanced rules are not built
+yet.
+
 Games are asynchronous, like daily correspondence play: the creator gives
 each move 1 to 14 days, the clock starts over after every move, and whoever
 runs out of time loses. When both players are online, moves still arrive live.
 The home page lists a device's games, the ones waiting for the player first.
 
 Players can save setups on their device and load one whenever they set up a
-game. A saved setup fits every map and both sides.
+game. A saved setup is for one army and fits every game with that army, on
+either side.
 
 There are no accounts. A game is a 5 character code. The creator sends an invite
 link; whoever opens it first takes the second seat. Each seat has a secret token
@@ -114,6 +122,9 @@ src/
                      LoadTemplate and SaveTemplate (buttons with dialogs)
   components/maps/   Obstacles (the blocked areas on a board), MapPreview,
                      MapPicker (the home page choice and its dialog)
+  components/army/   ArmyPicker (the home page rules and their dialog),
+                     ArmyTable (an army with ranks and abilities), ArmyInfo
+                     (the army of a custom game, from the info row)
   components/layout/ RootLayout (safe areas, skip link, toaster), AppHeader
   hooks/             useDocumentTitle, useSeatName, useFullscreen, useNow
                      (the clock for time left), useYourGames, useDraft (a
@@ -128,9 +139,10 @@ src/
 
 ### How a game runs
 
-1. `POST /api/games {name, map, days}` creates a room and returns
+1. `POST /api/games {name, map, days, army}` creates a room and returns
    `{code, side: "a", token}`. An unknown map becomes the default (meadow),
-   unknown days the default (3). The app stores the seat in `localStorage`
+   unknown days the default (3), and an army that cannot play or does not fit
+   the map the classic army (`cleanRules`). The app stores the seat in `localStorage`
    (`fogline:seats`, last 30) and opens `/play/CODE`.
 2. The page opens one WebSocket to `/ws` (`shared/client/connection.ts`, wired
    to the browser in `utils/connection.ts`). The server says
@@ -161,19 +173,27 @@ can be tracked across views, and nothing says whether a hidden piece has moved:
 remembering that is part of the game. `boardFor()` builds each piece's view
 field by field, so nothing else a stored piece carries reaches the player
 (rooms from older versions still mark the pieces that moved). During setup the client only learns whether the
-opponent is ready; it then draws fog over their whole zone, which leaks nothing
-because a setup always fills all 40 squares.
+opponent is ready; it then draws fog over their whole zone, which leaks nothing:
+the fog covers the empty squares of a smaller army too.
 
 ### Rules (shared/engine)
 
 - Every field is 10 squares wide (`COLS`) and 10, 12 or 14 rows long. A
-  `Field` is `{rows, blocked}`; every rule function takes it first. Squares
-  are numbered row by row from 0. Row 0 is side b's back row; side b sets up
-  on rows 0-3, side a (the creator) on the last four rows. Side b sees the
+  `Field` is `{rows, blocked, zoneRows}`; every rule function takes it first.
+  Squares are numbered row by row from 0. Row 0 is side b's back row; side b
+  sets up on the first `zoneRows` rows, side a (the creator) on the last ones.
+  Side b sees the
   board turned round (`displayIndex`). `squareName` gives map names as side a
   reads them (A1 is the first square of the last row).
 - Blocked squares come from the map. On the classic field: C5, D5, C6, D6 and
   G5, H5, G6, H6.
+- An `Army` is a count per kind (`shared/engine/army.ts`); `CLASSIC_ARMY` (40)
+  comes from `army.json`, and the room stores the army of its game.
+  `fieldFor(field, army)` gives the game's field: four rows per zone, or more
+  for a bigger army (`zoneRowsFor`). `setupError`, `trayCounts` and
+  `randomFill` take the army. `armyError` refuses an army with no piece that
+  can move, or one without room. Without a banner a side loses only when it
+  cannot move; with more banners, taking any one wins.
 - Pieces move one square straight; scouts run over empty squares and may attack
   at the end. Mines and the banner never move.
 - Fights: higher strength wins, equal both fall. The spy beats the commander only
@@ -227,8 +247,14 @@ because a setup always fills all 40 squares.
 - Tests keep every layout fair: point symmetric (both sides get the same
   field), blocked areas are rectangles, nothing blocked in a setup zone, every
   open square reachable, 40 squares per zone.
-- The creator's choice is a setting (`map`, or `random`, which `pickMap`
-  resolves when the game is created). The room stores the map id; `GameView`
+- A map's `capacity` is the biggest army it has room for: a zone may grow into
+  the open rows in front of it (`maxZoneRows`), keeping two rows between the
+  armies. That is 40 on most maps and 50 on caravanRoad, jungleRiver,
+  twinRivers and glacierPass; `MAX_ARMY` is the biggest. The map picker
+  disables maps without room for the army.
+- The creator's choice is a setting (`map`, or `random`, which `cleanRules`
+  in `server/messages.ts` resolves to a map with room for the army when the
+  game is created). The room stores the map id; `GameView`
   carries it, and a rematch keeps it.
 - Drawing: the board gets `data-map-style` and `data-obstacle`. `maps.css`
   maps a style's `--map-*` colors to the board tokens (`--field`, `--frame`,
@@ -263,18 +289,19 @@ because a setup always fills all 40 squares.
   toasts stay visible. `FullscreenButton` hides itself where the browser does
   not allow it (iPhone) and leaves full screen when the game unmounts.
 - The setup tray counts its columns from the panel's width (container
-  queries): 3, 4 or 6, so 12 kinds always fill whole rows.
+  queries): 3, 4 or 6, so the 12 kinds of the classic army fill whole rows.
+  It shows only the kinds in the game's army.
 
 ### Client state
 
-- `stores/settings.ts`: theme, language, name, and the map and days per move
-  for new games, persisted as `fogline:settings`. Settings are per device on purpose: there
+- `stores/settings.ts`: theme, language, name, and the map, days per move and
+  army (null for the classic army) for new games, persisted as `fogline:settings`. Settings are per device on purpose: there
   are no accounts.
 - `stores/game.ts`: connection status, the current view, a failure, and two move
   numbers: `seenMove` (last fight shown in the duel overlay) and `baseMove` (moves
   before this visit or battle are not animated or replayed).
 - `stores/setup.ts`: the setup draft, saved per game as `fogline:draft:CODE`
-  until the battle starts, and the field of the game's map. Pick a kind, then
+  until the battle starts, with the game's army and field (`gameField`). Pick a kind, then
   tap squares; tap a placed piece to move, swap or send it back. The rules of
   the draft are pure functions in `shared/client/setup.ts`.
 - `stores/templates.ts`: the saved setups, persisted as `fogline:templates`,
@@ -288,19 +315,24 @@ because a setup always fills all 40 squares.
 
 ### Saved setups
 
-- A template (`shared/client/templates.ts`) keeps the 40 kinds as the player
-  sees their own four rows: front row first (the row facing the enemy), each
-  row from left to right. `placementsOf(field, side, kinds)` puts it on any
-  map for either side; side b's pieces land mirrored on the board because b
+- A template (`shared/client/templates.ts`) keeps the kinds as the player sees
+  their own rows: front row first (the row facing the enemy), each row from
+  left to right, null for an empty square. It has the rows of its army's zone
+  (`zoneRowsFor`), and `armyOf(kinds)` gives the army.
+  `placementsOf(field, side, kinds)` puts it on the field of any game with that
+  army, for either side; side b's pieces land mirrored on the board because b
   sees it turned around, so the setup looks the same to both. `kindsOf` turns
-  a full setup back into kinds, null until all 40 pieces stand.
-- `/setups` lists them with a preview (edit, delete after a confirm).
-  `/setups/new` and `/setups/:id` edit one on `TEMPLATE_FIELD`, a field of
-  four rows that side a fills, with the game's tray (`ArmyTray`) and a draft
-  in `useDraft`. Leaving with unsaved changes asks first (`useBlocker`).
+  a full setup back into kinds, null until the whole army stands.
+- `/setups` lists them with a preview (edit, delete after a confirm) and marks
+  custom armies. `/setups/new` and `/setups/:id` edit one on
+  `templateField(army)`, only the rows of that army, which side a fills, with
+  the game's tray (`ArmyTray`) and a draft in `useDraft`. A new template gets
+  the army for new games from the settings; a saved one keeps its own. Leaving
+  with unsaved changes asks first (`useBlocker`).
 - In a game, the setup panel loads a template over the draft
-  (`setupActions.use`) and saves the setup as a new template once all 40
-  pieces stand, also after the player is ready.
+  (`setupActions.use`; it lists only templates of the game's army) and saves
+  the setup as a new template once the whole army stands, also after the
+  player is ready.
 - Templates stay on the device, like the settings: there are no accounts.
 
 ### Updates
@@ -333,8 +365,8 @@ typecheck` checks it with `tsconfig.shared.json`, which knows only ES2023
 - `DATA_DIR/fogline.db` (SQLite). Table `rooms (code, data, updated_at)` holds
   each room as JSON; `meta` holds the schema version. Migrations live in
   `server/db.ts`: append a new step, never edit an old one. The room JSON carries
-  `v` (`ROOM_VERSION` in `shared/room.ts`, now 3: version 2 added `map`, 3
-  added `days` and `since`); `upgradeRoom` brings older shapes up to date in
+  `v` (`ROOM_VERSION` in `shared/room.ts`, now 4: version 2 added `map`, 3
+  added `days` and `since`, 4 added `army`); `upgradeRoom` brings older shapes up to date in
   `RoomStore.get`.
 - Rooms untouched for 30 days are removed at start-up and once a day.
 - `GET /api/health` returns `{ok, version}`. `POST /api/games` creates a game.
@@ -419,3 +451,6 @@ All of them are listed in `.env.example`.
 - In dev, a second player needs separate storage: open the game on
   `http://127.0.0.1:5173` next to `http://localhost:5173`, or use a private
   window. Same-origin tabs share the seat token and rejoin as the same player.
+  Where only one origin is open (a test browser), seat the opponent from the
+  console: a `WebSocket` to `/ws` that sends `join` without a token takes
+  seat b, and `ready` with a setup makes it ready.

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { ARMY, mapOf } from "@shared/engine";
+import { mapOf } from "@shared/engine";
+import { ArmyTable } from "@/components/army/ArmyTable";
 import { Panel } from "@/components/common/Panel";
 import { PageTitle } from "@/components/common/PageTitle";
 import { PieceToken } from "@/components/game/PieceToken";
@@ -14,7 +15,7 @@ const DETAILS = ["fairPlay", "reading"] as const;
 const SAMPLE_MAPS = ["meadow", "lavaFords", "caravanRoad", "glacierPass"].map(mapOf);
 
 export function RulesView() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   useDocumentTitle(t("rules.title"));
 
   return (
@@ -30,44 +31,11 @@ export function RulesView() {
       </div>
 
       <Panel title={t("rules.army.title")}>
-        <table className="w-full text-left">
-          <thead className="text-sm text-muted-foreground">
-            <tr className="border-b">
-              <th scope="col" className="pb-2 font-medium">
-                {t("rules.army.piece")}
-              </th>
-              <th scope="col" className="w-16 pb-2 text-center font-medium">
-                {t("rules.army.rank")}
-              </th>
-              <th scope="col" className="w-16 pb-2 text-center font-medium">
-                {t("rules.army.count")}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {ARMY.map(({ kind, strength, count }) => (
-              <tr key={kind} className="border-b last:border-0">
-                <th scope="row" className="py-2.5 pr-2 font-normal">
-                  <span className="flex items-center gap-3">
-                    <PieceToken side="a" kind={kind} className="size-9 shrink-0" />
-                    <span className="flex flex-col">
-                      <span className="font-semibold">{t(`pieces.${kind}`)}</span>
-                      {i18n.exists(`abilities.${kind}`) && (
-                        <span className="text-sm text-muted-foreground">
-                          {t(`abilities.${kind}`)}
-                        </span>
-                      )}
-                    </span>
-                  </span>
-                </th>
-                <td className="text-center font-display text-lg font-semibold tabular-nums">
-                  {strength || ""}
-                </td>
-                <td className="text-center tabular-nums">{count}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ArmyTable />
+      </Panel>
+
+      <Panel title={t("rules.custom.title")}>
+        <p>{t("rules.custom.text")}</p>
       </Panel>
 
       <Panel title={t("rules.time.title")}>

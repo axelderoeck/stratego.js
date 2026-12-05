@@ -1,4 +1,5 @@
 import type {
+  Army,
   GameResult,
   LastMove,
   PieceKind,
@@ -56,6 +57,8 @@ export interface GameView {
    * during setup everyone who is not ready. null while the clock stands still.
    */
   deadline: number | null;
+  /** The pieces each side has: the classic army unless the creator changed it. */
+  army: Army;
 }
 
 export type ClientMessage =
@@ -83,6 +86,11 @@ export interface NewGame {
   map: string;
   /** Days per move, one of DAYS_PER_MOVE; DEFAULT_DAYS when missing or unknown. */
   days?: number;
+  /**
+   * The pieces each side gets. The classic army when missing, or when it
+   * cannot play on the map; a random map is one it fits.
+   */
+  army?: Army;
 }
 
 /** Answer to POST /api/games. */

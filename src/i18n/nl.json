@@ -126,7 +126,7 @@
       "shareText": "Doe mee met mijn spel Fogline:"
     },
     "setup": {
-      "hint": "Kies een stuk en tik daarna op een vakje in je vier rijen. Tik op een geplaatst stuk om het te verplaatsen of te wisselen.",
+      "hint": "Kies een stuk en tik daarna op een vakje in je achterste rijen. Tik op een geplaatst stuk om het te verplaatsen of te wisselen.",
       "tray": "Te plaatsen stukken",
       "left": "nog {{count}}",
       "placed": "{{count}} van {{total}} geplaatst",
@@ -246,7 +246,36 @@
       "craters": "Twee extra rijen vol kraters",
       "twinRivers": "Vier extra rijen en twee rivieren",
       "pass": "Vier extra rijen en een smalle pas"
-    }
+    },
+    "room": "Plaats voor {{count}} stukken elk",
+    "roomNeeded": "Je leger heeft {{count}} stukken elk: je kunt alleen kaarten kiezen met plaats voor hen."
+  },
+  "army": {
+    "label": "Regels",
+    "classic": "Klassiek leger",
+    "custom": "Eigen leger",
+    "size_one": "{{count}} stuk elk",
+    "size_other": "{{count}} stukken elk",
+    "customCount_one": "Eigen leger: {{count}} stuk",
+    "customCount_other": "Eigen leger: {{count}} stukken",
+    "change": "Wijzigen",
+    "title": "Spelregels",
+    "text": "Kies hoeveel stukken van elke soort er zijn. Beide spelers krijgen hetzelfde leger.",
+    "pieces": "Stukken",
+    "total": "{{count}} van {{room}}",
+    "rank": "Rang {{strength}}",
+    "fewer": "Eén minder: {{piece}}",
+    "more": "Eén meer: {{piece}}",
+    "reset": "Klassiek leger",
+    "done": "Klaar",
+    "room": "Deze kaart heeft plaats voor {{count}} stukken elk.",
+    "roomRandom": "De grootste kaarten hebben plaats voor {{count}} stukken elk. Een willekeurige kaart heeft plaats voor je leger.",
+    "noBanner": "Zonder vaandel win je door de vijand geen stuk te laten dat kan bewegen.",
+    "banners": "Met meer dan één vaandel win je door er eender welk te veroveren.",
+    "immobile": "Geef het leger minstens één stuk dat kan bewegen.",
+    "tooBig": "Je leger heeft {{count}} stukken, meer dan er plaats is op deze kaart. Kies een grotere kaart of pas het leger aan.",
+    "gameTitle": "Het leger in dit spel",
+    "gameText": "Wie het spel begon, koos deze stukken. Beide spelers hebben hetzelfde leger."
   },
   "board": {
     "label": "Slagveld",
@@ -278,7 +307,7 @@
   },
   "templates": {
     "title": "Jouw opstellingen",
-    "lead": "Stel je leger één keer op en laad het telkens je een spel opstelt, op elke kaart. Je opstellingen blijven op dit toestel.",
+    "lead": "Stel je leger één keer op en laad het telkens je een spel met dezelfde stukken opstelt, op elke kaart. Een nieuwe opstelling is voor het leger in je spelregels. Je opstellingen blijven op dit toestel.",
     "new": "Nieuwe opstelling",
     "newTitle": "Nieuwe opstelling",
     "editTitle": "Opstelling bewerken",
@@ -289,7 +318,7 @@
     "defaultName": "Opstelling {{number}}",
     "front": "Je voorste rij staat bovenaan, met de vijand voor je.",
     "save": "Bewaren",
-    "saveHint": "Plaats alle 40 stukken om deze opstelling te bewaren.",
+    "saveHint": "Plaats alle stukken om deze opstelling te bewaren.",
     "saved": "{{name}} bewaard",
     "delete": "Verwijderen",
     "deleteTitle": "{{name}} verwijderen?",
@@ -310,7 +339,8 @@
     "manage": "Opstellingen beheren",
     "saveThis": "Opstelling bewaren",
     "saveTitle": "Deze opstelling bewaren",
-    "saveText": "Laad ze opnieuw telkens je een spel opstelt, op elke kaart. Ze blijft op dit toestel."
+    "saveText": "Laad ze opnieuw telkens je een spel opstelt, op elke kaart. Ze blijft op dit toestel.",
+    "loadNone": "Geen van je bewaarde opstellingen is voor dit leger. Een opstelling past bij spellen met dezelfde stukken."
   },
   "rules": {
     "title": "Spelregels",
@@ -321,7 +351,7 @@
     },
     "setup": {
       "title": "Opstelling",
-      "text": "Zet alle 40 stukken op je vier achterste rijen. Houd het vaandel veilig, bewaak het met mijnen en bluf er wat bij. Bewaar de opstellingen die je goed vindt, op de pagina met opstellingen of tijdens een spel, en laad ze in latere spellen. De strijd begint zodra beide spelers klaar zijn, en het spel kiest wie eerst zet."
+      "text": "Zet al je stukken op je achterste rijen: 40 stukken op vier rijen in het klassieke leger. Houd het vaandel veilig, bewaak het met mijnen en bluf er wat bij. Bewaar de opstellingen die je goed vindt, op de pagina met opstellingen of tijdens een spel, en laad ze in latere spellen. De strijd begint zodra beide spelers klaar zijn, en het spel kiest wie eerst zet."
     },
     "moving": {
       "title": "Bewegen",
@@ -336,6 +366,10 @@
       "piece": "Stuk",
       "rank": "Rang",
       "count": "Aantal"
+    },
+    "custom": {
+      "title": "Je eigen leger",
+      "text": "Wie een spel begint, kan bij Regels kiezen hoeveel stukken van elke soort er zijn. Beide spelers krijgen hetzelfde leger. Een kleiner leger laat lege vakjes over op je rijen. Een groter leger heeft plaats nodig: vier speciale kaarten passen 50 stukken elk, op vijf rijen. Zonder vaandel win je door de vijand geen stuk te laten dat kan bewegen. Met meer vaandels win je door er eender welk te veroveren."
     },
     "fairPlay": {
       "title": "Eerlijk spel",

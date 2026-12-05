@@ -3,7 +3,7 @@ import { BookmarkPlus, Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { freeName, kindsOf } from "@shared/client/templates";
-import type { Field, Placement, Side } from "@shared/engine";
+import type { Army, Field, Placement, Side } from "@shared/engine";
 import { TemplateNameField } from "@/components/templates/TemplateNameField";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,18 +19,19 @@ import { useTemplates } from "@/stores/templates";
 
 interface SaveTemplateProps {
   field: Field;
+  army: Army;
   side: Side;
   placements: Placement[];
   size?: "sm" | "default";
 }
 
 /** A button that saves the army on the board as a setup, once all pieces stand. */
-export function SaveTemplate({ field, side, placements, size = "sm" }: SaveTemplateProps) {
+export function SaveTemplate({ field, army, side, placements, size = "sm" }: SaveTemplateProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [fallback, setFallback] = useState("");
-  const kinds = kindsOf(field, side, placements);
+  const kinds = kindsOf(field, side, placements, army);
 
   function start() {
     const names = useTemplates.getState().templates.map((template) => template.name);

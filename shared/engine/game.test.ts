@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CLASSIC_ARMY } from "./army.ts";
 import { CLASSIC } from "./board.ts";
 import { legalTargets, play, resign, startGame, timeOut } from "./game.ts";
 import { randomFill } from "./setup.ts";
@@ -15,8 +16,8 @@ function must(state: GameState, side: "a" | "b", from: string, to: string) {
 describe("startGame", () => {
   it("puts both armies on the board, hidden", () => {
     const setups = {
-      a: randomFill(CLASSIC, "a", [], seeded(1)),
-      b: randomFill(CLASSIC, "b", [], seeded(2)),
+      a: randomFill(CLASSIC, "a", [], CLASSIC_ARMY, seeded(1)),
+      b: randomFill(CLASSIC, "b", [], CLASSIC_ARMY, seeded(2)),
     };
     const state = startGame(CLASSIC, setups, "b");
     expect(state.board.filter(Boolean)).toHaveLength(80);

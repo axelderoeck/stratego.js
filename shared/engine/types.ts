@@ -1,6 +1,9 @@
 /** The two players. Side "a" created the game and sets up on the last four rows. */
 export type Side = "a" | "b";
 
+/** How many pieces of each kind a side gets; both sides get the same army. */
+export type Army = Record<PieceKind, number>;
+
 export type PieceKind =
   | "commander"
   | "general"

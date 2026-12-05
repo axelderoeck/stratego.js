@@ -1,14 +1,13 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { TEMPLATE_NAME_MAX, isTemplate } from "@shared/client/templates";
-import type { Template } from "@shared/client/templates";
-import type { PieceKind } from "@shared/engine";
+import type { Template, TemplateKinds } from "@shared/client/templates";
 
 interface TemplateInput {
   /** Leave out to save a new template. */
   id?: string;
   name: string;
-  kinds: PieceKind[];
+  kinds: TemplateKinds;
 }
 
 interface TemplatesState {

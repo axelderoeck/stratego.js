@@ -1,14 +1,20 @@
 import {
+  CLASSIC_ARMY,
   DEFAULT_DAYS,
   DEFAULT_MAP,
   MAPS,
+  MAX_ARMY,
   RANDOM_MAP,
+  armyError,
+  armySize,
   isDays,
   isKind,
   isMapId,
   isSquare,
+  mapOf,
+  parseArmy,
 } from "../shared/engine/index.ts";
-import type { Placement } from "../shared/engine/index.ts";
+import type { Army, Placement } from "../shared/engine/index.ts";
 import { NAME_MAX } from "../shared/protocol.ts";
 import type { ClientMessage, SummaryRequest } from "../shared/protocol.ts";
 
@@ -37,10 +43,22 @@ export function cleanName(value: unknown) {
   return clean.trim().slice(0, NAME_MAX).trim();
 }
 
-/** A map id the server knows: the one asked for, any map for "random", or the default. */
-export function cleanMap(value: unknown, random = Math.random) {
-  if (value === RANDOM_MAP) return MAPS[Math.floor(random() * MAPS.length)].id;
-  return isMapId(value) ? value : DEFAULT_MAP;
+/** Any map with room for the army. */
+function randomMap(army: Army, random: () => number) {
+  const maps = MAPS.filter((map) => armySize(army) <= map.capacity);
+  return maps[Math.floor(random() * maps.length)].id;
+}
+
+/**
+ * The map and army of a new game. An unknown map becomes the default, and
+ * "random" picks a map with room for the army. An army that cannot play
+ * becomes the classic army, and so does one with no room on the map.
+ */
+export function cleanRules(map: unknown, army: unknown, random = Math.random) {
+  const parsed = parseArmy(army);
+  const asked = parsed && !armyError(parsed, MAX_ARMY) ? parsed : CLASSIC_ARMY;
+  const id = map === RANDOM_MAP ? randomMap(asked, random) : isMapId(map) ? map : DEFAULT_MAP;
+  return { map: id, army: armySize(asked) <= mapOf(id).capacity ? asked : CLASSIC_ARMY };
 }
 
 /** A time per move the server offers: the one asked for, or the default. */

@@ -1,4 +1,4 @@
-import { ARMY_SIZE, otherSide, squareCount, zoneSquares } from "../engine/index.ts";
+import { armySize, fieldFor, mapOf, otherSide, squareCount, zoneSquares } from "../engine/index.ts";
 import type {
   Field,
   GameResult,
@@ -50,7 +50,11 @@ export function arrivalOf(move: LastMove | null, after: number): Arrival | null 
   return { from: move.from, to: move.to, key: move.number };
 }
 
-export const piecesLeft = (view: GameView, side: Side) => ARMY_SIZE - view.fallen[side].length;
+export const piecesLeft = (view: GameView, side: Side) =>
+  armySize(view.army) - view.fallen[side].length;
+
+/** The field of the game: the map's, with setup zones deep enough for its army. */
+export const gameField = (view: GameView) => fieldFor(mapOf(view.map).field, view.army);
 
 /** The board while setting up: your own pieces, and fog over the enemy zone once they are ready. */
 export function setupBoard(field: Field, you: Side, placements: Placement[], enemyReady: boolean) {

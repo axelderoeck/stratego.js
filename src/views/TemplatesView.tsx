@@ -1,7 +1,9 @@
-import { Grid3x3, Pencil, Plus, Trash2 } from "lucide-react";
+import { Grid3x3, Pencil, Plus, Trash2, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { armyOf } from "@shared/client/templates";
 import type { Template } from "@shared/client/templates";
+import { CLASSIC_ARMY, armySize, sameArmy } from "@shared/engine";
 import { ConfirmButton } from "@/components/common/ConfirmButton";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Panel } from "@/components/common/Panel";
@@ -57,6 +59,7 @@ export function TemplatesView() {
 function TemplateCard({ template, mapStyle }: { template: Template; mapStyle?: string }) {
   const { t } = useTranslation();
   const remove = useTemplates((state) => state.remove);
+  const army = armyOf(template.kinds);
   return (
     <article className="flex flex-col gap-4 rounded-2xl border bg-card p-4 text-card-foreground shadow-card">
       <div className="p-1">
@@ -88,6 +91,12 @@ function TemplateCard({ template, mapStyle }: { template: Template; mapStyle?: s
           <span className="sr-only">{t("templates.delete")}</span>
         </ConfirmButton>
       </div>
+      {!sameArmy(army, CLASSIC_ARMY) && (
+        <p className="-mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+          <Users className="size-4 shrink-0" aria-hidden="true" />
+          {t("army.customCount", { count: armySize(army) })}
+        </p>
+      )}
     </article>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARMY_SIZE, CLASSIC, zoneSquares } from "../engine/index.ts";
+import { CLASSIC, zoneSquares } from "../engine/index.ts";
 import type { LastMove } from "../engine/index.ts";
 import type { GameView } from "../protocol.ts";
 import { arrivalOf, duelResult, outcomeOf, reasonKey, setupBoard } from "./game.ts";
@@ -53,7 +53,7 @@ describe("game helpers", () => {
     const board = setupBoard(CLASSIC, "a", [{ square: 95, kind: "banner" }], true);
     expect(board[95]).toMatchObject({ side: "a", kind: "banner" });
     expect(zoneSquares(CLASSIC, "b").every((square) => board[square]?.kind === null)).toBe(true);
-    expect(board.filter(Boolean)).toHaveLength(1 + ARMY_SIZE);
+    expect(board.filter(Boolean)).toHaveLength(1 + 40);
     expect(setupBoard(CLASSIC, "b", [], false).every((square) => square === null)).toBe(true);
   });
 });

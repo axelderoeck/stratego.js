@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLASSIC, DAY, mapOf, randomFill, targets } from "../shared/engine/index.ts";
+import { CLASSIC, CLASSIC_ARMY, DAY, mapOf, randomFill, targets } from "../shared/engine/index.ts";
 import { seeded } from "../shared/engine/testing.ts";
 import type { GameView } from "../shared/protocol.ts";
 import { openDatabase } from "./db.ts";
@@ -7,8 +7,8 @@ import { Rooms } from "./rooms.ts";
 import { RoomStore } from "./store.ts";
 
 const ONLINE = { a: true, b: true };
-const setupA = randomFill(CLASSIC, "a", [], seeded(1));
-const setupB = randomFill(CLASSIC, "b", [], seeded(2));
+const setupA = randomFill(CLASSIC, "a", [], CLASSIC_ARMY, seeded(1));
+const setupB = randomFill(CLASSIC, "b", [], CLASSIC_ARMY, seeded(2));
 
 function makeRooms(now = () => 1_000) {
   const db = openDatabase(":memory:");
@@ -139,7 +139,10 @@ describe("Rooms", () => {
     // A classic setup misses the zone on a field of twelve rows.
     expect(rooms.act(code, "a", { t: "ready", setup: setupA })).toBe("setup");
     const ready = (side: "a" | "b", seed: number) =>
-      rooms.act(code, side, { t: "ready", setup: randomFill(long, side, [], seeded(seed)) });
+      rooms.act(code, side, {
+        t: "ready",
+        setup: randomFill(long, side, [], CLASSIC_ARMY, seeded(seed)),
+      });
     expect(ready("a", 3)).toBeNull();
     expect(ready("b", 4)).toBeNull();
     expect(rooms.view(code, "a", ONLINE)?.board).toHaveLength(120);
@@ -245,10 +248,11 @@ describe("RoomStore", () => {
       old.updatedAt,
     );
     expect(new RoomStore(db).get(old.code)).toMatchObject({
-      v: 3,
+      v: 4,
       map: "meadow",
       days: 14,
       since: null,
+      army: CLASSIC_ARMY,
     });
   });
 

@@ -1,8 +1,9 @@
 import type { CSSProperties } from "react";
 import { Hourglass, MapIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { mapOf, otherSide } from "@shared/engine";
+import { CLASSIC_ARMY, mapOf, otherSide, sameArmy } from "@shared/engine";
 import type { GameView } from "@shared/protocol";
+import { ArmyInfo } from "@/components/army/ArmyInfo";
 import { BattleBoard } from "@/components/game/BattleBoard";
 import { BattlePanel } from "@/components/game/BattlePanel";
 import { FullscreenButton } from "@/components/game/FullscreenButton";
@@ -54,6 +55,7 @@ export function GameScreen({ view }: { view: GameView }) {
             <Hourglass className="size-4 shrink-0" aria-hidden="true" />
             {t("time.perMove", { count: view.days })}
           </p>
+          {!sameArmy(view.army, CLASSIC_ARMY) && <ArmyInfo army={view.army} />}
         </div>
       </div>
     </div>

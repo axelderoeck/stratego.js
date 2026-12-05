@@ -1,7 +1,9 @@
 import {
+  CLASSIC_ARMY,
   DEFAULT_MAP,
   boardFor,
   deadlineOf,
+  fieldFor,
   mapOf,
   play,
   randomFill,
@@ -10,7 +12,7 @@ import {
   startGame,
   timeOut,
 } from "./engine/index.ts";
-import type { GameState, Placement, Side } from "./engine/index.ts";
+import type { Army, GameState, Placement, Side } from "./engine/index.ts";
 import type {
   ClientMessage,
   ErrorCode,
@@ -28,7 +30,7 @@ import type {
  */
 
 /** Bump when the stored shape changes, and bring older rooms up to date in upgradeRoom. */
-export const ROOM_VERSION = 3;
+export const ROOM_VERSION = 4;
 
 export interface Seat {
   /** Secret that lets this player come back to the seat. */
@@ -45,6 +47,8 @@ export interface Room {
   map: string;
   /** Days each player gets per move, and for setting up. */
   days: number;
+  /** The pieces each side gets, as the creator set them. */
+  army: Army;
   /**
    * When the clock started (ms): the last move, the start of the battle, or
    * the start of the setup once both seats are taken. null while it stands
@@ -70,11 +74,13 @@ interface NewRoom {
   seat: Seat;
   map: string;
   days: number;
+  /** The classic army when left out. */
+  army?: Army;
   now: number;
 }
 
 /** A room with only its creator; the clock waits for an opponent. */
-export function newRoom({ code, seat, map, days, now }: NewRoom): Room {
+export function newRoom({ code, seat, map, days, army = CLASSIC_ARMY, now }: NewRoom): Room {
   return {
     v: ROOM_VERSION,
     code,
@@ -82,6 +88,7 @@ export function newRoom({ code, seat, map, days, now }: NewRoom): Room {
     updatedAt: now,
     map,
     days,
+    army,
     since: null,
     seats: { a: seat },
     setups: {},
@@ -105,8 +112,13 @@ export function upgradeRoom(room: Room): Room {
   if (next.v < 2) next = { ...next, v: 2, map: DEFAULT_MAP };
   // Version 2 had no clock: those games get the most time, from their next move on.
   if (next.v < 3) next = { ...next, v: 3, days: 14, since: null };
+  // Version 3 had one army for every game.
+  if (next.v < 4) next = { ...next, v: 4, army: CLASSIC_ARMY };
   return next;
 }
+
+/** The field the game is played on: the map's, with zones deep enough for the army. */
+const fieldOfRoom = (room: Room) => fieldFor(mapOf(room.map).field, room.army);
 
 export const phaseOf = (room: Room): Phase =>
   !room.game ? "setup" : room.game.result ? "over" : "battle";
@@ -127,11 +139,11 @@ export function act(
   random = Math.random,
 ): Room | ErrorCode {
   const phase = phaseOf(room);
-  const { field } = mapOf(room.map);
+  const field = fieldOfRoom(room);
   switch (action.t) {
     case "ready": {
       if (phase !== "setup") return "invalid";
-      if (setupError(field, side, action.setup)) return "setup";
+      if (setupError(field, side, action.setup, room.army)) return "setup";
       const setups = { ...room.setups, [side]: action.setup };
       if (!setups.a || !setups.b) return { ...room, setups };
       return startBattle(room, { a: setups.a, b: setups.b }, now, random);
@@ -169,10 +181,11 @@ export function expire(room: Room, now: number, random = Math.random): Room {
   if (deadline === null || now < deadline) return room;
   if (room.game) return { ...room, game: timeOut(room.game), since: null };
 
-  const { field } = mapOf(room.map);
+  const field = fieldOfRoom(room);
   const setupOf = (side: Side) => {
     const own = room.setups[side] ?? room.previousSetups[side];
-    return own && !setupError(field, side, own) ? own : randomFill(field, side, [], random);
+    if (own && !setupError(field, side, own, room.army)) return own;
+    return randomFill(field, side, [], room.army, random);
   };
   const started = startBattle(room, { a: setupOf("a"), b: setupOf("b") }, deadline, random);
   // The first move had its own time since the deadline, which may be over too.
@@ -187,7 +200,7 @@ function startBattle(
   random: () => number,
 ): Room {
   const first: Side = random() < 0.5 ? "a" : "b";
-  const game = startGame(mapOf(room.map).field, setups, first);
+  const game = startGame(fieldOfRoom(room), setups, first);
   return { ...room, setups: {}, previousSetups: setups, game, since: game.result ? null : now };
 }
 
@@ -221,6 +234,7 @@ export function viewOf(room: Room, you: Side, online: Record<Side, boolean>): Ga
     previousSetup: room.previousSetups[you] ?? null,
     days: room.days,
     deadline: deadlineIn(room),
+    army: room.army,
   };
 }
 

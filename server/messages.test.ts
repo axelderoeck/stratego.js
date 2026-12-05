@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { MAPS } from "../shared/engine/index.ts";
+import { CLASSIC_ARMY, MAPS, armySize, mapOf } from "../shared/engine/index.ts";
 import {
   SUMMARIES_MAX,
   cleanDays,
-  cleanMap,
   cleanName,
+  cleanRules,
   parseMessage,
   parseSeats,
 } from "./messages.ts";
@@ -49,16 +49,52 @@ describe("parseMessage", () => {
   });
 });
 
-describe("cleanMap", () => {
+describe("cleanRules", () => {
+  const big = { ...CLASSIC_ARMY, scout: 18 };
+  const mapOfRules = (map: unknown, army?: unknown, random?: () => number) =>
+    cleanRules(map, army, random).map;
+
   it("keeps known maps and falls back to the default", () => {
-    expect(cleanMap("lavaFords")).toBe("lavaFords");
-    expect(cleanMap("atlantis")).toBe("meadow");
-    expect(cleanMap(undefined)).toBe("meadow");
+    expect(mapOfRules("lavaFords")).toBe("lavaFords");
+    expect(mapOfRules("atlantis")).toBe("meadow");
+    expect(mapOfRules(undefined)).toBe("meadow");
   });
 
   it("picks any map for a random choice", () => {
-    expect(cleanMap("random", () => 0)).toBe(MAPS[0].id);
-    expect(cleanMap("random", () => 0.999)).toBe(MAPS[MAPS.length - 1].id);
+    expect(mapOfRules("random", undefined, () => 0)).toBe(MAPS[0].id);
+    expect(mapOfRules("random", undefined, () => 0.999)).toBe(MAPS[MAPS.length - 1].id);
+  });
+
+  it("picks a random map with room for a big army", () => {
+    for (const draw of [0, 0.3, 0.6, 0.999]) {
+      const rules = cleanRules("random", big, () => draw);
+      expect(mapOf(rules.map).capacity).toBeGreaterThanOrEqual(50);
+      expect(rules.army).toEqual(big);
+    }
+  });
+
+  it("keeps an army that fits, with missing kinds at 0", () => {
+    const small = { commander: 1, scout: 3, banner: 1 };
+    const { army } = cleanRules("meadow", small);
+    expect(armySize(army)).toBe(5);
+    expect(army.mine).toBe(0);
+    expect(cleanRules("caravanRoad", big).army).toEqual(big);
+  });
+
+  it("plays the classic army instead of one that cannot play", () => {
+    for (const army of [
+      undefined,
+      "all scouts",
+      { scout: -1 },
+      { scout: 1.5 },
+      { dragon: 1, scout: 1 },
+      { mine: 6, banner: 1 },
+      { scout: 51 },
+    ]) {
+      expect(cleanRules("caravanRoad", army).army).toEqual(CLASSIC_ARMY);
+    }
+    // No room on a map with the classic field.
+    expect(cleanRules("meadow", big)).toEqual({ map: "meadow", army: CLASSIC_ARMY });
   });
 });
 

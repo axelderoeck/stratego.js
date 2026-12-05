@@ -1,13 +1,13 @@
 import { useId, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, Check, ChevronsUp } from "lucide-react";
+import { ArrowLeft, Check, ChevronsUp, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useBlocker, useNavigate, useParams, type Blocker } from "react-router";
 import { toast } from "sonner";
 import { setupBoard } from "@shared/client/game";
-import { TEMPLATE_FIELD, freeName, kindsOf, placementsOf } from "@shared/client/templates";
+import { armyOf, freeName, kindsOf, placementsOf, templateField } from "@shared/client/templates";
 import type { Template } from "@shared/client/templates";
-import { ARMY_SIZE, DEFAULT_MAP, mapOf } from "@shared/engine";
-import type { GameMap, Placement } from "@shared/engine";
+import { CLASSIC_ARMY, DEFAULT_MAP, armySize, mapOf, sameArmy } from "@shared/engine";
+import type { Field, GameMap, Placement } from "@shared/engine";
 import { PageTitle } from "@/components/common/PageTitle";
 import { Panel } from "@/components/common/Panel";
 import { ArmyTray } from "@/components/game/ArmyTray";
@@ -26,24 +26,25 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useChosenMap } from "@/hooks/useChosenMap";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useDraft } from "@/hooks/useDraft";
+import { useSettings } from "@/stores/settings";
 import { useTemplates } from "@/stores/templates";
 import { cn } from "@/utils/cn";
 
 const BACK = cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-3 self-start");
 
-/** The editor's field: one army's four rows, in the look of the map chosen for new games. */
-const editorMap = (map: GameMap | null): GameMap => ({
+/** The editor's field: one army's rows, in the look of the map chosen for new games. */
+const editorMap = (map: GameMap | null, field: Field): GameMap => ({
   ...(map ?? mapOf(DEFAULT_MAP)),
-  field: TEMPLATE_FIELD,
+  field,
   areas: [],
 });
 
 /** The pieces in square order, to tell whether a setup changed. */
-function layoutOf(placements: Placement[]) {
-  const squares = Array<string>(ARMY_SIZE).fill("");
-  for (const { square, kind } of placements) squares[square] = kind;
-  return squares.join();
-}
+const layoutOf = (placements: Placement[]) =>
+  placements
+    .map(({ square, kind }) => `${square}:${kind}`)
+    .sort()
+    .join();
 
 /** Build a new setup (/setups/new) or change a saved one (/setups/:id). */
 export function TemplateEditorView() {
@@ -57,25 +58,35 @@ function TemplateEditor({ template }: { template: Template | null }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const formId = useId();
-  const map = editorMap(useChosenMap());
-  const [start] = useState(() => ({
-    name:
-      template?.name ??
-      freeName(
-        useTemplates.getState().templates.map((item) => item.name),
-        (number) => t("templates.defaultName", { number }),
-      ),
-    placements: template ? placementsOf(TEMPLATE_FIELD, "a", template.kinds) : [],
-  }));
+  const chosen = useChosenMap();
+  // A saved setup keeps its army; a new one gets the army for new games.
+  const [start] = useState(() => {
+    const army = template ? armyOf(template.kinds) : (useSettings.getState().army ?? CLASSIC_ARMY);
+    const field = templateField(army);
+    return {
+      army,
+      field,
+      name:
+        template?.name ??
+        freeName(
+          useTemplates.getState().templates.map((item) => item.name),
+          (number) => t("templates.defaultName", { number }),
+        ),
+      placements: template ? placementsOf(field, "a", template.kinds) : [],
+    };
+  });
+  const { army, field } = start;
+  const map = editorMap(chosen, field);
   const [name, setName] = useState(start.name);
   const [draft, actions] = useDraft(() => ({
     side: "a",
-    field: TEMPLATE_FIELD,
+    field,
+    army,
     placements: start.placements,
     picked: null,
     selected: null,
   }));
-  const kinds = kindsOf(TEMPLATE_FIELD, "a", draft.placements);
+  const kinds = kindsOf(field, "a", draft.placements, army);
   const changed = name !== start.name || layoutOf(draft.placements) !== layoutOf(start.placements);
   const saving = useRef(false);
   const blocker = useBlocker(() => changed && !saving.current);
@@ -108,11 +119,17 @@ function TemplateEditor({ template }: { template: Template | null }) {
             <ChevronsUp className="size-4 shrink-0" aria-hidden="true" />
             {t("templates.front")}
           </p>
+          {!sameArmy(army, CLASSIC_ARMY) && (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Users className="size-4 shrink-0" aria-hidden="true" />
+              {t("army.customCount", { count: armySize(army) })}
+            </p>
+          )}
           <div className="p-1.5">
             <Board
               map={map}
               viewer="a"
-              pieces={setupBoard(TEMPLATE_FIELD, "a", draft.placements, false)}
+              pieces={setupBoard(field, "a", draft.placements, false)}
               zone="a"
               selected={draft.selected}
               onSquare={actions.tap}
@@ -130,12 +147,13 @@ function TemplateEditor({ template }: { template: Template | null }) {
             title={t("game.setup.tray")}
             aside={
               <span className="text-sm text-muted-foreground tabular-nums">
-                {t("game.setup.placed", { count: draft.placements.length, total: ARMY_SIZE })}
+                {t("game.setup.placed", { count: draft.placements.length, total: armySize(army) })}
               </span>
             }
           >
             <ArmyTray
               side="a"
+              army={army}
               placements={draft.placements}
               picked={draft.picked}
               selected={draft.selected}

@@ -2,7 +2,14 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { CLASSIC, randomFill, targets } from "../shared/engine/index.ts";
+import {
+  CLASSIC,
+  CLASSIC_ARMY,
+  mapOf,
+  randomFill,
+  sameArmy,
+  targets,
+} from "../shared/engine/index.ts";
 import { seeded } from "../shared/engine/testing.ts";
 import type {
   ClientMessage,
@@ -99,6 +106,16 @@ describe("game server", () => {
     expect(await response.json()).toMatchObject({ ok: true, version: expect.any(String) });
   });
 
+  it("creates a game with the army its creator set", async () => {
+    const army = { ...CLASSIC_ARMY, scout: 18 };
+    const response = await post("/api/games", { name: "Ada", map: "random", army });
+    const created = (await response.json()) as CreatedGame;
+    const ada = await Client.open();
+    ada.send({ t: "join", code: created.code, name: "Ada", token: created.token });
+    await ada.view((view) => sameArmy(view.army, army) && mapOf(view.map).capacity === 50);
+    ada.close();
+  });
+
   it("answers unknown API paths with 404", async () => {
     expect((await fetch(`http://${host}/api/nope`)).status).toBe(404);
   });
@@ -131,8 +148,8 @@ describe("game server", () => {
     expect(await third.next("error")).toEqual({ t: "error", code: "full" });
     third.close();
 
-    ada.send({ t: "ready", setup: randomFill(CLASSIC, "a", [], seeded(1)) });
-    bo.send({ t: "ready", setup: randomFill(CLASSIC, "b", [], seeded(2)) });
+    ada.send({ t: "ready", setup: randomFill(CLASSIC, "a", [], CLASSIC_ARMY, seeded(1)) });
+    bo.send({ t: "ready", setup: randomFill(CLASSIC, "b", [], CLASSIC_ARMY, seeded(2)) });
     const start = await ada.view((view) => view.phase === "battle");
     expect(start.turn).toBe("a");
     await bo.view((view) => view.phase === "battle");

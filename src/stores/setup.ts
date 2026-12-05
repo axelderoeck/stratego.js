@@ -1,6 +1,7 @@
 import { create } from "zustand";
-import { CLASSIC, mapOf } from "@shared/engine";
+import { CLASSIC, CLASSIC_ARMY } from "@shared/engine";
 import type { PieceKind, Placement, Square } from "@shared/engine";
+import { gameField } from "@shared/client/game";
 import { clearDraft, fillDraft, pickKind, removeSelected, tapSquare } from "@shared/client/setup";
 import type { Draft } from "@shared/client/setup";
 import type { GameView } from "@shared/protocol";
@@ -14,6 +15,7 @@ const EMPTY: SetupState = {
   code: null,
   side: "a",
   field: CLASSIC,
+  army: CLASSIC_ARMY,
   placements: [],
   picked: null,
   selected: null,
@@ -53,8 +55,8 @@ export function syncSetup(view: GameView) {
   }
   if (state.code === view.code && state.side === view.you) return;
   const placements = loadDraft(view.code) ?? view.previousSetup ?? [];
-  const { field } = mapOf(view.map);
-  useSetup.setState({ ...EMPTY, code: view.code, side: view.you, field, placements });
+  const { code, you: side, army } = view;
+  useSetup.setState({ ...EMPTY, code, side, field: gameField(view), army, placements });
 }
 
 /** What the setup screen does to the draft; the rules of it live in shared/client/setup.ts. */

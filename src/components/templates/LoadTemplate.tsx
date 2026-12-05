@@ -2,8 +2,9 @@ import { useState } from "react";
 import { FolderOpen, Grid3x3 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { placementsOf } from "@shared/client/templates";
-import type { GameMap, Placement, Side } from "@shared/engine";
+import { armyOf, placementsOf } from "@shared/client/templates";
+import { sameArmy } from "@shared/engine";
+import type { Army, Field, Placement, Side } from "@shared/engine";
 import { TILE } from "@/components/common/tile";
 import { TemplatePreview } from "@/components/templates/TemplatePreview";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -18,7 +19,12 @@ import { useTemplates } from "@/stores/templates";
 import { cn } from "@/utils/cn";
 
 interface LoadTemplateProps {
-  map: GameMap;
+  /** The game's field: its zones fit the army. */
+  field: Field;
+  /** Only setups for this army can be loaded. */
+  army: Army;
+  /** The look of the map. */
+  mapStyle: string;
   side: Side;
   /** Pieces stand on the board already; loading replaces them. */
   replaces: boolean;
@@ -26,10 +32,11 @@ interface LoadTemplateProps {
 }
 
 /** A button that opens the saved setups, to put one on the board in one go. */
-export function LoadTemplate({ map, side, replaces, onLoad }: LoadTemplateProps) {
+export function LoadTemplate({ field, army, mapStyle, side, replaces, onLoad }: LoadTemplateProps) {
   const { t } = useTranslation();
-  const templates = useTemplates((state) => state.templates);
+  const all = useTemplates((state) => state.templates);
   const [open, setOpen] = useState(false);
+  const templates = all.filter((template) => sameArmy(armyOf(template.kinds), army));
   const empty = templates.length === 0;
 
   return (
@@ -50,7 +57,9 @@ export function LoadTemplate({ map, side, replaces, onLoad }: LoadTemplateProps)
           <DialogHeader>
             <DialogTitle>{t("templates.loadTitle")}</DialogTitle>
             <DialogDescription>
-              {empty ? t("templates.loadEmpty") : t("templates.loadText")}
+              {empty
+                ? t(all.length ? "templates.loadNone" : "templates.loadEmpty")
+                : t("templates.loadText")}
               {!empty && replaces && ` ${t("templates.loadReplaces")}`}
             </DialogDescription>
           </DialogHeader>
@@ -62,13 +71,13 @@ export function LoadTemplate({ map, side, replaces, onLoad }: LoadTemplateProps)
                   <button
                     type="button"
                     onClick={() => {
-                      onLoad(placementsOf(map.field, side, template.kinds));
+                      onLoad(placementsOf(field, side, template.kinds));
                       setOpen(false);
                     }}
                     className={cn(TILE, "w-full gap-3")}
                   >
                     <span className="w-full p-1">
-                      <TemplatePreview kinds={template.kinds} side={side} mapStyle={map.style} />
+                      <TemplatePreview kinds={template.kinds} side={side} mapStyle={mapStyle} />
                     </span>
                     <span className="w-full truncate font-semibold">{template.name}</span>
                   </button>

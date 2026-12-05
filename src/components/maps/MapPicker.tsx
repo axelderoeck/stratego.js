@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { Check, Shuffle } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { COLS, MAPS, RANDOM_MAP, mapOf } from "@shared/engine";
+import { COLS, MAPS, RANDOM_MAP, ZONE_ROWS, mapOf } from "@shared/engine";
 import type { GameMap } from "@shared/engine";
 import { TILE } from "@/components/common/tile";
 import { MapPreview } from "@/components/maps/MapPreview";
@@ -44,14 +44,22 @@ function useMapText() {
   };
 }
 
+interface MapPickerProps {
+  value: string;
+  /** The pieces each side gets: maps without room for them cannot be picked. */
+  pieces: number;
+  onChange: (id: string) => void;
+}
+
 /** The map for a new game, and a dialog with every map to pick another. */
-export function MapPicker({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+export function MapPicker({ value, pieces, onChange }: MapPickerProps) {
   const { t } = useTranslation();
   const describe = useMapText();
   const id = useId();
   const [open, setOpen] = useState(false);
   const random = value === RANDOM_MAP;
   const map = mapOf(value);
+  const roomy = MAPS.filter((item) => item.capacity >= pieces).length;
 
   function choose(id: string) {
     onChange(id);
@@ -79,7 +87,7 @@ export function MapPicker({ value, onChange }: { value: string; onChange: (id: s
             {random ? t("maps.random") : t(`maps.names.${map.id}`)}
           </span>
           <span className="text-sm text-muted-foreground">
-            {random ? t("maps.randomText", { count: MAPS.length }) : describe(map)}
+            {random ? t("maps.randomText", { count: roomy }) : describe(map)}
           </span>
         </span>
         <span className="shrink-0 text-sm font-semibold text-primary">{t("maps.change")}</span>
@@ -89,7 +97,10 @@ export function MapPicker({ value, onChange }: { value: string; onChange: (id: s
         <DialogContent className="gap-5 sm:max-w-3xl">
           <DialogHeader>
             <DialogTitle>{t("maps.title")}</DialogTitle>
-            <DialogDescription>{t("maps.text")}</DialogDescription>
+            <DialogDescription>
+              {t("maps.text")}
+              {pieces > ZONE_ROWS * COLS && ` ${t("maps.roomNeeded", { count: pieces })}`}
+            </DialogDescription>
           </DialogHeader>
 
           <button
@@ -102,7 +113,7 @@ export function MapPicker({ value, onChange }: { value: string; onChange: (id: s
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="font-semibold">{t("maps.random")}</span>
               <span className="text-sm text-muted-foreground">
-                {t("maps.randomText", { count: MAPS.length })}
+                {t("maps.randomText", { count: roomy })}
               </span>
             </span>
           </button>
@@ -121,6 +132,7 @@ export function MapPicker({ value, onChange }: { value: string; onChange: (id: s
                       <button
                         type="button"
                         aria-pressed={chosen}
+                        disabled={item.capacity < pieces}
                         onClick={() => choose(item.id)}
                         className={cn(TILE, "w-full")}
                       >
@@ -130,6 +142,11 @@ export function MapPicker({ value, onChange }: { value: string; onChange: (id: s
                         <span className="font-semibold">{t(`maps.names.${item.id}`)}</span>
                         {item.special && (
                           <span className="text-xs text-muted-foreground">{describe(item)}</span>
+                        )}
+                        {item.capacity > ZONE_ROWS * COLS && (
+                          <span className="text-xs font-semibold text-primary">
+                            {t("maps.room", { count: item.capacity })}
+                          </span>
                         )}
                         {chosen && (
                           <Check

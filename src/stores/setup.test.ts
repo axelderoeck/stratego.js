@@ -9,9 +9,16 @@ vi.stubGlobal("localStorage", {
 });
 
 const { setupActions, syncSetup, useSetup } = await import("./setup");
-const { ARMY_SIZE } = await import("@shared/engine");
+const { CLASSIC_ARMY } = await import("@shared/engine");
 
-const setupView = { code: "ABCDE", you: "a", phase: "setup", previousSetup: null } as const;
+const setupView = {
+  code: "ABCDE",
+  you: "a",
+  phase: "setup",
+  previousSetup: null,
+  map: "meadow",
+  army: CLASSIC_ARMY,
+} as const;
 
 describe("setup store", () => {
   beforeEach(() => {
@@ -22,8 +29,16 @@ describe("setup store", () => {
 
   it("fills the rest at random and keeps the draft for this game", () => {
     setupActions.fill();
-    expect(useSetup.getState().placements).toHaveLength(ARMY_SIZE);
-    expect(JSON.parse(storage.get("fogline:draft:ABCDE")!)).toHaveLength(ARMY_SIZE);
+    expect(useSetup.getState().placements).toHaveLength(40);
+    expect(JSON.parse(storage.get("fogline:draft:ABCDE")!)).toHaveLength(40);
+  });
+
+  it("sets up the army of the game, on as many rows as it needs", () => {
+    const army = { ...CLASSIC_ARMY, scout: 18 };
+    syncSetup({ ...setupView, code: "BIGGG", map: "caravanRoad", army } as never);
+    setupActions.fill();
+    expect(useSetup.getState().placements).toHaveLength(50);
+    expect(useSetup.getState().field.zoneRows).toBe(5);
   });
 
   it("drops the draft when the battle starts", () => {

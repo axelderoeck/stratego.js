@@ -1,5 +1,5 @@
 import data from "../data/maps.json" with { type: "json" };
-import { blockedAreas, fieldOf } from "./board.ts";
+import { blockedAreas, capacityOf, fieldOf } from "./board.ts";
 import type { Area, Field } from "./board.ts";
 
 /** How a style draws its blocked areas; see src/maps.css. */
@@ -17,6 +17,8 @@ export interface GameMap {
   areas: Area[];
   /** Not the classic field: other blocked areas or more rows. */
   special: boolean;
+  /** The most pieces each side can set up: 40, or more where open rows give room. */
+  capacity: number;
 }
 
 /** The rows between the setup zones, per layout; "#" is blocked. */
@@ -32,6 +34,7 @@ export const MAPS: GameMap[] = (data.maps as { id: string; layout: string; style
       field,
       areas: blockedAreas(field),
       special: map.layout !== "classic",
+      capacity: capacityOf(field),
     };
   },
 );
@@ -40,6 +43,9 @@ export const MAPS: GameMap[] = (data.maps as { id: string; layout: string; style
 export const DEFAULT_MAP = "meadow";
 /** A map choice that lets the server pick any map when it creates the game. */
 export const RANDOM_MAP = "random";
+
+/** The biggest army any map has room for. */
+export const MAX_ARMY = Math.max(...MAPS.map((map) => map.capacity));
 
 const BY_ID = new Map(MAPS.map((map) => [map.id, map]));
 

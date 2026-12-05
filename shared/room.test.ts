@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { CLASSIC, DAY, legalTargets, randomFill, setupError } from "./engine/index.ts";
+import {
+  CLASSIC,
+  CLASSIC_ARMY,
+  DAY,
+  fieldFor,
+  legalTargets,
+  mapOf,
+  randomFill,
+  setupError,
+  tally,
+} from "./engine/index.ts";
 import type { Side } from "./engine/index.ts";
 import { seeded } from "./engine/testing.ts";
 import {
@@ -15,8 +25,8 @@ import {
 import type { Action, Room } from "./room.ts";
 
 const ONLINE = { a: true, b: true };
-const setupA = randomFill(CLASSIC, "a", [], seeded(1));
-const setupB = randomFill(CLASSIC, "b", [], seeded(2));
+const setupA = randomFill(CLASSIC, "a", [], CLASSIC_ARMY, seeded(1));
+const setupB = randomFill(CLASSIC, "b", [], CLASSIC_ARMY, seeded(2));
 // random() = 0.1 lets side a move first.
 const random = () => 0.1;
 
@@ -89,7 +99,7 @@ describe("the clock", () => {
     const started = expire(room, 2 * DAY, seeded(5));
     expect(started.game).not.toBeNull();
     expect(started.previousSetups.a).toEqual(setupA);
-    expect(setupError(CLASSIC, "b", started.previousSetups.b!)).toBeNull();
+    expect(setupError(CLASSIC, "b", started.previousSetups.b!, CLASSIC_ARMY)).toBeNull();
     // The battle started at the deadline, and the first move gets its own time.
     expect(deadlineIn(started)).toBe(4 * DAY);
   });
@@ -132,9 +142,46 @@ describe("summaryOf", () => {
 
 describe("upgradeRoom", () => {
   it("gives games from before the clock the most time, from their next move on", () => {
-    const { days: _days, since: _since, ...old } = battle(3, 0);
+    const { days: _days, since: _since, army: _army, ...old } = battle(3, 0);
     const room = upgradeRoom({ ...old, v: 2 } as Room);
-    expect(room).toMatchObject({ v: 3, days: 14, since: null });
+    expect(room).toMatchObject({ v: 4, days: 14, since: null, army: CLASSIC_ARMY });
     expect(deadlineIn(must(room, "a", firstMove(room), DAY))).toBe(15 * DAY);
+  });
+
+  it("gives games from before custom armies the classic army", () => {
+    const { army: _army, ...old } = battle(3, 0);
+    expect(upgradeRoom({ ...old, v: 3 } as Room).army).toEqual(CLASSIC_ARMY);
+  });
+});
+
+describe("custom armies", () => {
+  /** Both seats taken in a game with this army on this map. */
+  function custom(map: string, army: Room["army"]) {
+    const seat = { token: "ta", name: "Ada" };
+    const room = newRoom({ code: "ABCDE", seat, map, days: 3, army, now: 0 });
+    const field = fieldFor(mapOf(map).field, army);
+    return { room: addOpponent(room, { token: "tb", name: "Bo" }, 0), field };
+  }
+
+  it("plays a small army and shows it in the view", () => {
+    const army = { ...tally([]), general: 1, scout: 4, mine: 2, banner: 1 };
+    const { room, field } = custom("meadow", army);
+    expect(act(room, "a", { t: "ready", setup: setupA }, 0)).toBe("setup");
+    const a = randomFill(field, "a", [], army, seeded(1));
+    const b = randomFill(field, "b", [], army, seeded(2));
+    const ready = must(room, "a", { t: "ready", setup: a }, 0);
+    const started = must(ready, "b", { t: "ready", setup: b }, 0);
+    expect(started.game!.board.filter(Boolean)).toHaveLength(16);
+    expect(viewOf(started, "b", ONLINE).army).toEqual(army);
+  });
+
+  it("sets a big army up on five rows, also when the time to set up runs out", () => {
+    const army = { ...CLASSIC_ARMY, scout: 18 };
+    const { room, field } = custom("caravanRoad", army);
+    const a = randomFill(field, "a", [], army, seeded(1));
+    const ready = must(room, "a", { t: "ready", setup: a }, 0);
+    const started = expire(ready, 3 * DAY, seeded(3));
+    expect(started.game!.board.filter(Boolean)).toHaveLength(100);
+    expect(setupError(field, "b", started.previousSetups.b!, army)).toBeNull();
   });
 });
