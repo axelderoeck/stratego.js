@@ -1,4 +1,11 @@
-import { DEFAULT_MAP, isKind, isMapId, isSquare } from "../shared/engine/index.ts";
+import {
+  DEFAULT_MAP,
+  MAPS,
+  RANDOM_MAP,
+  isKind,
+  isMapId,
+  isSquare,
+} from "../shared/engine/index.ts";
 import type { Placement } from "../shared/engine/index.ts";
 import { NAME_MAX } from "../shared/protocol.ts";
 import type { ClientMessage } from "../shared/protocol.ts";
@@ -17,8 +24,11 @@ export function cleanName(value: unknown) {
   return clean.trim().slice(0, NAME_MAX).trim();
 }
 
-/** A map id the server knows, or the default map. */
-export const cleanMap = (value: unknown) => (isMapId(value) ? value : DEFAULT_MAP);
+/** A map id the server knows: the one asked for, any map for "random", or the default. */
+export function cleanMap(value: unknown, random = Math.random) {
+  if (value === RANDOM_MAP) return MAPS[Math.floor(random() * MAPS.length)].id;
+  return isMapId(value) ? value : DEFAULT_MAP;
+}
 
 /** Parse and check a message from a client; null when it is not one we know. */
 export function parseMessage(raw: string): ClientMessage | null {

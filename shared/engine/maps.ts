@@ -38,6 +38,8 @@ export const MAPS: GameMap[] = (data.maps as { id: string; layout: string; style
 
 /** The map of games created before there were maps, and of unknown ids. */
 export const DEFAULT_MAP = "meadow";
+/** A map choice that lets the server pick any map when it creates the game. */
+export const RANDOM_MAP = "random";
 
 const BY_ID = new Map(MAPS.map((map) => [map.id, map]));
 

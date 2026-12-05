@@ -14,7 +14,7 @@
     "start": "node --disable-warning=ExperimentalWarning server/index.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.server.json && tsc -p tsconfig.node.json",
+    "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.server.json && tsc -p tsconfig.node.json && tsc -p tsconfig.shared.json",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

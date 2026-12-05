@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ARMY_SIZE, CLASSIC, zoneSquares } from "@shared/engine";
-import type { LastMove } from "@shared/engine";
-import type { GameView } from "@shared/protocol";
-import { arrivalOf, duelResult, outcomeOf, reasonKey, setupBoard } from "./game";
+import { ARMY_SIZE, CLASSIC, zoneSquares } from "../engine/index.ts";
+import type { LastMove } from "../engine/index.ts";
+import type { GameView } from "../protocol.ts";
+import { arrivalOf, duelResult, outcomeOf, reasonKey, setupBoard } from "./game.ts";
 
 const move = (patch: Partial<LastMove> = {}): LastMove => ({
   side: "a",

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { buttonVariants } from "@/components/ui/button";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import type { Failure } from "@/stores/game";
+import type { Failure } from "@shared/client/connection";
 
 /** Why this game cannot be opened, and the way back. */
 export function GameFailure({ failure }: { failure: Failure }) {

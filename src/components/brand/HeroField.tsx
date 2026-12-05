@@ -1,8 +1,7 @@
-import { mapOf } from "@shared/engine";
+import { RANDOM_MAP, mapOf } from "@shared/engine";
 import type { PieceKind, PieceView, Side } from "@shared/engine";
 import { PieceToken } from "@/components/game/PieceToken";
 import { useSettings } from "@/stores/settings";
-import { RANDOM_MAP } from "@/utils/maps";
 
 const piece = (side: Side, kind: PieceKind | null, moved = false): PieceView => ({
   side,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseGameCode } from "./code";
+import { parseGameCode } from "./code.ts";
 
 describe("parseGameCode", () => {
   it("accepts a code in any case", () => {

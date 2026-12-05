@@ -1,4 +1,4 @@
-/** The two players. Side "a" created the game and sets up on rows 6-9. */
+/** The two players. Side "a" created the game and sets up on the last four rows. */
 export type Side = "a" | "b";
 
 export type PieceKind =
@@ -15,7 +15,7 @@ export type PieceKind =
   | "mine"
   | "banner";
 
-/** A board square, 0-99, row by row. Row 0 is side b's back row. */
+/** A board square, numbered row by row from 0. Row 0 is side b's back row. */
 export type Square = number;
 
 export interface Piece {
@@ -27,7 +27,7 @@ export interface Piece {
   moved: boolean;
 }
 
-/** 100 squares; null is empty (lakes are always empty). */
+/** Every square of the field; null is empty (blocked squares always are). */
 export type Board = (Piece | null)[];
 
 export interface Placement {

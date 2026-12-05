@@ -15,7 +15,7 @@ import {
 import type { Field, GameMap, PieceView, Side, Square } from "@shared/engine";
 import { Obstacles } from "@/components/maps/Obstacles";
 import { PieceToken } from "@/components/game/PieceToken";
-import type { Arrival } from "@/utils/game";
+import type { Arrival } from "@shared/client/game";
 
 const STEPS: Record<string, [number, number]> = {
   ArrowUp: [0, -1],

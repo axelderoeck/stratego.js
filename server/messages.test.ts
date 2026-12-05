@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MAPS } from "../shared/engine/index.ts";
 import { cleanMap, cleanName, parseMessage } from "./messages.ts";
 
 const parse = (value: unknown) => parseMessage(JSON.stringify(value));
@@ -46,6 +47,11 @@ describe("cleanMap", () => {
     expect(cleanMap("lavaFords")).toBe("lavaFords");
     expect(cleanMap("atlantis")).toBe("meadow");
     expect(cleanMap(undefined)).toBe("meadow");
+  });
+
+  it("picks any map for a random choice", () => {
+    expect(cleanMap("random", () => 0)).toBe(MAPS[0].id);
+    expect(cleanMap("random", () => 0.999)).toBe(MAPS[MAPS.length - 1].id);
   });
 });
 

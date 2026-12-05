@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
-import { upgradeRoom } from "./rooms.ts";
-import type { Room } from "./rooms.ts";
+import { upgradeRoom } from "../shared/room.ts";
+import type { Room } from "../shared/room.ts";
 
 /** Rooms by code: kept in memory, written through to SQLite on every change. */
 export class RoomStore {

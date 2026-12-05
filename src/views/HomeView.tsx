@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, LoaderCircle, Swords } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
+import { parseGameCode } from "@shared/client/code";
 import { NAME_MAX } from "@shared/protocol";
 import { HeroField } from "@/components/brand/HeroField";
 import { Panel } from "@/components/common/Panel";
@@ -13,8 +14,6 @@ import { Label } from "@/components/ui/label";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useSettings } from "@/stores/settings";
 import { createGame } from "@/utils/api";
-import { parseGameCode } from "@/utils/code";
-import { pickMap } from "@/utils/maps";
 import { recentSeats, saveSeat } from "@/utils/seats";
 
 export function HomeView() {
@@ -33,7 +32,7 @@ export function HomeView() {
   async function start() {
     setCreating(true);
     try {
-      const game = await createGame({ name: name.trim(), map: pickMap(map) });
+      const game = await createGame({ name: name.trim(), map });
       saveSeat(game);
       navigate(`/play/${game.code}`);
     } catch {

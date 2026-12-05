@@ -70,7 +70,7 @@ export type ServerMessage =
   | { t: "error"; code: ErrorCode }
   | { t: "pong" };
 
-/** Body of POST /api/games. An unknown map falls back to the default map. */
+/** Body of POST /api/games. The map may be "random"; an unknown map becomes the default. */
 export interface NewGame {
   name: string;
   map: string;

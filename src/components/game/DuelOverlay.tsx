@@ -5,7 +5,7 @@ import type { LastMove, PieceKind, Side } from "@shared/engine";
 import { PieceToken } from "@/components/game/PieceToken";
 import { useGame } from "@/stores/game";
 import { cn } from "@/utils/cn";
-import { duelResult } from "@/utils/game";
+import { duelResult } from "@shared/client/game";
 
 const SHOW_MS = 2600;
 

@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useSeatName } from "@/hooks/useSeatName";
-import { outcomeOf, reasonKey } from "@/utils/game";
+import { outcomeOf, reasonKey } from "@shared/client/game";
 
 const ICONS = { victory: Trophy, defeat: FlagOff, draw: Handshake };
 

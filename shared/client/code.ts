@@ -1,4 +1,4 @@
-import { CODE_ALPHABET, CODE_LENGTH } from "@shared/protocol";
+import { CODE_ALPHABET, CODE_LENGTH } from "../protocol.ts";
 
 /** The game code in what a player typed or pasted: the code itself, or an invite link. */
 export function parseGameCode(input: string): string | null {

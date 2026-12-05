@@ -2,7 +2,7 @@ import { mapOf, otherSide } from "@shared/engine";
 import type { GameView } from "@shared/protocol";
 import { Board } from "@/components/game/Board";
 import { setupActions, useSetup } from "@/stores/setup";
-import { setupBoard } from "@/utils/game";
+import { setupBoard } from "@shared/client/game";
 
 /** The board while setting up: your zone to fill, the enemy zone in fog once they are ready. */
 export function SetupBoard({ view }: { view: GameView }) {

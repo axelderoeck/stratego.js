@@ -3,7 +3,7 @@ import type { Side } from "@shared/engine";
 import type { GameView } from "@shared/protocol";
 import { useSeatName } from "@/hooks/useSeatName";
 import { cn } from "@/utils/cn";
-import { piecesLeft } from "@/utils/game";
+import { piecesLeft } from "@shared/client/game";
 
 /** One player above or below the board: name, side and what they are doing. */
 export function PlayerBar({

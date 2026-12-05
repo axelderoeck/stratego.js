@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { Check, Shuffle } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { COLS, MAPS, mapOf } from "@shared/engine";
+import { COLS, MAPS, RANDOM_MAP, mapOf } from "@shared/engine";
 import type { GameMap } from "@shared/engine";
 import { MapPreview } from "@/components/maps/MapPreview";
 import {
@@ -12,7 +12,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/utils/cn";
-import { RANDOM_MAP } from "@/utils/maps";
 
 const GROUPS = [
   { key: "classic", maps: MAPS.filter((map) => !map.special) },

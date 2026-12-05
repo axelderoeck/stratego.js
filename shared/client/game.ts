@@ -1,4 +1,4 @@
-import { ARMY_SIZE, otherSide, squareCount, zoneSquares } from "@shared/engine";
+import { ARMY_SIZE, otherSide, squareCount, zoneSquares } from "../engine/index.ts";
 import type {
   Field,
   GameResult,
@@ -7,8 +7,8 @@ import type {
   Placement,
   Side,
   Square,
-} from "@shared/engine";
-import type { GameView } from "@shared/protocol";
+} from "../engine/index.ts";
+import type { GameView } from "../protocol.ts";
 
 export type GameOutcome = "victory" | "defeat" | "draw";
 

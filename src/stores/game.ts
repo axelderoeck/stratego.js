@@ -1,10 +1,6 @@
 import { create } from "zustand";
+import type { ConnectionStatus, Failure } from "@shared/client/connection";
 import type { GameView } from "@shared/protocol";
-
-export type ConnectionStatus = "connecting" | "online" | "reconnecting";
-
-/** Reasons a visit to a game ends before it starts. */
-export type Failure = "not-found" | "full";
 
 interface GameState {
   code: string | null;

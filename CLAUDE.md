@@ -48,7 +48,7 @@ npm run dev         # Vite on 5173 and the API on 3001 together; /api and /ws ar
 npm run build       # build the app into dist (with the service worker)
 npm start           # production server: serves dist, the API and /ws on API_PORT
 npm test            # Vitest once; test:watch to keep watching
-npm run typecheck   # app, server and Vite config
+npm run typecheck   # app, server, Vite config and the portable shared code
 npm run lint        # ESLint
 npm run format      # Prettier
 ```
@@ -58,13 +58,18 @@ Node 26 is recorded in `.nvmrc`; anything from 22.18 runs the server.
 ## Architecture
 
 ```
-shared/              code used by both sides, no framework
+shared/              all game logic, plain TypeScript: no framework, DOM or Node
   data/army.json     the army: kind, strength, count (strongest first)
   data/maps.json     the maps: layouts, styles and the list of maps
   engine/            the rules, pure functions (board, maps, army, setup,
                      moves, battle, game, view) with tests; testing.ts has
                      test helpers
+  room.ts            a room's flow (pure): act() applies one action,
+                     viewOf() is what one player may see, upgradeRoom()
+  client/            what every client needs: the setup draft, the game
+                     connection, seat list, game helpers, code parsing
   protocol.ts        WebSocket messages, GameView, code alphabet, NAME_MAX
+types/runtime.d.ts   the globals shared/ may use (timers)
 server/              runs as TypeScript, no build step
   index.ts           entry: starts the server, closes it on SIGINT/SIGTERM
   config.ts          env vars (API_PORT, DATA_DIR) and the dist path
@@ -72,9 +77,10 @@ server/              runs as TypeScript, no build step
   app.ts             Express: /api routes, static dist, SPA fallback
   hub.ts             WebSocket connections: join, actions, per-side broadcasts,
                      heartbeat
-  rooms.ts           act(): one action on a room (pure); viewOf(): what one
-                     player may see; Rooms: create, join, act on the store
+  rooms.ts           Rooms: create, join and act on stored rooms, with codes
+                     and seat tokens
   messages.ts        parse and check client messages, clean names and maps
+                     (a "random" map is picked here)
   store.ts           RoomStore: write-through cache over the rooms table
   db.ts              node:sqlite, versioned forward-only migrations
 src/
@@ -92,8 +98,8 @@ src/
   components/layout/ RootLayout (safe areas, skip link, toaster), AppHeader
   hooks/             useDocumentTitle, useSeatName, useFullscreen
   stores/            Zustand: settings, game, setup
-  utils/             connection (the WebSocket), seats, api, update, theme,
-                     game helpers, maps (random pick), code parsing, cn
+  utils/             connection (the shared connection on a browser
+                     WebSocket), seats (localStorage), api, update, theme, cn
   i18n/              en.json, nl.json, setup
   index.css          design tokens, the board, obstacle patterns, game layout
   maps.css           the palette of every map style
@@ -105,7 +111,8 @@ src/
    `{code, side: "a", token}`. An unknown map becomes the default (meadow). The
    app stores the seat in `localStorage` (`fogline:seats`, last 8) and opens
    `/play/CODE`.
-2. The page opens one WebSocket to `/ws` (`utils/connection.ts`). The server says
+2. The page opens one WebSocket to `/ws` (`shared/client/connection.ts`, wired
+   to the browser in `utils/connection.ts`). The server says
    `hello {version}`; the client sends `join {code, name, token?}`. A token gets
    the player their own seat back; without one they take seat b if it is free.
    The server answers `joined {side, token}` and then `state {view}`.
@@ -210,7 +217,8 @@ because a setup always fills all 40 squares.
   before this visit or battle are not animated or replayed).
 - `stores/setup.ts`: the setup draft, saved per game as `fogline:draft:CODE`
   until the battle starts, and the field of the game's map. Pick a kind, then
-  tap squares; tap a placed piece to move, swap or send it back.
+  tap squares; tap a placed piece to move, swap or send it back. The rules of
+  the draft are pure functions in `shared/client/setup.ts`.
 - Battle selection lives in `BattleBoard` state, tied to the move number, so it
   clears itself when a move comes in.
 
@@ -220,12 +228,31 @@ The server tells every connection its version. When it differs from the build th
 page runs, the client updates the service worker and reloads, once per server
 version (`utils/update.ts`), so an installed app never keeps an old build.
 
+### Shared code and other clients
+
+All game logic lives in `shared/` so a second client, such as a React Native
+app, can use it as it is and play against the web app on the same server.
+
+- `shared/` is plain TypeScript: no DOM, no Node, no framework. `npm run
+typecheck` checks it with `tsconfig.shared.json`, which knows only ES2023
+  and the timers in `types/runtime.d.ts`, so `localStorage` or `node:crypto`
+  there fails the check.
+- The server owns the game: it applies `shared/room.ts` and keeps the hidden
+  information. A client only renders views and sends actions.
+- What a client brings is small: a socket, storage and its UI.
+  `GameConnection` takes them through `ConnectionHost`; the web app's version
+  is `src/utils/connection.ts`. React, CSS, translations, the service worker
+  and the map palettes stay in `src/`.
+- Older clients keep working while the server moves on (an app store update
+  lags behind a web deploy): add to the protocol, never rename or remove
+  fields or messages.
+
 ## Data and API
 
 - `DATA_DIR/fogline.db` (SQLite). Table `rooms (code, data, updated_at)` holds
   each room as JSON; `meta` holds the schema version. Migrations live in
   `server/db.ts`: append a new step, never edit an old one. The room JSON carries
-  `v` (`ROOM_VERSION` in `rooms.ts`, now 2: rooms got a `map`); `upgradeRoom`
+  `v` (`ROOM_VERSION` in `shared/room.ts`, now 2: rooms got a `map`); `upgradeRoom`
   brings older shapes up to date in `RoomStore.get`.
 - Rooms untouched for 30 days are removed at start-up and once a day.
 - `GET /api/health` returns `{ok, version}`. `POST /api/games` creates a game.
@@ -267,7 +294,8 @@ All of them are listed in `.env.example`.
 - The server and `shared/` run without a build: relative imports end in `.ts`,
   JSON is imported `with { type: "json" }`, and `erasableSyntaxOnly` forbids enums,
   namespaces and parameter properties.
-- The app imports with `@/` (src) and `@shared/` (shared).
+- The app imports with `@/` (src) and `@shared/` (shared); `shared/` itself uses
+  relative imports only.
 - Every user-facing string is in `src/i18n/en.json` and `nl.json`; a test keeps
   their keys equal and free of em dashes. Piece kinds, sides and results stay
   English keys in data; only the display is translated.

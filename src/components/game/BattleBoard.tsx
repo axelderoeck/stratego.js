@@ -7,7 +7,7 @@ import { DuelOverlay } from "@/components/game/DuelOverlay";
 import { GameOverDialog } from "@/components/game/GameOverDialog";
 import { useGame } from "@/stores/game";
 import { connection } from "@/utils/connection";
-import { arrivalOf } from "@/utils/game";
+import { arrivalOf } from "@shared/client/game";
 
 /** The board during and after the battle. */
 export function BattleBoard({ view }: { view: GameView }) {

@@ -3,7 +3,7 @@ import { otherSide } from "@shared/engine";
 import type { GameView } from "@shared/protocol";
 import { useSeatName } from "@/hooks/useSeatName";
 import { cn } from "@/utils/cn";
-import { outcomeOf, reasonKey } from "@/utils/game";
+import { outcomeOf, reasonKey } from "@shared/client/game";
 
 /** What is going on, in one line, announced to screen readers when it changes. */
 export function Headline({ view, className }: { view: GameView; className?: string }) {
