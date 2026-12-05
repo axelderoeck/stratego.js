@@ -10,7 +10,7 @@ export interface Seat {
 }
 
 /** How many games a device remembers. */
-export const SEATS_KEPT = 8;
+export const SEATS_KEPT = 30;
 
 /** The seats with this one first: most recent visit first, each game once. */
 export const withSeat = (seats: Seat[], seat: Omit<Seat, "at">, at: number): Seat[] =>

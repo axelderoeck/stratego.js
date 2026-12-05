@@ -4,17 +4,23 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { parseGameCode } from "@shared/client/code";
+import { DAYS_PER_MOVE, isDays } from "@shared/engine";
 import { NAME_MAX } from "@shared/protocol";
 import { HeroField } from "@/components/brand/HeroField";
 import { Panel } from "@/components/common/Panel";
+import { SegmentedControl } from "@/components/common/SegmentedControl";
+import { YourGames } from "@/components/home/YourGames";
 import { MapPicker } from "@/components/maps/MapPicker";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useSettings } from "@/stores/settings";
 import { createGame } from "@/utils/api";
+import { cn } from "@/utils/cn";
 import { recentSeats, saveSeat } from "@/utils/seats";
+
+const DAY_OPTIONS = DAYS_PER_MOVE.map((days) => ({ value: String(days), label: String(days) }));
 
 export function HomeView() {
   const { t } = useTranslation();
@@ -23,16 +29,19 @@ export function HomeView() {
   const setName = useSettings((state) => state.setName);
   const map = useSettings((state) => state.map);
   const setMap = useSettings((state) => state.setMap);
+  const days = useSettings((state) => state.days);
+  const setDays = useSettings((state) => state.setDays);
   const [creating, setCreating] = useState(false);
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState(false);
-  const [seats] = useState(recentSeats);
+  // On a phone, a returning player sees their games without scrolling past the picture.
+  const [returning] = useState(() => recentSeats().length > 0);
   useDocumentTitle();
 
   async function start() {
     setCreating(true);
     try {
-      const game = await createGame({ name: name.trim(), map });
+      const game = await createGame({ name: name.trim(), map, days });
       saveSeat(game);
       navigate(`/play/${game.code}`);
     } catch {
@@ -64,10 +73,12 @@ export function HomeView() {
             {t("home.firstTime")}
           </Link>
         </div>
-        <div className="p-1.5">
+        <div className={cn("p-1.5", returning && "max-md:hidden")}>
           <HeroField />
         </div>
       </div>
+
+      <YourGames />
 
       <div className="grid gap-4 md:grid-cols-2">
         <Panel title={t("home.start")}>
@@ -88,6 +99,16 @@ export function HomeView() {
             </p>
           </div>
           <MapPicker value={map} onChange={setMap} />
+          <SegmentedControl
+            label={t("home.days")}
+            hint={t("home.daysHint")}
+            value={String(days)}
+            options={DAY_OPTIONS}
+            onChange={(value) => {
+              const next = Number(value);
+              if (isDays(next)) setDays(next);
+            }}
+          />
           <Button size="lg" onClick={start} disabled={creating}>
             {creating ? (
               <LoaderCircle className="animate-spin motion-reduce:animate-none" />
@@ -130,24 +151,6 @@ export function HomeView() {
           </form>
         </Panel>
       </div>
-
-      {seats.length > 0 && (
-        <section aria-labelledby="recent-games" className="flex flex-col gap-3">
-          <h2 id="recent-games" className="label-caps text-muted-foreground">
-            {t("home.recent")}
-          </h2>
-          <ul className="flex flex-wrap gap-2">
-            {seats.map((seat) => (
-              <li key={seat.code}>
-                <Link to={`/play/${seat.code}`} className={buttonVariants({ variant: "outline" })}>
-                  <span className="token size-4" data-side={seat.side} aria-hidden="true" />
-                  {t("home.continue", { code: seat.code })}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   );
 }

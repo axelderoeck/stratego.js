@@ -70,6 +70,10 @@ export function RulesView() {
         </table>
       </Panel>
 
+      <Panel title={t("rules.time.title")}>
+        <p>{t("rules.time.text")}</p>
+      </Panel>
+
       <div className="grid gap-4 sm:grid-cols-2">
         {DETAILS.map((key) => (
           <Panel key={key} title={t(`rules.${key}.title`)}>

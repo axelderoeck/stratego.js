@@ -3,22 +3,24 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { WebSocketServer } from "ws";
+import { DAY } from "../shared/engine/index.ts";
 import { createApp } from "./app.ts";
 import { openDatabase } from "./db.ts";
 import { Hub } from "./hub.ts";
 import { Rooms } from "./rooms.ts";
 import { RoomStore } from "./store.ts";
 
-const DAY = 24 * 60 * 60 * 1000;
 /** Rooms nobody touched for this long are removed. */
 export const ROOM_TTL = 30 * DAY;
+/** How often the clocks of the games people are watching are checked (ms). */
+const CLOCK_TICK = 30_000;
 
 export interface ServerOptions {
   /** 0 picks a free port. */
   port: number;
   dataDir: string;
   distDir: string;
-  /** Picks who moves first. */
+  /** Picks who moves first, and random setups when time runs out. */
   random?: () => number;
 }
 
@@ -43,7 +45,11 @@ export function startServer(options: ServerOptions) {
     wss.handleUpgrade(req, socket, head, (ws) => hub.connect(ws));
   });
 
-  const timers = [setInterval(() => hub.heartbeat(), 30_000), setInterval(prune, DAY)];
+  const timers = [
+    setInterval(() => hub.heartbeat(), 30_000),
+    setInterval(() => rooms.tick(hub.codes()), CLOCK_TICK),
+    setInterval(prune, DAY),
+  ];
   for (const timer of timers) timer.unref();
 
   const ready = new Promise<number>((resolve) => {

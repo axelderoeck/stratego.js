@@ -10,6 +10,8 @@ export interface SegmentOption<T extends string> {
 
 interface SegmentedControlProps<T extends string> {
   label: string;
+  /** A line under the options that explains the choice. */
+  hint?: string;
   value: T;
   options: SegmentOption<T>[];
   onChange: (value: T) => void;
@@ -18,11 +20,13 @@ interface SegmentedControlProps<T extends string> {
 /** Pick one of a few options, with a visible label. */
 export function SegmentedControl<T extends string>({
   label,
+  hint,
   value,
   options,
   onChange,
 }: SegmentedControlProps<T>) {
   const id = useId();
+  const hintId = `${id}-hint`;
   return (
     <div className="flex flex-col gap-2">
       <span id={id} className="text-sm font-medium">
@@ -30,6 +34,7 @@ export function SegmentedControl<T extends string>({
       </span>
       <ToggleGroup
         aria-labelledby={id}
+        aria-describedby={hint ? hintId : undefined}
         value={[value]}
         onValueChange={(values) => {
           const next = values[0] as T | undefined;
@@ -50,6 +55,11 @@ export function SegmentedControl<T extends string>({
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
+      {hint && (
+        <p id={hintId} className="text-sm text-muted-foreground">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

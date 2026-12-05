@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CLASSIC } from "./board.ts";
-import { legalTargets, play, resign, startGame } from "./game.ts";
+import { legalTargets, play, resign, startGame, timeOut } from "./game.ts";
 import { randomFill } from "./setup.ts";
 import { at, boardWith, seeded, stateWith } from "./testing.ts";
 import type { GameState } from "./types.ts";
@@ -156,5 +156,20 @@ describe("resign", () => {
       result: { winner: "a" as const, reason: "banner" as const },
     };
     expect(resign(state, "a")).toBe(state);
+  });
+});
+
+describe("timeOut", () => {
+  it("gives the game to the side that is not on the move", () => {
+    const state = stateWith(boardWith({ E2: ["a", "captain"], E9: ["b", "captain"] }), "b");
+    expect(timeOut(state).result).toEqual({ winner: "a", reason: "time" });
+  });
+
+  it("does not change a finished game", () => {
+    const state = {
+      ...stateWith(boardWith({})),
+      result: { winner: "b" as const, reason: "resign" as const },
+    };
+    expect(timeOut(state)).toBe(state);
   });
 });

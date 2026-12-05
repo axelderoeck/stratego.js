@@ -15,6 +15,11 @@ field with two blocked areas, each in its own landscape (meadow and ponds,
 dunes, tundra, lava and more). Eleven special maps have other blocked areas or
 12 or 14 rows.
 
+Games are asynchronous, like daily correspondence play: the creator gives
+each move 1 to 14 days, the clock starts over after every move, and whoever
+runs out of time loses. When both players are online, moves still arrive live.
+The home page lists a device's games, the ones waiting for the player first.
+
 There are no accounts. A game is a 5 character code. The creator sends an invite
 link; whoever opens it first takes the second seat. Each seat has a secret token
 that the browser keeps, so a player can close the tab and come back.
@@ -62,25 +67,29 @@ shared/              all game logic, plain TypeScript: no framework, DOM or Node
   data/army.json     the army: kind, strength, count (strongest first)
   data/maps.json     the maps: layouts, styles and the list of maps
   engine/            the rules, pure functions (board, maps, army, setup,
-                     moves, battle, game, view) with tests; testing.ts has
-                     test helpers
+                     moves, battle, game, clock, view) with tests; testing.ts
+                     has test helpers
   room.ts            a room's flow (pure): act() applies one action,
-                     viewOf() is what one player may see, upgradeRoom()
+                     expire() applies the clock, viewOf() is what one player
+                     may see, summaryOf() a game in a list, upgradeRoom()
   client/            what every client needs: the setup draft, the game
-                     connection, seat list, game helpers, code parsing
+                     connection, seat list, game helpers, time left, the
+                     status and order of a games list, code parsing
   protocol.ts        WebSocket messages, GameView, code alphabet, NAME_MAX
 types/runtime.d.ts   the globals shared/ may use (timers)
 server/              runs as TypeScript, no build step
   index.ts           entry: starts the server, closes it on SIGINT/SIGTERM
   config.ts          env vars (API_PORT, DATA_DIR) and the dist path
   server.ts          startServer(): HTTP, WebSocket upgrade on /ws, timers
+                     (heartbeat, clocks, pruning)
   app.ts             Express: /api routes, static dist, SPA fallback
-  hub.ts             WebSocket connections: join, actions, per-side broadcasts,
-                     heartbeat
+  hub.ts             WebSocket connections: join, actions, per-side broadcasts
+                     after every change to a room, heartbeat
   rooms.ts           Rooms: create, join and act on stored rooms, with codes
-                     and seat tokens
-  messages.ts        parse and check client messages, clean names and maps
-                     (a "random" map is picked here)
+                     and seat tokens; loads rooms with their clock applied,
+                     tick(), summaries(), subscribe()
+  messages.ts        parse and check client messages and API bodies, clean
+                     names, maps and days (a "random" map is picked here)
   store.ts           RoomStore: write-through cache over the rooms table
   db.ts              node:sqlite, versioned forward-only migrations
 src/
@@ -88,7 +97,9 @@ src/
   router/            routes: /, /play/:code, /rules, /settings, 404
   views/             one component per route
   components/ui/     shadcn primitives (restyled)
-  components/common/ Panel, PageTitle, Loading, ConfirmButton, SegmentedControl
+  components/common/ Panel, PageTitle, Loading, ConfirmButton,
+                     SegmentedControl, TimeLeft
+  components/home/   YourGames: the games of this device on the home page
   components/brand/  LogoMark, FogMark, the home page field
   components/game/   GameScreen (the layout), Board, PieceToken, setup and
                      battle boards and panels, PlayerBar, Headline,
@@ -96,7 +107,8 @@ src/
   components/maps/   Obstacles (the blocked areas on a board), MapPreview,
                      MapPicker (the home page choice and its dialog)
   components/layout/ RootLayout (safe areas, skip link, toaster), AppHeader
-  hooks/             useDocumentTitle, useSeatName, useFullscreen
+  hooks/             useDocumentTitle, useSeatName, useFullscreen, useNow
+                     (the clock for time left), useYourGames
   stores/            Zustand: settings, game, setup
   utils/             connection (the shared connection on a browser
                      WebSocket), seats (localStorage), api, update, theme, cn
@@ -107,23 +119,29 @@ src/
 
 ### How a game runs
 
-1. `POST /api/games {name, map}` creates a room and returns
-   `{code, side: "a", token}`. An unknown map becomes the default (meadow). The
-   app stores the seat in `localStorage` (`fogline:seats`, last 8) and opens
-   `/play/CODE`.
+1. `POST /api/games {name, map, days}` creates a room and returns
+   `{code, side: "a", token}`. An unknown map becomes the default (meadow),
+   unknown days the default (3). The app stores the seat in `localStorage`
+   (`fogline:seats`, last 30) and opens `/play/CODE`.
 2. The page opens one WebSocket to `/ws` (`shared/client/connection.ts`, wired
    to the browser in `utils/connection.ts`). The server says
    `hello {version}`; the client sends `join {code, name, token?}`. A token gets
    the player their own seat back; without one they take seat b if it is free.
    The server answers `joined {side, token}` and then `state {view}`.
-3. Every change sends each connected player their own `GameView`. Actions:
-   `ready {setup}`, `unready`, `move {from, to}`, `resign`, `rematch`, `ping`.
+3. Every change sends each connected player their own `GameView`, a clock
+   that ran out included. Actions: `ready {setup}`, `unready`,
+   `move {from, to}`, `resign`, `rematch`, `ping`.
 4. Errors: `not-found` and `full` end the visit (the page explains why);
    `invalid`, `setup` and `move` refuse one action, show a toast, and the server
    resends the state.
 
 The connection reconnects with backoff (0.5 s doubling to 8 s), pings every 25 s,
 and the server drops sockets that miss a heartbeat (30 s).
+
+The home page sends the device's seats to `POST /api/games/summaries
+{seats: [{code, token}]}` and gets `{games, gone}`: a `GameSummary` per game
+the token holds a seat in, and the codes of games that are gone, which the app
+forgets. It asks on load, every minute and when the page comes back into view.
 
 ### Hidden information
 
@@ -152,9 +170,37 @@ because a setup always fills all 40 squares.
 - A piece may not move back and forth between the same two squares on more than
   three turns in a row (`isRepetition`, last three moves per side).
 - The game ends when a banner is taken, when the side to move cannot move (the
-  other side wins), when neither can move (draw), or on resign.
+  other side wins), when neither can move (draw), on resign, or when the side
+  to move runs out of time.
 - Who moves first is random. A rematch starts when both players ask; each gets
   their previous setup as a starting point.
+
+### Time per move
+
+- The creator picks the days per move (`DAYS_PER_MOVE` in
+  `shared/engine/clock.ts`: 1, 2, 3, 5, 7 or 14, default 3). A room stores
+  `days` and `since`, when its clock started; the deadline is
+  `since + days`. `since` is null while the clock stands still: before the
+  second player joins, and once the game is over.
+- The clock starts when seat b is taken (the time to set up), when the battle
+  starts, after every move and when a rematch starts. Time left over is not
+  kept.
+- `expire()` in `shared/room.ts` applies the clock. When the time to set up
+  runs out, whoever is not ready gets their previous setup or a random one and
+  the battle starts at the deadline. When a move runs out of time, the side to
+  move loses (`reason: "time"`). It catches up on everything that ran out
+  while nobody looked.
+- The server applies it lazily: `Rooms` loads every room through `expire()`
+  (join, act, summaries), and every 30 s for the rooms someone is connected to
+  (`tick`). Every saved change reaches the connected players through
+  `Rooms.subscribe`, which the hub listens to.
+- `GameView` and `GameSummary` carry `days` and `deadline`. Clients show the
+  time left with `timeParts()` (two units, minutes rounded up) and warn about
+  their own clock under `isLow()` (a quarter of the time per move, at most a
+  day). `PlayerBar` shows the time of whoever has to act; the dot beside it
+  says whether that player is online.
+- Rooms from before the clock (v2) get 14 days, and their clock starts with
+  their next move.
 
 ### Maps
 
@@ -209,8 +255,8 @@ because a setup always fills all 40 squares.
 
 ### Client state
 
-- `stores/settings.ts`: theme, language, name and the map for new games,
-  persisted as `fogline:settings`. Settings are per device on purpose: there
+- `stores/settings.ts`: theme, language, name, and the map and days per move
+  for new games, persisted as `fogline:settings`. Settings are per device on purpose: there
   are no accounts.
 - `stores/game.ts`: connection status, the current view, a failure, and two move
   numbers: `seenMove` (last fight shown in the duel overlay) and `baseMove` (moves
@@ -221,6 +267,9 @@ because a setup always fills all 40 squares.
   the draft are pure functions in `shared/client/setup.ts`.
 - Battle selection lives in `BattleBoard` state, tied to the move number, so it
   clears itself when a move comes in.
+- `hooks/useNow.ts` is one clock for every time display: the time in 15 s
+  steps through `useSyncExternalStore`, ticking only while something shows it,
+  so only `TimeLeft` re-renders.
 
 ### Updates
 
@@ -252,11 +301,14 @@ typecheck` checks it with `tsconfig.shared.json`, which knows only ES2023
 - `DATA_DIR/fogline.db` (SQLite). Table `rooms (code, data, updated_at)` holds
   each room as JSON; `meta` holds the schema version. Migrations live in
   `server/db.ts`: append a new step, never edit an old one. The room JSON carries
-  `v` (`ROOM_VERSION` in `shared/room.ts`, now 2: rooms got a `map`); `upgradeRoom`
-  brings older shapes up to date in `RoomStore.get`.
+  `v` (`ROOM_VERSION` in `shared/room.ts`, now 3: version 2 added `map`, 3
+  added `days` and `since`); `upgradeRoom` brings older shapes up to date in
+  `RoomStore.get`.
 - Rooms untouched for 30 days are removed at start-up and once a day.
 - `GET /api/health` returns `{ok, version}`. `POST /api/games` creates a game.
-  Other `/api` paths answer 404 JSON. WebSocket messages are typed in
+  `POST /api/games/summaries` sums up the games of a list of seats (a POST, so
+  the tokens stay out of URLs and logs; at most 50 games). Other `/api` paths
+  answer 404 JSON. WebSocket messages are typed in
   `shared/protocol.ts`.
 - Hashed files under `/assets` are cached for a year; everything else, including
   the SPA fallback, is `no-cache`.
@@ -310,6 +362,9 @@ All of them are listed in `.env.example`.
 
 ## Gotchas
 
+- To try the clock in dev, move a room's `since` back in `data/fogline.db` and
+  touch a file in `server/`: the API restarts and reads the room again. While
+  it runs, the store's cache wins over the database.
 - `--header-height` in `index.css` must match the header (h-14 plus its
   border plus the top safe area). The game layout sizes the board from it.
 - Do not give `.cell` a `container-type` or anything else that creates a stacking

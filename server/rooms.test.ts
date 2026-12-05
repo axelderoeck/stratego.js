@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLASSIC, mapOf, randomFill, targets } from "../shared/engine/index.ts";
+import { CLASSIC, DAY, mapOf, randomFill, targets } from "../shared/engine/index.ts";
 import { seeded } from "../shared/engine/testing.ts";
 import type { GameView } from "../shared/protocol.ts";
 import { openDatabase } from "./db.ts";
@@ -154,6 +154,70 @@ describe("Rooms", () => {
   });
 });
 
+describe("Rooms and the clock", () => {
+  it("starts the time to set up when the opponent sits down", () => {
+    let time = 1_000;
+    const { rooms } = makeRooms(() => time);
+    const { code } = rooms.create("Ada", "meadow", 7);
+    expect(rooms.view(code, "a", ONLINE)).toMatchObject({ days: 7, deadline: null });
+    time = 5_000;
+    rooms.join(code, "Bo");
+    expect(rooms.view(code, "a", ONLINE)?.deadline).toBe(5_000 + 7 * DAY);
+  });
+
+  it("ends a game whose time ran out when a player comes back", () => {
+    let time = 1_000;
+    const { rooms } = makeRooms(() => time);
+    const created = rooms.create("Ada", "meadow", 1);
+    rooms.join(created.code, "Bo");
+    rooms.act(created.code, "a", { t: "ready", setup: setupA });
+    rooms.act(created.code, "b", { t: "ready", setup: setupB });
+    const move = firstMove(rooms.view(created.code, "a", ONLINE)!);
+    time += DAY;
+    expect(rooms.act(created.code, "a", { t: "move", ...move })).toBe("move");
+    expect(rooms.view(created.code, "a", ONLINE)?.result).toEqual({ winner: "b", reason: "time" });
+  });
+
+  it("tells listeners about every change, the clock's included", () => {
+    let time = 1_000;
+    const { rooms } = makeRooms(() => time);
+    const heard: string[] = [];
+    const stop = rooms.subscribe((code) => heard.push(code));
+    const { code } = rooms.create("Ada", "meadow", 1);
+    rooms.join(code, "Bo");
+    expect(heard).toEqual([code]);
+    rooms.tick([code]);
+    expect(heard).toHaveLength(1);
+    time += DAY;
+    rooms.tick([code, "ZZZZZ"]);
+    expect(heard).toHaveLength(2);
+    expect(rooms.view(code, "b", ONLINE)?.phase).toBe("battle");
+    stop();
+    rooms.act(code, "a", { t: "resign" });
+    expect(heard).toHaveLength(2);
+  });
+
+  it("sums up the games a device holds seats in", () => {
+    const { rooms } = makeRooms();
+    const first = rooms.create("Ada");
+    const second = rooms.create("Ada", "dunes", 7);
+    const guest = rooms.join(second.code, "Bo");
+    if ("error" in guest) throw new Error(guest.error);
+    const { games, gone } = rooms.summaries([
+      { code: first.code, token: first.token },
+      { code: second.code, token: guest.token },
+      { code: "ZZZZZ", token: first.token },
+      { code: second.code, token: "stolen" },
+    ]);
+    expect(games.map((game) => [game.code, game.you, game.map])).toEqual([
+      [first.code, "a", "meadow"],
+      [second.code, "b", "dunes"],
+    ]);
+    expect(games[1].seats.a.name).toBe("Ada");
+    expect(gone).toEqual(["ZZZZZ", second.code]);
+  });
+});
+
 describe("RoomStore", () => {
   it("keeps rooms across restarts", () => {
     const { db, rooms } = makeRooms();
@@ -180,7 +244,12 @@ describe("RoomStore", () => {
       JSON.stringify(old),
       old.updatedAt,
     );
-    expect(new RoomStore(db).get(old.code)).toMatchObject({ v: 2, map: "meadow" });
+    expect(new RoomStore(db).get(old.code)).toMatchObject({
+      v: 3,
+      map: "meadow",
+      days: 14,
+      since: null,
+    });
   });
 
   it("prunes rooms nobody touched", () => {

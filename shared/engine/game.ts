@@ -102,6 +102,12 @@ export function resign(state: GameState, side: Side): GameState {
   return { ...state, result: { winner: otherSide(side), reason: "resign" } };
 }
 
+/** The side to move ran out of time; the other side wins. */
+export function timeOut(state: GameState): GameState {
+  if (state.result) return state;
+  return { ...state, result: { winner: otherSide(state.turn), reason: "time" } };
+}
+
 /** A player who cannot move on their turn loses; if neither can move it is a draw. */
 function stuckResult(
   field: Field,

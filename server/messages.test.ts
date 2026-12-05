@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { MAPS } from "../shared/engine/index.ts";
-import { cleanMap, cleanName, parseMessage } from "./messages.ts";
+import {
+  SUMMARIES_MAX,
+  cleanDays,
+  cleanMap,
+  cleanName,
+  parseMessage,
+  parseSeats,
+} from "./messages.ts";
 
 const parse = (value: unknown) => parseMessage(JSON.stringify(value));
 
@@ -60,5 +67,36 @@ describe("cleanName", () => {
     expect(cleanName("  Ada \n\t Lovelace ")).toBe("Ada Lovelace");
     expect(cleanName("A".repeat(40))).toHaveLength(24);
     expect(cleanName(42)).toBe("");
+  });
+});
+
+describe("cleanDays", () => {
+  it("keeps a time per move on offer and falls back to the default", () => {
+    expect(cleanDays(7)).toBe(7);
+    expect(cleanDays(4)).toBe(3);
+    expect(cleanDays("7")).toBe(3);
+    expect(cleanDays(undefined)).toBe(3);
+  });
+});
+
+describe("parseSeats", () => {
+  it("keeps well-formed seats, each game once", () => {
+    const seats = parseSeats({
+      seats: [
+        { code: "abcde", token: "t1" },
+        { code: "ABCDE", token: "t2" },
+        { code: "FGHJK", token: 5 },
+        { code: "X".repeat(17), token: "t3" },
+        "MNPQR",
+      ],
+    });
+    expect(seats).toEqual([{ code: "ABCDE", token: "t2" }]);
+  });
+
+  it("caps the number of games and ignores other bodies", () => {
+    const many = Array.from({ length: 80 }, (_, i) => ({ code: `C${i}`, token: "t" }));
+    expect(parseSeats({ seats: many })).toHaveLength(SUMMARIES_MAX);
+    expect(parseSeats(undefined)).toEqual([]);
+    expect(parseSeats({ seats: "ABCDE" })).toEqual([]);
   });
 });

@@ -34,13 +34,18 @@ Bluff with your setup, find the enemy's strong pieces with your weak ones, and
 take the banner. You also win when your opponent has no piece left that can
 move.
 
+Play at your own pace: whoever starts a game gives each move 1 to 14 days, so
+a game can run for weeks between other things. Or play it in one sitting, with
+moves arriving the moment they are made.
+
 There are no accounts and nothing to install: start a game, send the link, and
 play in any browser, on a phone or a laptop. You can add it to your home screen
 if you like.
 
 ## How to start
 
-1. Open Fogline, enter your name, pick a map and choose **New game**.
+1. Open Fogline, enter your name, pick a map and the days per move, and choose
+   **New game**.
 2. Send the invite link to your opponent, or tell them the five-letter code.
 3. Both of you deploy your army. The battle starts when both are ready, and the
    game picks who moves first.
@@ -50,8 +55,12 @@ minutes.
 
 ## Features
 
-- **Live games for two.** Moves arrive instantly. Close the tab and come back
-  later: your seat is kept on your device.
+- **Play at your own pace.** Each move gets 1, 2, 3, 5, 7 or 14 days, and the
+  clock starts over after every move. Run out of time and you lose.
+- **Your games at a glance.** The home page lists your games with the ones
+  waiting for you on top, and how much time is left in each.
+- **Live when you are both there.** Moves arrive instantly. Close the tab and
+  come back later: your seat is kept on your device.
 - **Real hidden information.** The server only sends what you may see, so the
   enemy's ranks cannot be read from the network either.
 - **Quick setup.** Place pieces one by one, swap them around, or fill the rest at
@@ -126,16 +135,25 @@ proxy with HTTPS. The proxy has to pass WebSocket connections on `/ws`.
 No. A game is a link. Whoever opens it first becomes your opponent; after that
 the game is full.
 
+**How much time do I have for a move?**
+Whoever starts the game picks 1, 2, 3, 5, 7 or 14 days per move. The time left
+shows next to the name of the player who has to move, and the clock starts over
+after every move. Whoever runs out of time loses the game.
+
+**What happens if someone does not set up in time?**
+Setting up gets the same time as a move. Whoever is not ready by then gets
+their setup from the last game, or a random one, and the battle starts.
+
 **What if I close the tab or lose my connection?**
-The game waits for you. Open the link again, or pick the game under **Your
-games** on the home page. Your opponent sees you as offline meanwhile.
+The game waits for you, as long as your time lasts. Open the link again, or
+pick the game under **Your games** on the home page.
 
 **Can I switch devices during a game?**
 Not yet. Your seat belongs to the browser you joined with.
 
 **How long are games kept?**
-30 days after the last move. Your name, theme, language and map choice stay on
-your device.
+30 days after the last move. Your name, theme, language, map and time per move
+stay on your device.
 
 **Do the maps change the rules?**
 No. Every field is ten squares wide and each army sets up on its own four back

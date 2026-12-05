@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import express from "express";
 import type { ErrorRequestHandler, Response } from "express";
-import { cleanMap, cleanName } from "./messages.ts";
+import { cleanDays, cleanMap, cleanName, parseSeats } from "./messages.ts";
 import type { Rooms } from "./rooms.ts";
 import { APP_VERSION } from "./version.ts";
 
@@ -17,7 +17,14 @@ export function createApp(rooms: Rooms, distDir: string) {
   });
 
   app.post("/api/games", (req, res) => {
-    res.status(201).json(rooms.create(cleanName(req.body?.name), cleanMap(req.body?.map)));
+    const body = req.body ?? {};
+    const created = rooms.create(cleanName(body.name), cleanMap(body.map), cleanDays(body.days));
+    res.status(201).json(created);
+  });
+
+  // A POST, so the seat tokens stay out of URLs and logs.
+  app.post("/api/games/summaries", (req, res) => {
+    res.json(rooms.summaries(parseSeats(req.body)));
   });
 
   app.use("/api", (_req, res) => {

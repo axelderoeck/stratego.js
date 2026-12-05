@@ -28,8 +28,30 @@
     "code": "Spelcode",
     "codeInvalid": "Een spelcode heeft 5 letters of cijfers.",
     "joinButton": "Meedoen",
-    "recent": "Jouw spellen",
+    "days": "Dagen per zet",
+    "daysHint": "Elke speler krijgt zo lang voor elke zet. Is je tijd op, dan verlies je.",
     "continue": "Verder met {{code}}",
+    "games": {
+      "title": "Jouw spellen",
+      "waiting_one": "{{count}} wacht op jou",
+      "waiting_other": "{{count}} wachten op jou",
+      "loading": "Je spellen laden",
+      "failed": "Kon je spellen niet laden. Je kunt ze wel openen.",
+      "open": "Open uitnodiging",
+      "rematch": "Wil een revanche",
+      "more_one": "Toon {{count}} ouder spel",
+      "more_other": "Toon {{count}} oudere spellen",
+      "status": {
+        "yourMove": "Jouw zet",
+        "yourSetup": "Stel je leger op",
+        "theirMove": "Hun zet",
+        "theirSetup": "Wacht op hun opstelling",
+        "waiting": "Wacht op een tegenstander",
+        "won": "Gewonnen",
+        "lost": "Verloren",
+        "draw": "Gelijkspel"
+      }
+    },
     "firstTime": "Nieuw hier? Leer de regels in twee minuten."
   },
   "sides": {
@@ -76,6 +98,7 @@
     },
     "status": {
       "waiting": "Nog niet binnen",
+      "online": "Online",
       "offline": "Offline",
       "settingUp": "Stelt op",
       "ready": "Klaar",
@@ -113,7 +136,8 @@
       "remove": "Terug naar de bak",
       "ready": "Klaar",
       "unready": "Opstelling aanpassen",
-      "readyNote": "Vastgelegd. De strijd begint zodra beide spelers klaar zijn."
+      "readyNote": "Vastgelegd. De strijd begint zodra beide spelers klaar zijn of de tijd op is.",
+      "timeNote": "Ben je niet klaar voor de tijd op is, dan wordt je leger voor je opgesteld."
     },
     "battle": {
       "resign": "Opgeven",
@@ -151,6 +175,10 @@
         "resign": {
           "won": "{{name}} gaf op.",
           "lost": "Je gaf op."
+        },
+        "time": {
+          "won": "{{name}} had geen tijd meer.",
+          "lost": "Je had geen tijd meer."
         },
         "stalemate": "Geen van beide kanten kan nog bewegen."
       },
@@ -230,6 +258,24 @@
     "canAttack": "aanvallen",
     "lastMove": "laatste zet"
   },
+  "time": {
+    "short": {
+      "days": "{{count}}d",
+      "hours": "{{count}}u",
+      "minutes": "{{count}}m"
+    },
+    "long": {
+      "days_one": "{{count}} dag",
+      "days_other": "{{count}} dagen",
+      "hours_one": "{{count}} uur",
+      "hours_other": "{{count}} uur",
+      "minutes_one": "{{count}} minuut",
+      "minutes_other": "{{count}} minuten"
+    },
+    "left": "nog {{time}}",
+    "perMove_one": "{{count}} dag per zet",
+    "perMove_other": "{{count}} dagen per zet"
+  },
   "rules": {
     "title": "Spelregels",
     "intro": "Twee legers staan tegenover elkaar op een veld met geblokkeerde vakjes in het midden, zoals meren of rotsen. Je ziet je eigen stukken. Die van de vijand blijven verborgen in de mist tot ze vechten.",
@@ -262,6 +308,10 @@
     "reading": {
       "title": "Het bord lezen",
       "text": "Een stip op een verborgen vijandelijk stuk betekent dat het al bewoog, dus het is geen mijn of vaandel. Stukken die vochten blijven onthuld. De laatste zet is gemarkeerd op het bord."
+    },
+    "time": {
+      "title": "Tijd per zet",
+      "text": "Wie een spel begint, kiest de tijd per zet, van 1 tot 14 dagen, zodat je op je eigen tempo speelt. Na elke zet begint de klok opnieuw, en wie geen tijd meer heeft, verliest. Voor de opstelling krijg je dezelfde tijd: wie dan nog niet klaar is, krijgt de vorige opstelling of een willekeurige."
     },
     "maps": {
       "title": "Kaarten",

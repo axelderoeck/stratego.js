@@ -1,6 +1,7 @@
 export * from "./army.ts";
 export * from "./battle.ts";
 export * from "./board.ts";
+export * from "./clock.ts";
 export * from "./game.ts";
 export * from "./maps.ts";
 export * from "./moves.ts";

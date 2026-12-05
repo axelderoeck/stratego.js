@@ -11,13 +11,24 @@ interface Link {
   alive: boolean;
 }
 
-/** Connects sockets to rooms and pushes each player their own view after every change. */
+/**
+ * Connects sockets to rooms and pushes each player their own view after every
+ * change: an action, a player coming or going, or a clock that ran out.
+ */
 export class Hub {
   private links = new Map<WebSocket, Link>();
   private rooms: Rooms;
 
   constructor(rooms: Rooms) {
     this.rooms = rooms;
+    rooms.subscribe((code) => this.broadcast(code));
+  }
+
+  /** The rooms someone is connected to. */
+  codes() {
+    const codes = new Set<string>();
+    for (const link of this.links.values()) if (link.code) codes.add(link.code);
+    return codes;
   }
 
   connect(ws: WebSocket) {
@@ -52,8 +63,9 @@ export class Hub {
 
     const link = this.links.get(ws);
     if (!link?.code || !link.side) return send(ws, { t: "error", code: "invalid" });
+    // A change reaches every player through the subscription to rooms.
     const error = this.rooms.act(link.code, link.side, message);
-    if (!error) return this.broadcast(link.code);
+    if (!error) return;
     send(ws, { t: "error", code: error });
     // Resend the real state so a client that got out of step catches up.
     const view = this.rooms.view(link.code, link.side, this.online(link.code));

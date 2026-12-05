@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { MapIcon } from "lucide-react";
+import { Hourglass, MapIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { mapOf, otherSide } from "@shared/engine";
 import type { GameView } from "@shared/protocol";
@@ -42,10 +42,19 @@ export function GameScreen({ view }: { view: GameView }) {
       <PlayerBar view={view} side={view.you} className="[grid-area:you]" />
       <div className="@container flex min-w-0 flex-col gap-3 [grid-area:panel]">
         {setup ? <SetupPanel view={view} /> : <BattlePanel view={view} />}
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <MapIcon className="size-4 shrink-0" aria-hidden="true" />
-          {t("maps.playing", { name: t(`maps.names.${map.id}`) })}
-        </p>
+        {setup && !view.setup && view.deadline !== null && (
+          <p className="text-sm text-muted-foreground">{t("game.setup.timeNote")}</p>
+        )}
+        <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+          <p className="flex items-center gap-2">
+            <MapIcon className="size-4 shrink-0" aria-hidden="true" />
+            {t("maps.playing", { name: t(`maps.names.${map.id}`) })}
+          </p>
+          <p className="flex items-center gap-2">
+            <Hourglass className="size-4 shrink-0" aria-hidden="true" />
+            {t("time.perMove", { count: view.days })}
+          </p>
+        </div>
       </div>
     </div>
   );

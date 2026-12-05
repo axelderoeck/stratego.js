@@ -49,6 +49,13 @@ export interface GameView {
   setup: Placement[] | null;
   /** Your setup from the previous game in this room, offered for a rematch. */
   previousSetup: Placement[] | null;
+  /** Days each player gets per move, and for setting up. */
+  days: number;
+  /**
+   * When time runs out (ms) for whoever has to act: the side to move, or
+   * during setup everyone who is not ready. null while the clock stands still.
+   */
+  deadline: number | null;
 }
 
 export type ClientMessage =
@@ -74,6 +81,8 @@ export type ServerMessage =
 export interface NewGame {
   name: string;
   map: string;
+  /** Days per move, one of DAYS_PER_MOVE; DEFAULT_DAYS when missing or unknown. */
+  days?: number;
 }
 
 /** Answer to POST /api/games. */
@@ -81,4 +90,31 @@ export interface CreatedGame {
   code: string;
   side: Side;
   token: string;
+}
+
+/** One of your games, as a list of games shows it. */
+export interface GameSummary {
+  code: string;
+  map: string;
+  you: Side;
+  phase: Phase;
+  seats: Record<Side, Omit<SeatView, "connected">>;
+  turn: Side | null;
+  days: number;
+  deadline: number | null;
+  result: GameResult | null;
+  /** Last change, in ms. */
+  updatedAt: number;
+}
+
+/** Body of POST /api/games/summaries: the seats a device holds. */
+export interface SummaryRequest {
+  seats: { code: string; token: string }[];
+}
+
+/** Answer to POST /api/games/summaries. */
+export interface SummaryResponse {
+  games: GameSummary[];
+  /** Codes of games that are gone or no longer hold that seat: forget them. */
+  gone: string[];
 }

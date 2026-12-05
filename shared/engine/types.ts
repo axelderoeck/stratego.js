@@ -56,7 +56,8 @@ export interface LastMove extends Step {
   battle: Battle | null;
 }
 
-export type ResultReason = "banner" | "immobile" | "resign" | "stalemate";
+/** How a game ended; "time" means the side to move ran out of time. */
+export type ResultReason = "banner" | "immobile" | "resign" | "stalemate" | "time";
 
 export interface GameResult {
   /** null for a draw. */

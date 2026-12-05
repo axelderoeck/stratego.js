@@ -28,8 +28,30 @@
     "code": "Game code",
     "codeInvalid": "A game code is 5 letters or digits.",
     "joinButton": "Join",
-    "recent": "Your games",
+    "days": "Days per move",
+    "daysHint": "Each player gets this long for every move. Run out of time and you lose.",
     "continue": "Continue {{code}}",
+    "games": {
+      "title": "Your games",
+      "waiting_one": "{{count}} waiting for you",
+      "waiting_other": "{{count}} waiting for you",
+      "loading": "Loading your games",
+      "failed": "Could not load your games. You can still open them.",
+      "open": "Open invite",
+      "rematch": "Wants a rematch",
+      "more_one": "Show {{count}} older game",
+      "more_other": "Show {{count}} older games",
+      "status": {
+        "yourMove": "Your move",
+        "yourSetup": "Set up your army",
+        "theirMove": "Their move",
+        "theirSetup": "Waiting for their setup",
+        "waiting": "Waiting for an opponent",
+        "won": "You won",
+        "lost": "You lost",
+        "draw": "Draw"
+      }
+    },
     "firstTime": "New here? Learn the rules in two minutes."
   },
   "sides": {
@@ -76,6 +98,7 @@
     },
     "status": {
       "waiting": "Not joined yet",
+      "online": "Online",
       "offline": "Offline",
       "settingUp": "Setting up",
       "ready": "Ready",
@@ -113,7 +136,8 @@
       "remove": "Back to tray",
       "ready": "Ready",
       "unready": "Change setup",
-      "readyNote": "Locked in. The battle starts when both players are ready."
+      "readyNote": "Locked in. The battle starts when both players are ready or time runs out.",
+      "timeNote": "If time runs out before you are ready, your army is placed for you."
     },
     "battle": {
       "resign": "Resign",
@@ -151,6 +175,10 @@
         "resign": {
           "won": "{{name}} resigned.",
           "lost": "You resigned."
+        },
+        "time": {
+          "won": "{{name}} ran out of time.",
+          "lost": "You ran out of time."
         },
         "stalemate": "Neither side can move."
       },
@@ -230,6 +258,24 @@
     "canAttack": "attack",
     "lastMove": "last move"
   },
+  "time": {
+    "short": {
+      "days": "{{count}}d",
+      "hours": "{{count}}h",
+      "minutes": "{{count}}m"
+    },
+    "long": {
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes"
+    },
+    "left": "{{time}} left",
+    "perMove_one": "{{count}} day per move",
+    "perMove_other": "{{count}} days per move"
+  },
   "rules": {
     "title": "How to play",
     "intro": "Two armies face each other across a field with blocked areas in the middle, like lakes or rocks. You see your own pieces. The enemy's stay hidden in the fog until they fight.",
@@ -262,6 +308,10 @@
     "reading": {
       "title": "Reading the board",
       "text": "A dot on a hidden enemy piece means it has moved, so it is not a mine or the banner. Pieces that fought stay revealed. The last move is marked on the board."
+    },
+    "time": {
+      "title": "Time per move",
+      "text": "Whoever starts a game picks the time per move, from 1 to 14 days, so you can play at your own pace. The clock starts over after every move, and whoever runs out of time loses. Setting up gets the same time: whoever is not ready by then gets their last setup, or a random one."
     },
     "maps": {
       "title": "Maps",

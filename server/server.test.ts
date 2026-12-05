@@ -4,7 +4,13 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { CLASSIC, randomFill, targets } from "../shared/engine/index.ts";
 import { seeded } from "../shared/engine/testing.ts";
-import type { ClientMessage, CreatedGame, GameView, ServerMessage } from "../shared/protocol.ts";
+import type {
+  ClientMessage,
+  CreatedGame,
+  GameView,
+  ServerMessage,
+  SummaryResponse,
+} from "../shared/protocol.ts";
 import { startServer } from "./server.ts";
 
 let server: ReturnType<typeof startServer>;
@@ -26,6 +32,14 @@ afterAll(async () => {
   await server.close();
   rmSync(dataDir, { recursive: true, force: true });
 });
+
+function post(path: string, body: unknown) {
+  return fetch(`http://${host}${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
 
 /** A test client that keeps every message and waits for the ones it needs. */
 class Client {
@@ -90,11 +104,7 @@ describe("game server", () => {
   });
 
   it("plays a game between two clients", async () => {
-    const response = await fetch(`http://${host}/api/games`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: "Ada", map: "tundra" }),
-    });
+    const response = await post("/api/games", { name: "Ada", map: "tundra", days: 5 });
     expect(response.status).toBe(201);
     const created = (await response.json()) as CreatedGame;
 
@@ -103,13 +113,18 @@ describe("game server", () => {
     ada.send({ t: "join", code: created.code, name: "Ada", token: created.token });
     expect(await ada.next("joined")).toMatchObject({ side: "a" });
     await ada.view(
-      (view) => view.phase === "setup" && !view.seats.b.taken && view.map === "tundra",
+      (view) =>
+        view.phase === "setup" &&
+        !view.seats.b.taken &&
+        view.map === "tundra" &&
+        view.days === 5 &&
+        view.deadline === null,
     );
 
     const bo = await Client.open();
     bo.send({ t: "join", code: created.code.toLowerCase(), name: "Bo" });
     expect(await bo.next("joined")).toMatchObject({ side: "b", code: created.code });
-    await ada.view((view) => view.seats.b.taken && view.seats.b.connected);
+    await ada.view((view) => view.seats.b.connected && view.deadline !== null);
 
     const third = await Client.open();
     third.send({ t: "join", code: created.code, name: "Cy" });
@@ -137,6 +152,20 @@ describe("game server", () => {
     bo.close();
     await ada.view((view) => !view.seats.b.connected);
     ada.close();
+  });
+
+  it("sums up the games of a device", async () => {
+    const created = (await (await post("/api/games", { name: "Ada" })).json()) as CreatedGame;
+    const response = await post("/api/games/summaries", {
+      seats: [
+        { code: created.code.toLowerCase(), token: created.token },
+        { code: "ZZZZZ", token: created.token },
+      ],
+    });
+    const { games, gone } = (await response.json()) as SummaryResponse;
+    expect(games).toHaveLength(1);
+    expect(games[0]).toMatchObject({ code: created.code, you: "a", phase: "setup", days: 3 });
+    expect(gone).toEqual(["ZZZZZ"]);
   });
 
   it("turns away unknown rooms and messages", async () => {

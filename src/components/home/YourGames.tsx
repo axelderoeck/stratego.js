@@ -1,0 +1,134 @@
+import { useState } from "react";
+import { ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+import { needsYou, rematchAsked, statusOf } from "@shared/client/summary";
+import { mapOf, otherSide } from "@shared/engine";
+import type { GameSummary } from "@shared/protocol";
+import { Panel } from "@/components/common/Panel";
+import { TimeLeft } from "@/components/common/TimeLeft";
+import { MapPreview } from "@/components/maps/MapPreview";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { useYourGames } from "@/hooks/useYourGames";
+import { cn } from "@/utils/cn";
+
+/** Finished games shown before "show more". */
+const FINISHED_SHOWN = 3;
+
+const ROW =
+  "flex min-h-16 items-center gap-3 rounded-xl border bg-background p-2 pr-3 transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/60";
+
+/** The games on this device: whose turn it is and how long is left, the most urgent first. */
+export function YourGames() {
+  const { t } = useTranslation();
+  const { seats, games, failed } = useYourGames();
+  const [showAll, setShowAll] = useState(false);
+  if (seats.length === 0) return null;
+
+  const waiting = games?.filter(needsYou).length ?? 0;
+  const finished = games?.filter((game) => game.phase === "over") ?? [];
+  const shown = games?.filter(
+    (game) => showAll || game.phase !== "over" || finished.indexOf(game) < FINISHED_SHOWN,
+  );
+  const hidden = (games?.length ?? 0) - (shown?.length ?? 0);
+
+  return (
+    <Panel
+      title={t("home.games.title")}
+      aside={
+        waiting > 0 && (
+          <span className="rounded-full bg-primary px-2.5 py-0.5 text-sm font-semibold text-primary-foreground">
+            {t("home.games.waiting", { count: waiting })}
+          </span>
+        )
+      }
+    >
+      {shown ? (
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {shown.map((game) => (
+            <GameRow key={game.code} game={game} />
+          ))}
+        </ul>
+      ) : failed ? (
+        <Fallback codes={seats.map((seat) => seat.code)} />
+      ) : (
+        <div role="status">
+          <span className="sr-only">{t("home.games.loading")}</span>
+          <ul className="grid gap-2 sm:grid-cols-2" aria-hidden="true">
+            {seats.slice(0, 4).map((seat) => (
+              <li
+                key={seat.code}
+                className="h-16 animate-pulse rounded-xl bg-muted motion-reduce:animate-none"
+              />
+            ))}
+          </ul>
+        </div>
+      )}
+      {hidden > 0 && (
+        <Button variant="ghost" className="self-start" onClick={() => setShowAll(true)}>
+          {t("home.games.more", { count: hidden })}
+        </Button>
+      )}
+    </Panel>
+  );
+}
+
+function GameRow({ game }: { game: GameSummary }) {
+  const { t } = useTranslation();
+  const opponent = game.seats[otherSide(game.you)];
+  const urgent = needsYou(game);
+  const name = opponent.taken ? opponent.name || t("game.opponent") : t("home.games.open");
+
+  return (
+    <li>
+      <Link
+        to={`/play/${game.code}`}
+        className={cn(ROW, urgent && "border-primary ring-1 ring-primary")}
+      >
+        <span className="grid w-12 shrink-0 place-items-center [--preview-size:2.75rem]">
+          <MapPreview map={mapOf(game.map)} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-semibold">{name}</span>
+          <span
+            className={cn(
+              "text-sm",
+              urgent ? "font-semibold text-primary" : "text-muted-foreground",
+            )}
+          >
+            {t(`home.games.status.${statusOf(game)}`)}
+            {rematchAsked(game) && ` · ${t("home.games.rematch")}`}
+          </span>
+        </span>
+        {game.deadline !== null && (
+          <TimeLeft
+            deadline={game.deadline}
+            days={game.days}
+            yours={urgent}
+            className="text-sm text-muted-foreground"
+          />
+        )}
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </Link>
+    </li>
+  );
+}
+
+/** Without the server, the games can still be opened by code. */
+function Fallback({ codes }: { codes: string[] }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <p className="text-sm text-muted-foreground">{t("home.games.failed")}</p>
+      <ul className="flex flex-wrap gap-2">
+        {codes.map((code) => (
+          <li key={code}>
+            <Link to={`/play/${code}`} className={buttonVariants({ variant: "outline" })}>
+              {t("home.continue", { code })}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
