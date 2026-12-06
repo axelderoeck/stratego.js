@@ -486,7 +486,9 @@ All of them are listed in `.env.example`.
 - Tests sit next to the code as `*.test.ts`. Engine, server, stores and utils are
   covered; trivial UI is not.
 - Commits follow Conventional Commits; releases bump `package.json` and get a
-  `vX.Y.Z` tag.
+  `vX.Y.Z` tag, pushed at once with `git push origin vX.Y.Z`. Only a pushed
+  tag publishes the `X.Y.Z` and `latest` images; push one tag at a time, never
+  an older one after a newer one (each tag push moves `latest`).
 
 ## Gotchas
 
