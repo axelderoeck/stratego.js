@@ -10,6 +10,8 @@ import type {
   SummaryResponse,
 } from "../shared/protocol.ts";
 import { afterFight, botAction, botTurn } from "../shared/bot/turn.ts";
+import { DEFAULT_COLOR } from "../shared/colors.ts";
+import type { ArmyColor } from "../shared/colors.ts";
 import { act, addOpponent, expire, newRoom, summaryOf, viewOf } from "../shared/room.ts";
 import type { Action, Room } from "../shared/room.ts";
 import type { RoomStore } from "./store.ts";
@@ -57,10 +59,11 @@ export class Rooms {
     days: number = DEFAULT_DAYS,
     army: Army = CLASSIC_ARMY,
     bot = false,
+    color: ArmyColor = DEFAULT_COLOR,
   ): CreatedGame {
     const code = this.newCode();
     const seat = { token: randomUUID(), name };
-    this.save(newRoom({ code, seat, map, days, army, bot, now: this.now() }));
+    this.save(newRoom({ code, seat, map, days, army, bot, color, now: this.now() }));
     return { code, side: "a", token: seat.token };
   }
 

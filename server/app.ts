@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import express from "express";
 import type { ErrorRequestHandler, Response } from "express";
+import { DEFAULT_COLOR, isArmyColor } from "../shared/colors.ts";
 import { cleanDays, cleanName, cleanRules, parseSeats } from "./messages.ts";
 import type { Rooms } from "./rooms.ts";
 import { APP_VERSION } from "./version.ts";
@@ -20,7 +21,9 @@ export function createApp(rooms: Rooms, distDir: string) {
     const body = req.body ?? {};
     const { map, army } = cleanRules(body.map, body.army);
     const bot = body.bot === true;
-    const created = rooms.create(cleanName(body.name), map, cleanDays(body.days), army, bot);
+    const color = isArmyColor(body.color) ? body.color : DEFAULT_COLOR;
+    const name = cleanName(body.name);
+    const created = rooms.create(name, map, cleanDays(body.days), army, bot, color);
     res.status(201).json(created);
   });
 

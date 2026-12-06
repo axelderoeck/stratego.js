@@ -13,6 +13,8 @@ import {
   isDays,
   mapOf,
 } from "@shared/engine";
+import { ARMY_COLORS } from "@shared/colors";
+import type { ArmyColor } from "@shared/colors";
 import { NAME_MAX } from "@shared/protocol";
 import { ArmyPicker } from "@/components/army/ArmyPicker";
 import { HeroField } from "@/components/brand/HeroField";
@@ -44,6 +46,8 @@ export function HomeView() {
   const setArmy = useSettings((state) => state.setArmy);
   const opponent = useSettings((state) => state.opponent);
   const setOpponent = useSettings((state) => state.setOpponent);
+  const color = useSettings((state) => state.color);
+  const setColor = useSettings((state) => state.setColor);
   const bot = opponent === "bot";
   const random = map === RANDOM_MAP;
   const room = random ? MAX_ARMY : mapOf(map).capacity;
@@ -58,11 +62,16 @@ export function HomeView() {
     { value: "friend", label: t("home.opponents.friend"), icon: Users },
     { value: "bot", label: t("home.opponents.bot"), icon: Bot },
   ];
+  const colors: SegmentOption<ArmyColor>[] = ARMY_COLORS.map((value) => ({
+    value,
+    label: t(`colors.${value}`),
+    mark: <span className="token size-4 shrink-0" data-color={value} aria-hidden="true" />,
+  }));
 
   async function start() {
     setCreating(true);
     try {
-      const game = await createGame({ name: name.trim(), map, days, army, bot });
+      const game = await createGame({ name: name.trim(), map, days, army, bot, color });
       saveSeat(game);
       navigate(`/play/${game.code}`);
     } catch {
@@ -127,6 +136,13 @@ export function HomeView() {
               </p>
             </div>
           )}
+          <SegmentedControl
+            label={t("home.color")}
+            hint={t("home.colorHint")}
+            value={color}
+            options={colors}
+            onChange={setColor}
+          />
           <MapPicker value={map} pieces={armySize(army)} onChange={setMap} />
           <ArmyPicker army={army} room={room} random={random} onChange={setArmy} />
           {!bot && (

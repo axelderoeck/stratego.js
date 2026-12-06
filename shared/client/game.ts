@@ -1,8 +1,18 @@
-import { armySize, fieldFor, mapOf, otherSide, squareCount, zoneSquares } from "../engine/index.ts";
+import {
+  armySize,
+  col,
+  fieldFor,
+  mapOf,
+  otherSide,
+  row,
+  squareCount,
+  zoneSquares,
+} from "../engine/index.ts";
 import type {
   Field,
   GameResult,
   LastMove,
+  PieceKind,
   PieceView,
   Placement,
   Side,
@@ -13,12 +23,22 @@ import type { GameView } from "../protocol.ts";
 
 export type GameOutcome = "victory" | "defeat" | "draw";
 
-/** A move to animate on the board. */
+/** A piece that fell in the fight of the last move, drawn until the fight is shown. */
+export interface Fallen {
+  side: Side;
+  kind: PieceKind;
+}
+
+/** A move to animate on the board: the piece slides from `from` to `to`. */
 export interface Arrival {
   from: Square;
   to: Square;
   /** Changes with every move, so the animation plays again. */
   key: number;
+  /** The attacker if it fell: it slides in all the same, then fades. */
+  attacker: Fallen | null;
+  /** The defender if it fell: it stands on `to` until the attacker arrives. */
+  defender: Fallen | null;
 }
 
 /** Whether the computer plays this seat. */
@@ -45,13 +65,27 @@ export function duelResult(move: LastMove, you: Side): "win" | "loss" | "both" |
 }
 
 /**
- * The last move as an animation, if it happened after `after` and the moving
- * piece still stands on its new square.
+ * The last move as an animation, if it happened after `after`. In a fight the
+ * pieces that fell are drawn for as long as the slide takes.
  */
 export function arrivalOf(move: LastMove | null, after: number): Arrival | null {
   if (!move || move.number <= after) return null;
-  if (move.battle && move.battle.outcome !== "attacker") return null;
-  return { from: move.from, to: move.to, key: move.number };
+  const { battle, side } = move;
+  const fell = (who: "attacker" | "defender", owner: Side) =>
+    battle && battle.outcome !== who ? { side: owner, kind: battle[who] } : null;
+  return {
+    from: move.from,
+    to: move.to,
+    key: move.number,
+    attacker: fell("attacker", side),
+    defender: fell("defender", otherSide(side)),
+  };
+}
+
+/** How long a piece takes to slide (ms): longer for a longer run, at most 0.6 s. */
+export function slideMs({ from, to }: Pick<Arrival, "from" | "to">) {
+  const squares = Math.abs(row(from) - row(to)) + Math.abs(col(from) - col(to));
+  return Math.min(600, 200 + squares * 50);
 }
 
 export const piecesLeft = (view: GameView, side: Side) =>

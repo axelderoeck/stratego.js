@@ -45,8 +45,8 @@ if you like.
 
 ## How to start
 
-1. Open Fogline and choose your opponent: a friend or the computer. Pick a map
-   (and, against a friend, your name and the days per move), change the army
+1. Open Fogline and choose your opponent: a friend or the computer. Pick your
+   color, red or blue, and a map (and, against a friend, your name and the days per move), change the army
    under **Rules** if you like, and choose **New game**.
 2. Playing a friend? Send them the invite link, or tell them the five-letter
    code. The computer joins by itself.
@@ -67,6 +67,10 @@ minutes.
 - **Play the computer.** No one around? The computer sets up at once and
   answers every move in a moment, without a clock. It only knows what a player
   in its seat would know.
+- **Red or blue.** Whoever starts the game picks a color; the opponent plays
+  the other one.
+- **Moves you can follow.** Every move slides across the board, so you always
+  see which piece went where.
 - **Real hidden information.** The server only sends what you may see, so the
   enemy's ranks cannot be read from the network either.
 - **Quick setup.** Place pieces one by one, swap them around, or fill the rest at

@@ -122,7 +122,8 @@ describe("game server", () => {
   });
 
   it("plays a game between two clients", async () => {
-    const response = await post("/api/games", { name: "Ada", map: "tundra", days: 5 });
+    const body = { name: "Ada", map: "tundra", days: 5, color: "blue" };
+    const response = await post("/api/games", body);
     expect(response.status).toBe(201);
     const created = (await response.json()) as CreatedGame;
 
@@ -136,6 +137,8 @@ describe("game server", () => {
         !view.seats.b.taken &&
         view.map === "tundra" &&
         view.days === 5 &&
+        view.colors.a === "blue" &&
+        view.colors.b === "red" &&
         view.deadline === null,
     );
 

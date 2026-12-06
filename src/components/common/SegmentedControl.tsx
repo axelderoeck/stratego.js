@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
@@ -6,6 +6,8 @@ export interface SegmentOption<T extends string> {
   value: T;
   label: string;
   icon?: LucideIcon;
+  /** Drawn before the label instead of an icon, such as a color swatch. */
+  mark?: ReactNode;
 }
 
 interface SegmentedControlProps<T extends string> {
@@ -44,13 +46,14 @@ export function SegmentedControl<T extends string>({
         variant="outline"
         className="w-full rounded-lg bg-background"
       >
-        {options.map(({ value: option, label: text, icon: Icon }) => (
+        {options.map(({ value: option, label: text, icon: Icon, mark }) => (
           <ToggleGroupItem
             key={option}
             value={option}
             className="h-11 flex-1 gap-2 text-[0.9375rem] aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary group-data-[spacing=0]/toggle-group:px-3"
           >
             {Icon && <Icon />}
+            {mark}
             {text}
           </ToggleGroupItem>
         ))}

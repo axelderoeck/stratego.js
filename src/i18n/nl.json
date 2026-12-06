@@ -17,6 +17,8 @@
     "title": "Verborgen rangen. Eén vaandel.",
     "lead": "Een strategiespel voor twee. Stel veertig stukken in het geheim op, tast de vijandelijke linies af en verover hun vaandel voor zij het jouwe hebben.",
     "opponent": "Tegenstander",
+    "color": "Jouw kleur",
+    "colorHint": "Je tegenstander speelt met de andere kleur.",
     "opponents": {
       "friend": "Een vriend",
       "bot": "De computer"
@@ -61,9 +63,9 @@
     },
     "firstTime": "Nieuw hier? Leer de regels in twee minuten."
   },
-  "sides": {
-    "a": "Koper",
-    "b": "Kobalt"
+  "colors": {
+    "red": "Rood",
+    "blue": "Blauw"
   },
   "pieces": {
     "commander": "Commandant",

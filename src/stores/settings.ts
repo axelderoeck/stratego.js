@@ -10,6 +10,8 @@ import {
   sameArmy,
 } from "@shared/engine";
 import type { Army, DaysPerMove } from "@shared/engine";
+import { DEFAULT_COLOR, isArmyColor } from "@shared/colors";
+import type { ArmyColor } from "@shared/colors";
 import { NAME_MAX } from "@shared/protocol";
 import i18n, { startLanguage, type Language } from "@/i18n";
 
@@ -29,6 +31,8 @@ interface SettingsState {
   /** The army for new games; null is the classic army. */
   army: Army | null;
   opponent: Opponent;
+  /** Your army's color in the games you start; the opponent gets the other one. */
+  color: ArmyColor;
   setTheme: (theme: ThemeChoice) => void;
   setLanguage: (language: Language) => void;
   setName: (name: string) => void;
@@ -36,6 +40,7 @@ interface SettingsState {
   setDays: (days: DaysPerMove) => void;
   setArmy: (army: Army) => void;
   setOpponent: (opponent: Opponent) => void;
+  setColor: (color: ArmyColor) => void;
 }
 
 /** Preferences of whoever uses this device. There are no accounts, so they stay here. */
@@ -49,6 +54,7 @@ export const useSettings = create<SettingsState>()(
       days: DEFAULT_DAYS,
       army: null,
       opponent: "friend",
+      color: DEFAULT_COLOR,
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => {
         void i18n.changeLanguage(language);
@@ -60,11 +66,12 @@ export const useSettings = create<SettingsState>()(
       setDays: (days) => set({ days }),
       setArmy: (army) => set({ army: sameArmy(army, CLASSIC_ARMY) ? null : army }),
       setOpponent: (opponent) => set({ opponent }),
+      setColor: (color) => set({ color }),
     }),
     {
       name: "fogline:settings",
       version: 1,
-      partialize: ({ theme, language, name, map, days, army, opponent }) => ({
+      partialize: ({ theme, language, name, map, days, army, opponent, color }) => ({
         theme,
         language,
         name,
@@ -72,6 +79,7 @@ export const useSettings = create<SettingsState>()(
         days,
         army,
         opponent,
+        color,
       }),
       // A stored army that cannot play is left out: new games get the classic army.
       merge: (stored, current) => {
@@ -81,6 +89,7 @@ export const useSettings = create<SettingsState>()(
           ...state,
           army: army && !armyError(army, MAX_ARMY) ? army : null,
           opponent: state.opponent === "bot" ? "bot" : "friend",
+          color: isArmyColor(state.color) ? state.color : DEFAULT_COLOR,
         };
       },
     },

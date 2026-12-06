@@ -3,7 +3,7 @@ import type { Rooms } from "./rooms.ts";
 /** How long the computer waits before it plays, so its answer does not come in a flash (ms). */
 export const BOT_DELAY = 900;
 /** After a fight it waits this many times longer, so the player sees how the fight went first. */
-const AFTER_FIGHT = 3.5;
+const AFTER_FIGHT = 4;
 
 /**
  * Plays the computer's seat in every game against the computer. After each

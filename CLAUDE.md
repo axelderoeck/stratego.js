@@ -32,6 +32,10 @@ server, so it costs nothing and needs no API key. It sees only what a player
 in its seat would see, sets up at once, answers every move within seconds and
 always agrees to a rematch. Games against the computer have no clock.
 
+The armies are red and blue. The creator picks their color (red unless they
+choose blue); the opponent, or the computer, gets the other. Every move slides
+across the board, fights included.
+
 Players can save setups on their device and load one whenever they set up a
 game. A saved setup is for one army and fits every game with that army, on
 either side.
@@ -95,6 +99,7 @@ shared/              all game logic, plain TypeScript: no framework, DOM or Node
                      (templates), the game connection, seat list, game
                      helpers, time left, the status and order of a games
                      list, code parsing
+  colors.ts          the army colors (red, blue) and each side's color
   protocol.ts        WebSocket messages, GameView, code alphabet, NAME_MAX,
                      BOT_SIDE
 types/runtime.d.ts   the globals shared/ may use (timers)
@@ -140,7 +145,8 @@ src/
   components/layout/ RootLayout (safe areas, skip link, toaster), AppHeader
   hooks/             useDocumentTitle, useSeatName, useFullscreen, useNow
                      (the clock for time left), useYourGames, useDraft (a
-                     setup draft in component state), useChosenMap
+                     setup draft in component state), useChosenMap,
+                     useArmyColors (each side's color, from a context)
   stores/            Zustand: settings, game, setup, templates
   utils/             connection (the shared connection on a browser
                      WebSocket), seats (localStorage), api, update, theme, cn
@@ -152,10 +158,10 @@ src/
 
 ### How a game runs
 
-1. `POST /api/games {name, map, days, army, bot}` creates a room and returns
-   `{code, side: "a", token}`. With `bot: true` the computer takes seat b at
-   once (see The computer). An unknown map becomes the default (meadow),
-   unknown days the default (3), and an army that cannot play or does not fit
+1. `POST /api/games {name, map, days, army, bot, color}` creates a room and
+   returns `{code, side: "a", token}`. With `bot: true` the computer takes
+   seat b at once (see The computer). An unknown map becomes the default
+   (meadow), unknown days the default (3), an unknown color red, and an army that cannot play or does not fit
    the map the classic army (`cleanRules`). The app stores the seat in `localStorage`
    (`fogline:seats`, last 30) and opens `/play/CODE`.
 2. The page opens one WebSocket to `/ws` (`shared/client/connection.ts`, wired
@@ -272,8 +278,8 @@ the fog covers the empty squares of a smaller army too.
     agree to a rematch), `botAction` what, `afterFight` whether a fight just
     happened.
 - The server plays it: `BotPlayer` (`server/bot.ts`) hears every room change
-  and calls `Rooms.playBot` after `BOT_DELAY` (900 ms), three and a half
-  times that right after a fight so the player sees the fight first. The
+  and calls `Rooms.playBot` after `BOT_DELAY` (900 ms), four times
+  that right after a fight so the player sees the fight first. The
   30 s tick wakes it too, which picks games up again after a restart.
   `startServer({ botDelay })` shortens the pause in tests.
 
@@ -354,11 +360,33 @@ in `index.css`:
   queries): 3, 4 or 6, so the 12 kinds of the classic army fill whole rows.
   It shows only the kinds in the game's army.
 
+### Colors and moves
+
+- `shared/colors.ts`: `ARMY_COLORS` (red, blue), `DEFAULT_COLOR` (red).
+  The room stores the creator's `color`; `colorsFor(color)` gives each
+  side's color, the same object every time. `GameView.colors` carries it.
+- The `ArmyColors` context (`hooks/useArmyColors.ts`) tells `PieceToken`,
+  `PlayerBar` and `MapPreview` which color a side has. `RootLayout` provides
+  the player's choice for new games (side a stands for the player);
+  `GameScreen` provides the game's own colors, its dialogs included.
+- The tokens are `--army-red` and `--army-blue`, with `-edge` and `-ink`, in
+  `index.css`; `.token[data-color]` picks one. The logo keeps its own
+  copper and cobalt.
+- `arrivalOf(last, baseMove)` in `shared/client/game.ts` gives the last move
+  to animate: every move after `baseMove`, with the pieces that fell in its
+  fight. `Board` slides the piece on the target square in from where it
+  came (`--slide`, from `slideMs`: longer for a longer run, at most 600 ms).
+  A defender that fell stays on the square as a ghost (`data-fell`) until
+  the attacker arrives; an attacker that fell slides in as a ghost all the
+  same. Both then fade.
+- `DuelOverlay` waits for the slide (`--duel-wait`) before it shows the
+  fight. Under `prefers-reduced-motion` nothing slides and no ghosts show.
+
 ### Client state
 
 - `stores/settings.ts`: theme, language, name, and the opponent (friend or
-  bot), map, days per move and army (null for the classic army) for new
-  games, persisted as `fogline:settings`. Settings are per device on purpose: there
+  bot), color, map, days per move and army (null for the classic army) for
+  new games, persisted as `fogline:settings`. Settings are per device on purpose: there
   are no accounts.
 - `stores/game.ts`: connection status, the current view, a failure, and two move
   numbers: `seenMove` (last fight shown in the duel overlay) and `baseMove` (moves
@@ -428,8 +456,9 @@ typecheck` checks it with `tsconfig.shared.json`, which knows only ES2023
 - `DATA_DIR/fogline.db` (SQLite). Table `rooms (code, data, updated_at)` holds
   each room as JSON; `meta` holds the schema version. Migrations live in
   `server/db.ts`: append a new step, never edit an old one. The room JSON carries
-  `v` (`ROOM_VERSION` in `shared/room.ts`, now 5: version 2 added `map`, 3
-  added `days` and `since`, 4 added `army`, 5 added `bot`); `upgradeRoom`
+  `v` (`ROOM_VERSION` in `shared/room.ts`, now 6: version 2 added `map`, 3
+  added `days` and `since`, 4 added `army`, 5 added `bot`, 6 added `color`,
+  red in older rooms); `upgradeRoom`
   brings older shapes up to date in `RoomStore.get`.
 - Rooms untouched for 30 days are removed at start-up and once a day.
 - `GET /api/health` returns `{ok, version}`. `POST /api/games` creates a game,

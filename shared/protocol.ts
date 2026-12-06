@@ -9,6 +9,7 @@ import type {
   Step,
 } from "./engine/types.ts";
 import type { PieceView } from "./engine/view.ts";
+import type { ArmyColor } from "./colors.ts";
 
 /** Messages between the app and the game server, over one WebSocket on /ws. */
 
@@ -63,6 +64,8 @@ export interface GameView {
   army: Army;
   /** Seat b is the computer. Such a game has no clock. */
   bot: boolean;
+  /** The color of each side's army; the creator picked theirs. */
+  colors: Record<Side, ArmyColor>;
 }
 
 export type ClientMessage =
@@ -97,6 +100,8 @@ export interface NewGame {
   army?: Army;
   /** Play the computer, which takes seat b at once. */
   bot?: boolean;
+  /** The creator's army color; red when missing or unknown. */
+  color?: ArmyColor;
 }
 
 /** Answer to POST /api/games. */

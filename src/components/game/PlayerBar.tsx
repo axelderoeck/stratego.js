@@ -3,6 +3,7 @@ import { isComputer, piecesLeft } from "@shared/client/game";
 import type { Side } from "@shared/engine";
 import type { GameView } from "@shared/protocol";
 import { TimeLeft } from "@/components/common/TimeLeft";
+import { useArmyColors } from "@/hooks/useArmyColors";
 import { useSeatName } from "@/hooks/useSeatName";
 import { cn } from "@/utils/cn";
 
@@ -22,6 +23,7 @@ export function PlayerBar({
   const { t } = useTranslation();
   const seat = view.seats[side];
   const name = useSeatName(view, side);
+  const color = useArmyColors()[side];
   const you = side === view.you;
   const moving = view.phase === "battle" && view.turn === side;
   const settingUp = view.phase === "setup" && seat.taken && !seat.ready;
@@ -48,9 +50,9 @@ export function PlayerBar({
     >
       <span
         className="token size-6 shrink-0"
-        data-side={side}
+        data-color={color}
         role="img"
-        aria-label={t(`sides.${side}`)}
+        aria-label={t(`colors.${color}`)}
       />
       <p className="min-w-0 flex-1 truncate font-semibold">
         {name}

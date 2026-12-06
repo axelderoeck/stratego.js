@@ -143,9 +143,16 @@ describe("summaryOf", () => {
 
 describe("upgradeRoom", () => {
   it("gives games from before the clock the most time, from their next move on", () => {
-    const { days: _days, since: _since, army: _army, bot: _bot, ...old } = battle(3, 0);
+    const {
+      days: _days,
+      since: _since,
+      army: _army,
+      bot: _bot,
+      color: _color,
+      ...old
+    } = battle(3, 0);
     const room = upgradeRoom({ ...old, v: 2 } as Room);
-    expect(room).toMatchObject({ v: 5, days: 14, since: null, army: CLASSIC_ARMY, bot: null });
+    expect(room).toMatchObject({ v: 6, days: 14, since: null, army: CLASSIC_ARMY, bot: null });
     expect(deadlineIn(must(room, "a", firstMove(room), DAY))).toBe(15 * DAY);
   });
 
@@ -156,7 +163,12 @@ describe("upgradeRoom", () => {
 
   it("marks games from before the computer as games between two players", () => {
     const { bot: _bot, ...old } = battle(3, 0);
-    expect(upgradeRoom({ ...old, v: 4 } as Room)).toMatchObject({ v: 5, bot: null });
+    expect(upgradeRoom({ ...old, v: 4 } as Room)).toMatchObject({ v: 6, bot: null });
+  });
+
+  it("gives the creator red in games from before the colors", () => {
+    const { color: _color, ...old } = battle(3, 0);
+    expect(upgradeRoom({ ...old, v: 5 } as Room)).toMatchObject({ v: 6, color: "red" });
   });
 });
 

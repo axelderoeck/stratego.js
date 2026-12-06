@@ -11,7 +11,7 @@
 
 /*
  * Fogline design tokens. The identity is a field map: survey paper around a
- * moss-green board with water, two armies in copper and cobalt, and fog lines
+ * moss-green board with water, a red and a blue army, and fog lines
  * over every piece you cannot see yet.
  */
 :root {
@@ -54,13 +54,18 @@
   --trace: oklch(0.94 0.12 100 / 0.6);
   --mark: oklch(0.2 0.03 160);
 
-  /* The two armies */
+  /* The two armies; whoever starts a game picks theirs (data-color on a token). */
+  --army-red: oklch(0.53 0.17 27);
+  --army-red-edge: oklch(0.4 0.14 25);
+  --army-red-ink: oklch(0.99 0.01 30);
+  --army-blue: oklch(0.5 0.14 258);
+  --army-blue-edge: oklch(0.37 0.12 260);
+  --army-blue-ink: oklch(0.99 0.01 250);
+
+  /* The brand mark */
   --copper: oklch(0.54 0.15 47);
-  --copper-edge: oklch(0.42 0.12 45);
   --copper-ink: oklch(0.99 0.01 60);
   --cobalt: oklch(0.5 0.14 258);
-  --cobalt-edge: oklch(0.37 0.12 260);
-  --cobalt-ink: oklch(0.99 0.01 250);
 }
 
 .dark {
@@ -102,10 +107,13 @@
   --trace: oklch(0.82 0.13 100 / 0.32);
   --mark: oklch(0.97 0.01 150);
 
+  --army-red: oklch(0.58 0.17 27);
+  --army-red-edge: oklch(0.43 0.14 25);
+  --army-blue: oklch(0.56 0.14 258);
+  --army-blue-edge: oklch(0.4 0.12 260);
+
   --copper: oklch(0.6 0.15 50);
-  --copper-edge: oklch(0.44 0.12 45);
   --cobalt: oklch(0.56 0.14 258);
-  --cobalt-edge: oklch(0.4 0.12 260);
 }
 
 @theme inline {
@@ -135,10 +143,6 @@
   --color-field: var(--field);
   --color-field-ink: var(--field-ink);
   --color-frame: var(--frame);
-  --color-copper: var(--copper);
-  --color-copper-edge: var(--copper-edge);
-  --color-cobalt: var(--cobalt);
-  --color-cobalt-edge: var(--cobalt-edge);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -577,9 +581,22 @@
     place-items: center;
   }
 
+  /* The piece of the last move slides over from its old square (Board). */
   .piece[data-arrive] {
     z-index: 2;
-    animation: piece-arrive 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: piece-arrive var(--slide, 250ms) cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* A piece that fell in that fight: gone once the attacker has arrived. */
+  .piece[data-fell] {
+    animation: piece-fall 200ms ease-in var(--slide, 250ms) forwards;
+  }
+
+  .piece[data-arrive][data-fell] {
+    z-index: 3;
+    animation:
+      piece-arrive var(--slide, 250ms) cubic-bezier(0.4, 0, 0.2, 1),
+      piece-fall 200ms ease-in var(--slide, 250ms) forwards;
   }
 
   @keyframes piece-arrive {
@@ -588,10 +605,28 @@
     }
   }
 
+  @keyframes piece-fall {
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* The fight shows once the attacker has arrived (DuelOverlay sets the wait). */
+  .duel-overlay {
+    animation: duel-in 200ms ease-out var(--duel-wait, 0ms) both;
+  }
+
+  @keyframes duel-in {
+    from {
+      visibility: hidden;
+      opacity: 0;
+    }
+  }
+
   .token {
-    --fill: var(--copper);
-    --edge: var(--copper-edge);
-    --ink: var(--copper-ink);
+    --fill: var(--army-red);
+    --edge: var(--army-red-edge);
+    --ink: var(--army-red-ink);
     position: relative;
     display: grid;
     width: 82%;
@@ -612,10 +647,10 @@
     transition: transform 120ms ease-out;
   }
 
-  .token[data-side="b"] {
-    --fill: var(--cobalt);
-    --edge: var(--cobalt-edge);
-    --ink: var(--cobalt-ink);
+  .token[data-color="blue"] {
+    --fill: var(--army-blue);
+    --edge: var(--army-blue-edge);
+    --ink: var(--army-blue-ink);
   }
 
   .token-rank {
@@ -687,13 +722,13 @@
   .map-preview::before {
     top: 0;
     border-radius: 0.25rem 0.25rem 0 0;
-    background: color-mix(in oklch, var(--cobalt) 10%, transparent);
+    background: color-mix(in oklch, var(--far, var(--army-blue)) 10%, transparent);
   }
 
   .map-preview::after {
     bottom: 0;
     border-radius: 0 0 0.25rem 0.25rem;
-    background: color-mix(in oklch, var(--copper) 10%, transparent);
+    background: color-mix(in oklch, var(--near, var(--army-red)) 10%, transparent);
   }
 
   /* A saved setup in miniature (TemplatePreview): one army's four rows. */
@@ -722,9 +757,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .piece[data-arrive] {
-    z-index: 2;
+  .piece[data-arrive],
+  .duel-overlay {
     animation: none;
+  }
+
+  .piece[data-fell] {
+    display: none;
   }
 
   .token {

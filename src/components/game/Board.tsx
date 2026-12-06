@@ -15,7 +15,7 @@ import {
 import type { Field, GameMap, PieceView, Side, Square } from "@shared/engine";
 import { Obstacles } from "@/components/maps/Obstacles";
 import { PieceToken } from "@/components/game/PieceToken";
-import type { Arrival } from "@shared/client/game";
+import { slideMs, type Arrival } from "@shared/client/game";
 
 const STEPS: Record<string, [number, number]> = {
   ArrowUp: [0, -1],
@@ -42,13 +42,14 @@ interface BoardProps {
   onSquare?: (square: Square) => void;
 }
 
-/** How far the arriving piece starts from its new square, in squares. */
-function slide(field: Field, { from, to }: Arrival, viewer: Side): CSSProperties {
-  const start = displayIndex(field, from, viewer);
-  const end = displayIndex(field, to, viewer);
+/** Where the arriving piece starts, in squares from its new one, and how long it slides. */
+function slide(field: Field, arrival: Arrival, viewer: Side): CSSProperties {
+  const start = displayIndex(field, arrival.from, viewer);
+  const end = displayIndex(field, arrival.to, viewer);
   return {
     "--from-x": `${(col(start) - col(end)) * 100}%`,
     "--from-y": `${(row(start) - row(end)) * 100}%`,
+    "--slide": `${slideMs(arrival)}ms`,
   } as CSSProperties;
 }
 
@@ -130,6 +131,9 @@ export function Board({
         const piece = pieces[square];
         const name = squareName(field, square);
         const arriving = arrival?.to === square ? arrival : null;
+        const motion = arriving ? slide(field, arriving, viewer) : undefined;
+        // The piece on the square slides in unless it is the defender that won.
+        const slides = arriving && !arriving.attacker;
         return (
           <button
             key={square}
@@ -148,14 +152,30 @@ export function Board({
             onFocus={() => setFocus(square)}
             onClick={() => onSquare?.(square)}
           >
+            {arriving?.defender && (
+              <span key={`fell-${arriving.key}`} className="piece" data-fell="" style={motion}>
+                <PieceToken side={arriving.defender.side} kind={arriving.defender.kind} />
+              </span>
+            )}
             {piece && (
               <span
-                key={arriving ? `move-${arriving.key}` : "still"}
+                key={slides ? `move-${arriving.key}` : "still"}
                 className="piece"
-                data-arrive={arriving ? "" : undefined}
-                style={arriving ? slide(field, arriving, viewer) : undefined}
+                data-arrive={slides ? "" : undefined}
+                style={slides ? motion : undefined}
               >
                 <PieceToken side={piece.side} kind={piece.kind} />
+              </span>
+            )}
+            {arriving?.attacker && (
+              <span
+                key={`lost-${arriving.key}`}
+                className="piece"
+                data-arrive=""
+                data-fell=""
+                style={motion}
+              >
+                <PieceToken side={arriving.attacker.side} kind={arriving.attacker.kind} />
               </span>
             )}
             {col(shown) === 0 && (

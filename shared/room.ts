@@ -14,6 +14,8 @@ import {
 } from "./engine/index.ts";
 import type { Army, GameState, Placement, Side, Square } from "./engine/index.ts";
 import { remember } from "./bot/play.ts";
+import { DEFAULT_COLOR, colorsFor } from "./colors.ts";
+import type { ArmyColor } from "./colors.ts";
 import { BOT_SIDE } from "./protocol.ts";
 import type {
   ClientMessage,
@@ -32,7 +34,7 @@ import type {
  */
 
 /** Bump when the stored shape changes, and bring older rooms up to date in upgradeRoom. */
-export const ROOM_VERSION = 5;
+export const ROOM_VERSION = 6;
 
 export interface Seat {
   /** Secret that lets this player come back to the seat. */
@@ -51,6 +53,8 @@ export interface Room {
   days: number;
   /** The pieces each side gets, as the creator set them. */
   army: Army;
+  /** The creator's army color; the other seat has the other one. */
+  color: ArmyColor;
   /**
    * When the clock started (ms): the last move, the start of the battle, or
    * the start of the setup once both seats are taken. null while it stands
@@ -85,12 +89,15 @@ interface NewRoom {
   army?: Army;
   /** Play the computer: it takes seat b at once, and there is no clock. */
   bot?: boolean;
+  /** The creator's army color; red when left out. */
+  color?: ArmyColor;
   now: number;
 }
 
 /** A room with only its creator; the clock waits for an opponent. */
 export function newRoom(game: NewRoom): Room {
   const { code, seat, map, days, army = CLASSIC_ARMY, bot = false, now } = game;
+  const { color = DEFAULT_COLOR } = game;
   return {
     v: ROOM_VERSION,
     code,
@@ -99,6 +106,7 @@ export function newRoom(game: NewRoom): Room {
     map,
     days,
     army,
+    color,
     since: null,
     // The computer's seat has no token, so nobody can take it.
     seats: bot ? { a: seat, b: { token: "", name: "" } } : { a: seat },
@@ -128,6 +136,8 @@ export function upgradeRoom(room: Room): Room {
   if (next.v < 4) next = { ...next, v: 4, army: CLASSIC_ARMY };
   // Version 4 had no computer opponent.
   if (next.v < 5) next = { ...next, v: 5, bot: null };
+  // Version 5 had fixed colors: the creator's army was copper, now red.
+  if (next.v < 6) next = { ...next, v: 6, color: DEFAULT_COLOR };
   return next;
 }
 
@@ -259,6 +269,7 @@ export function viewOf(room: Room, you: Side, online: Record<Side, boolean>): Ga
     deadline: deadlineIn(room),
     army: room.army,
     bot: room.bot !== null,
+    colors: colorsFor(room.color),
   };
 }
 

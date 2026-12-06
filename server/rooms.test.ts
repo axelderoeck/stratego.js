@@ -272,12 +272,13 @@ describe("RoomStore", () => {
       old.updatedAt,
     );
     expect(new RoomStore(db).get(old.code)).toMatchObject({
-      v: 5,
+      v: 6,
       map: "meadow",
       days: 14,
       since: null,
       army: CLASSIC_ARMY,
       bot: null,
+      color: "red",
     });
   });
 

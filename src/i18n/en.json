@@ -17,6 +17,8 @@
     "title": "Hidden ranks. One banner.",
     "lead": "A strategy game for two. Deploy forty pieces in secret, probe the enemy lines and take their banner before they take yours.",
     "opponent": "Opponent",
+    "color": "Your color",
+    "colorHint": "Your opponent plays the other color.",
     "opponents": {
       "friend": "A friend",
       "bot": "The computer"
@@ -61,9 +63,9 @@
     },
     "firstTime": "New here? Learn the rules in two minutes."
   },
-  "sides": {
-    "a": "Copper",
-    "b": "Cobalt"
+  "colors": {
+    "red": "Red",
+    "blue": "Blue"
   },
   "pieces": {
     "commander": "Commander",

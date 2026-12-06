@@ -7,7 +7,7 @@ import { DuelOverlay } from "@/components/game/DuelOverlay";
 import { GameOverDialog } from "@/components/game/GameOverDialog";
 import { useGame } from "@/stores/game";
 import { connection } from "@/utils/connection";
-import { arrivalOf } from "@shared/client/game";
+import { arrivalOf, slideMs } from "@shared/client/game";
 
 /** The board during and after the battle. */
 export function BattleBoard({ view }: { view: GameView }) {
@@ -24,6 +24,7 @@ export function BattleBoard({ view }: { view: GameView }) {
   const selected = yourTurn && pick?.move === moveNumber ? pick.square : null;
   const moves = selected === null ? [] : targets(map.field, board, selected, view.recent);
   const duel = last?.battle && last.number > seenMove ? last : null;
+  const arrival = arrivalOf(last, baseMove);
 
   function onSquare(square: Square) {
     if (selected !== null && moves.includes(square)) {
@@ -45,10 +46,17 @@ export function BattleBoard({ view }: { view: GameView }) {
         selected={selected}
         targets={moves}
         trace={last ? [last.from, last.to] : []}
-        arrival={arrivalOf(last, baseMove)}
+        arrival={arrival}
         onSquare={yourTurn ? onSquare : undefined}
       />
-      {duel && <DuelOverlay key={duel.number} move={duel} you={view.you} />}
+      {duel && (
+        <DuelOverlay
+          key={duel.number}
+          move={duel}
+          you={view.you}
+          wait={arrival ? slideMs(arrival) : 0}
+        />
+      )}
       {view.phase === "over" && !duel && <GameOverDialog view={view} />}
     </div>
   );

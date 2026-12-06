@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CLASSIC, zoneSquares } from "../engine/index.ts";
 import type { LastMove } from "../engine/index.ts";
 import type { GameView } from "../protocol.ts";
-import { arrivalOf, duelResult, outcomeOf, reasonKey, setupBoard } from "./game.ts";
+import { arrivalOf, duelResult, outcomeOf, reasonKey, setupBoard, slideMs } from "./game.ts";
 
 const move = (patch: Partial<LastMove> = {}): LastMove => ({
   side: "a",
@@ -41,12 +41,27 @@ describe("game helpers", () => {
     expect(duelResult(move(), "a")).toBeNull();
   });
 
-  it("animates only new moves whose piece still stands", () => {
-    expect(arrivalOf(move(), 4)).toEqual({ from: 60, to: 50, key: 5 });
+  it("animates only new moves", () => {
+    const still = { attacker: null, defender: null };
+    expect(arrivalOf(move(), 4)).toEqual({ from: 60, to: 50, key: 5, ...still });
     expect(arrivalOf(move(), 5)).toBeNull();
     expect(arrivalOf(null, 0)).toBeNull();
-    const lost = move({ battle: { attacker: "scout", defender: "mine", outcome: "defender" } });
-    expect(arrivalOf(lost, 0)).toBeNull();
+  });
+
+  it("slides an attacker that falls too, and keeps whoever fell until it arrives", () => {
+    const fight = (outcome: "attacker" | "defender" | "both") =>
+      arrivalOf(move({ battle: { attacker: "scout", defender: "mine", outcome } }), 0);
+    const scout = { side: "a", kind: "scout" };
+    const mine = { side: "b", kind: "mine" };
+    expect(fight("attacker")).toMatchObject({ attacker: null, defender: mine });
+    expect(fight("defender")).toMatchObject({ attacker: scout, defender: null });
+    expect(fight("both")).toMatchObject({ attacker: scout, defender: mine });
+  });
+
+  it("takes longer to slide further", () => {
+    expect(slideMs({ from: 60, to: 50 })).toBe(250);
+    expect(slideMs({ from: 90, to: 10 })).toBe(600);
+    expect(slideMs({ from: 60, to: 63 })).toBe(350);
   });
 
   it("builds the setup board with fog over a ready enemy", () => {

@@ -2,6 +2,7 @@ import { Bomb, Crown, Flag, Footprints, Shovel, VenetianMask, type LucideIcon } 
 import { strength } from "@shared/engine";
 import type { PieceKind, Side } from "@shared/engine";
 import { FogMark } from "@/components/brand/marks";
+import { useArmyColors } from "@/hooks/useArmyColors";
 import { cn } from "@/utils/cn";
 
 /** Pieces drawn as a symbol instead of their rank. */
@@ -33,7 +34,7 @@ export function PieceToken({ side, kind, label, className }: PieceTokenProps) {
   return (
     <span
       className={cn("token", className)}
-      data-side={side}
+      data-color={useArmyColors()[side]}
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
