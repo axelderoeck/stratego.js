@@ -219,6 +219,19 @@
     text-transform: uppercase;
   }
 
+  /* --- Menus --- */
+
+  /* The icon of a menu button, raised like a piece. */
+  .menu-chip {
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--primary), white 14%),
+      var(--primary)
+    );
+    color: var(--primary-foreground);
+    box-shadow: inset 0 -3px 0 var(--primary-edge);
+  }
+
   /* --- Game screen --- */
 
   .app-shell {

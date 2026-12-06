@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { useTemplates } from "@/stores/templates";
 import { cn } from "@/utils/cn";
+import { useFromHere } from "@/hooks/useBack";
 
 interface LoadTemplateProps {
   /** The game's field: its zones fit the army. */
@@ -38,6 +39,7 @@ export function LoadTemplate({ field, army, mapStyle, side, replaces, onLoad }: 
   const [open, setOpen] = useState(false);
   const templates = all.filter((template) => sameArmy(armyOf(template.kinds), army));
   const empty = templates.length === 0;
+  const from = useFromHere();
 
   return (
     <>
@@ -88,6 +90,7 @@ export function LoadTemplate({ field, army, mapStyle, side, replaces, onLoad }: 
 
           <Link
             to="/setups"
+            state={from}
             className={cn(
               buttonVariants({ variant: empty ? "outline" : "ghost" }),
               "justify-self-start",

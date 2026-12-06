@@ -9,6 +9,7 @@ import { PageTitle } from "@/components/common/PageTitle";
 import { Panel } from "@/components/common/Panel";
 import { TemplatePreview } from "@/components/templates/TemplatePreview";
 import { buttonVariants } from "@/components/ui/button";
+import { useFromHere } from "@/hooks/useBack";
 import { useChosenMap } from "@/hooks/useChosenMap";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useTemplates } from "@/stores/templates";
@@ -18,10 +19,15 @@ export function TemplatesView() {
   const { t } = useTranslation();
   const templates = useTemplates((state) => state.templates);
   const mapStyle = useChosenMap()?.style;
+  const from = useFromHere();
   useDocumentTitle(t("templates.title"));
 
   const create = (
-    <Link to="/setups/new" className={cn(buttonVariants({ size: "lg" }), "self-start")}>
+    <Link
+      to="/setups/new"
+      state={from}
+      className={cn(buttonVariants({ size: "lg" }), "self-start")}
+    >
       <Plus />
       {t("templates.new")}
     </Link>
@@ -60,6 +66,7 @@ function TemplateCard({ template, mapStyle }: { template: Template; mapStyle?: s
   const { t } = useTranslation();
   const remove = useTemplates((state) => state.remove);
   const army = armyOf(template.kinds);
+  const from = useFromHere();
   return (
     <article className="flex flex-col gap-4 rounded-2xl border bg-card p-4 text-card-foreground shadow-card">
       <div className="p-1">
@@ -74,6 +81,7 @@ function TemplateCard({ template, mapStyle }: { template: Template; mapStyle?: s
         </h2>
         <Link
           to={`/setups/${template.id}`}
+          state={from}
           className={buttonVariants({ variant: "outline", size: "sm" })}
         >
           <Pencil />

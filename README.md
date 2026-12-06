@@ -45,11 +45,12 @@ if you like.
 
 ## How to start
 
-1. Open Fogline and choose your opponent: a friend or the computer. Pick your
-   color, red or blue, and a map (and, against a friend, your name and the days per move), change the army
-   under **Rules** if you like, and choose **New game**.
-2. Playing a friend? Send them the invite link, or tell them the five-letter
-   code. The computer joins by itself.
+1. Open Fogline and choose **Play online** and then **Host a game**, or
+   **Play the computer**. Pick your color, red or blue, and a map (and,
+   against a friend, your name and the days per move), change the army under
+   **Rules** if you like, and start the game.
+2. Playing a friend? Send them the invite link, or the five-letter code they
+   enter under **Play online**, **Join a game**. The computer joins by itself.
 3. Deploy your army, piece by piece or with a setup you saved. The battle
    starts when both sides are ready, and the game picks who moves first.
 
@@ -60,8 +61,9 @@ minutes.
 
 - **Play at your own pace.** Each move gets 1, 2, 3, 5, 7 or 14 days, and the
   clock starts over after every move. Run out of time and you lose.
-- **Your games at a glance.** The home page lists your games with the ones
-  waiting for you on top, and how much time is left in each.
+- **Your games at a glance.** The menu shows how many games are waiting for
+  you, and **Your games** lists them all, the ones waiting for you on top,
+  with how much time is left in each.
 - **Live when you are both there.** Moves arrive instantly. Close the tab and
   come back later: your seat is kept on your device.
 - **Play the computer.** No one around? The computer sets up at once and
@@ -104,7 +106,7 @@ minutes.
   <img src="docs/screenshots/battle.jpg" width="640" alt="A battle in progress, with the enemy army hidden in fog" />
 </p>
 <p align="center">
-  <img src="docs/screenshots/home.jpg" width="420" alt="The home page in the light theme" />
+  <img src="docs/screenshots/home.jpg" width="420" alt="The menu in the light theme" />
   <img src="docs/screenshots/setup-phone.jpg" width="200" alt="Setting up the army on a phone" />
 </p>
 <p align="center">
@@ -163,7 +165,7 @@ their setup from the last game, or a random one, and the battle starts.
 
 **What if I close the tab or lose my connection?**
 The game waits for you, as long as your time lasts. Open the link again, or
-pick the game under **Your games** on the home page.
+pick the game under **Your games** in the menu.
 
 **Can I switch devices during a game?**
 Not yet. Your seat belongs to the browser you joined with.

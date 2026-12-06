@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { Bot, ChevronRight, Globe } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { needsYou, rematchAsked, statusOf } from "@shared/client/summary";
@@ -9,66 +9,79 @@ import { Panel } from "@/components/common/Panel";
 import { TimeLeft } from "@/components/common/TimeLeft";
 import { MapPreview } from "@/components/maps/MapPreview";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { useYourGames } from "@/hooks/useYourGames";
+import { useFromHere } from "@/hooks/useBack";
+import type { useYourGames } from "@/hooks/useYourGames";
 import { cn } from "@/utils/cn";
 
 /** Finished games shown before "show more". */
 const FINISHED_SHOWN = 3;
 
 const ROW =
-  "flex min-h-16 items-center gap-3 rounded-xl border bg-background p-2 pr-3 transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/60";
+  "flex min-h-16 items-center gap-3 rounded-xl border bg-card p-2 pr-3 shadow-card transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/60";
+
+const LIST = "grid gap-2 sm:grid-cols-2";
 
 /** The games on this device: whose turn it is and how long is left, the most urgent first. */
-export function YourGames() {
+export function YourGames({ seats, games, failed }: ReturnType<typeof useYourGames>) {
   const { t } = useTranslation();
-  const { seats, games, failed } = useYourGames();
   const [showAll, setShowAll] = useState(false);
-  if (seats.length === 0) return null;
-
-  const waiting = games?.filter(needsYou).length ?? 0;
-  const finished = games?.filter((game) => game.phase === "over") ?? [];
-  const shown = games?.filter(
-    (game) => showAll || game.phase !== "over" || finished.indexOf(game) < FINISHED_SHOWN,
-  );
-  const hidden = (games?.length ?? 0) - (shown?.length ?? 0);
-
-  return (
-    <Panel
-      title={t("home.games.title")}
-      aside={
-        waiting > 0 && (
-          <span className="rounded-full bg-primary px-2.5 py-0.5 text-sm font-semibold text-primary-foreground">
-            {t("home.games.waiting", { count: waiting })}
-          </span>
-        )
-      }
-    >
-      {shown ? (
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {shown.map((game) => (
-            <GameRow key={game.code} game={game} />
+  if (seats.length === 0) return <NoGames />;
+  if (!games) {
+    return failed ? (
+      <Fallback codes={seats.map((seat) => seat.code)} />
+    ) : (
+      <div role="status">
+        <span className="sr-only">{t("home.games.loading")}</span>
+        <ul className={LIST} aria-hidden="true">
+          {seats.slice(0, 4).map((seat) => (
+            <li
+              key={seat.code}
+              className="h-16 animate-pulse rounded-xl bg-muted motion-reduce:animate-none"
+            />
           ))}
         </ul>
-      ) : failed ? (
-        <Fallback codes={seats.map((seat) => seat.code)} />
-      ) : (
-        <div role="status">
-          <span className="sr-only">{t("home.games.loading")}</span>
-          <ul className="grid gap-2 sm:grid-cols-2" aria-hidden="true">
-            {seats.slice(0, 4).map((seat) => (
-              <li
-                key={seat.code}
-                className="h-16 animate-pulse rounded-xl bg-muted motion-reduce:animate-none"
-              />
-            ))}
-          </ul>
-        </div>
-      )}
+      </div>
+    );
+  }
+
+  const finished = games.filter((game) => game.phase === "over");
+  const shown = games.filter(
+    (game) => showAll || game.phase !== "over" || finished.indexOf(game) < FINISHED_SHOWN,
+  );
+  const hidden = games.length - shown.length;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <ul className={LIST}>
+        {shown.map((game) => (
+          <GameRow key={game.code} game={game} />
+        ))}
+      </ul>
       {hidden > 0 && (
         <Button variant="ghost" className="self-start" onClick={() => setShowAll(true)}>
           {t("home.games.more", { count: hidden })}
         </Button>
       )}
+    </div>
+  );
+}
+
+/** Reached without a game on this device: where to start one. */
+function NoGames() {
+  const { t } = useTranslation();
+  return (
+    <Panel>
+      <p className="text-muted-foreground">{t("menu.games.empty")}</p>
+      <div className="flex flex-wrap gap-2">
+        <Link to="/online" className={buttonVariants({ variant: "outline" })}>
+          <Globe />
+          {t("menu.online.title")}
+        </Link>
+        <Link to="/computer" className={buttonVariants({ variant: "outline" })}>
+          <Bot />
+          {t("menu.computer.title")}
+        </Link>
+      </div>
     </Panel>
   );
 }
@@ -77,6 +90,7 @@ function GameRow({ game }: { game: GameSummary }) {
   const { t } = useTranslation();
   const opponent = game.seats[otherSide(game.you)];
   const urgent = needsYou(game);
+  const from = useFromHere();
   const name = game.bot
     ? t("bot.name")
     : opponent.taken
@@ -87,6 +101,7 @@ function GameRow({ game }: { game: GameSummary }) {
     <li>
       <Link
         to={`/play/${game.code}`}
+        state={from}
         className={cn(ROW, urgent && "border-primary ring-1 ring-primary")}
       >
         <span className="grid w-12 shrink-0 place-items-center [--preview-size:2.75rem]">

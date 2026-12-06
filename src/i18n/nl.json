@@ -7,33 +7,54 @@
     "setups": "Opstellingen",
     "rules": "Spelregels",
     "settings": "Instellingen",
-    "skip": "Naar de inhoud"
+    "skip": "Naar de inhoud",
+    "menu": "Menu",
+    "game": "Spel",
+    "back": "Terug",
+    "backTo": "Terug naar {{place}}"
+  },
+  "menu": {
+    "tagline": "Verborgen rangen. Eén vaandel.",
+    "lead": "Een strategiespel voor twee. Stel veertig stukken in het geheim op, tast de vijandelijke linies af en verover hun vaandel voor zij het jouwe hebben.",
+    "online": {
+      "title": "Online spelen",
+      "text": "Start een spel of speel mee met een vriend.",
+      "lead": "Start een spel en stuur een vriend de link, of speel mee met de code die je van een vriend kreeg."
+    },
+    "computer": {
+      "title": "Tegen de computer",
+      "text": "Speel meteen, zonder klok.",
+      "start": "Start spel"
+    },
+    "host": {
+      "title": "Een spel starten",
+      "text": "Kies de regels en nodig een vriend uit.",
+      "create": "Spel aanmaken"
+    },
+    "join": {
+      "title": "Meespelen",
+      "text": "Vul de code in die je van een vriend kreeg."
+    },
+    "games": {
+      "title": "Jouw spellen",
+      "text": "Ga verder waar je gebleven was.",
+      "empty": "Er staan nog geen spellen op dit toestel."
+    }
   },
   "common": {
     "cancel": "Annuleren",
     "close": "Sluiten"
   },
   "home": {
-    "title": "Verborgen rangen. Eén vaandel.",
-    "lead": "Een strategiespel voor twee. Stel veertig stukken in het geheim op, tast de vijandelijke linies af en verover hun vaandel voor zij het jouwe hebben.",
-    "opponent": "Tegenstander",
     "color": "Jouw kleur",
     "colorHint": "Je tegenstander speelt met de andere kleur.",
-    "opponents": {
-      "friend": "Een vriend",
-      "bot": "De computer"
-    },
     "name": "Je naam",
     "nameHint": "Je tegenstander ziet deze naam.",
     "namePlaceholder": "bv. Sam",
-    "start": "Start een spel",
     "startText": "Je krijgt een link om naar je tegenstander te sturen.",
     "botText": "Speel meteen. De computer stelt direct op en antwoordt op elke zet, en er loopt geen klok.",
-    "create": "Nieuw spel",
     "creating": "Spel aanmaken",
     "createFailed": "Kon geen spel aanmaken. Controleer je verbinding en probeer opnieuw.",
-    "join": "Meedoen met een spel",
-    "joinText": "Een code gekregen van een vriend? Vul ze hier in.",
     "code": "Spelcode",
     "codeInvalid": "Een spelcode heeft 5 letters of cijfers.",
     "joinButton": "Meedoen",
@@ -41,7 +62,6 @@
     "daysHint": "Elke speler krijgt zo lang voor elke zet. Is je tijd op, dan verlies je.",
     "continue": "Verder met {{code}}",
     "games": {
-      "title": "Jouw spellen",
       "waiting_one": "{{count}} wacht op jou",
       "waiting_other": "{{count}} wachten op jou",
       "loading": "Je spellen laden",
@@ -60,8 +80,7 @@
         "lost": "Verloren",
         "draw": "Gelijkspel"
       }
-    },
-    "firstTime": "Nieuw hier? Leer de regels in twee minuten."
+    }
   },
   "colors": {
     "red": "Rood",
@@ -97,7 +116,7 @@
     "notFound": "Dit spel bestaat niet of is verlopen. Spellen worden 30 dagen na de laatste zet verwijderd.",
     "fullTitle": "Dit spel is vol",
     "full": "Er zitten al twee spelers in dit spel.",
-    "backHome": "Terug naar start",
+    "backHome": "Terug naar het menu",
     "you": "Jij",
     "opponent": "Tegenstander",
     "code": "Spel {{code}}",
@@ -421,6 +440,6 @@
   "notFound": {
     "title": "Pagina niet gevonden",
     "text": "Deze pagina bestaat niet.",
-    "home": "Terug naar start"
+    "home": "Terug naar het menu"
   }
 }

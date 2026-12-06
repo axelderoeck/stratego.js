@@ -25,7 +25,10 @@ yet.
 Games are asynchronous, like daily correspondence play: the creator gives
 each move 1 to 14 days, the clock starts over after every move, and whoever
 runs out of time loses. When both players are online, moves still arrive live.
-The home page lists a device's games, the ones waiting for the player first.
+The app opens on a menu, like a game: big buttons for playing online (host
+a game or join one) and playing the computer, the device's games (the ones
+waiting for the player first), and smaller ones for setups, the rules and
+the settings. Every other screen has a back button.
 
 Players can also play the computer: a simple opponent that runs in the
 server, so it costs nothing and needs no API key. It sees only what a player
@@ -122,14 +125,14 @@ server/              runs as TypeScript, no build step
   db.ts              node:sqlite, versioned forward-only migrations
 src/
   main.tsx           i18n, CSS, theme sync, service worker, router
-  router/            routes: /, /play/:code, /setups, /setups/new,
-                     /setups/:id, /rules, /settings, 404
+  router/            routes (see Menus and screens), each with its parent
   views/             one component per route
   components/ui/     shadcn primitives (restyled)
   components/common/ Panel, PageTitle, Loading, ConfirmButton,
                      SegmentedControl, TimeLeft, TILE (a choice in a grid)
-  components/home/   YourGames: the games of this device on the home page
-  components/brand/  LogoMark, FogMark, the home page field
+  components/menu/   MenuButton and MenuTile (the menu's choices),
+                     MenuScreen (a screen below the menu), YourGames
+  components/brand/  LogoMark, FogMark, the field beside the menu
   components/game/   GameScreen (the layout), Board, PieceToken, setup and
                      battle boards and panels, ArmyTray (the tray and its
                      tools, shared with the setup editor), PlayerBar,
@@ -138,18 +141,21 @@ src/
                      LoadTemplate and SaveTemplate (buttons with dialogs)
   components/maps/   Obstacles (the blocked areas on a board), Scenery (more
                      of them beside the field in a game), MapPreview,
-                     MapPicker (the home page choice and its dialog)
-  components/army/   ArmyPicker (the home page rules and their dialog),
+                     MapPicker (the new game choice and its dialog)
+  components/army/   ArmyPicker (the new game rules and their dialog),
                      ArmyTable (an army with ranks and abilities), ArmyInfo
                      (the army of a custom game, from the info row)
   components/layout/ RootLayout (safe areas, skip link, toaster), AppHeader
+                     (the back button above every screen but the menu)
   hooks/             useDocumentTitle, useSeatName, useFullscreen, useNow
                      (the clock for time left), useYourGames, useDraft (a
                      setup draft in component state), useChosenMap,
-                     useArmyColors (each side's color, from a context)
+                     useArmyColors (each side's color, from a context),
+                     useBack (where back leads)
   stores/            Zustand: settings, game, setup, templates
   utils/             connection (the shared connection on a browser
-                     WebSocket), seats (localStorage), api, update, theme, cn
+                     WebSocket), seats (localStorage), api, update, theme,
+                     back (the rule for the back button), cn
   i18n/              en.json, nl.json, setup
   data/scenery.json  where the scenery lies beside the field
   index.css          design tokens, the board, obstacle patterns, game layout
@@ -163,7 +169,8 @@ src/
    seat b at once (see The computer). An unknown map becomes the default
    (meadow), unknown days the default (3), an unknown color red, and an army that cannot play or does not fit
    the map the classic army (`cleanRules`). The app stores the seat in `localStorage`
-   (`fogline:seats`, last 30) and opens `/play/CODE`.
+   (`fogline:seats`, last 30) and opens `/play/CODE` in place of the new
+   game screen.
 2. The page opens one WebSocket to `/ws` (`shared/client/connection.ts`, wired
    to the browser in `utils/connection.ts`). The server says
    `hello {version}`; the client sends `join {code, name, token?}`. A token gets
@@ -179,7 +186,7 @@ src/
 The connection reconnects with backoff (0.5 s doubling to 8 s), pings every 25 s,
 and the server drops sockets that miss a heartbeat (30 s).
 
-The home page sends the device's seats to `POST /api/games/summaries
+The menu and the games screen send the device's seats to `POST /api/games/summaries
 {seats: [{code, token}]}` and gets `{games, gone}`: a `GameSummary` per game
 the token holds a seat in, and the codes of games that are gone, which the app
 forgets. It asks on load, every minute and when the page comes back into view.
@@ -382,10 +389,33 @@ in `index.css`:
 - `DuelOverlay` waits for the slide (`--duel-wait`) before it shows the
   fight. Under `prefers-reduced-motion` nothing slides and no ghosts show.
 
+### Menus and screens
+
+- `/` is the menu (`MenuView`), without a header: Play online, Play the
+  computer, Your games (only once the device has a game, with the count
+  waiting for the player), and tiles for Setups, How to play and Settings.
+  First-time players also get a line on what the game is.
+- `/online` chooses between `/online/host` and `/online/join`. Hosting
+  (`HostView`) and `/computer` (`ComputerView`) share the new game form in
+  `NewGameView`; joining takes a code or an invite link. `/games` lists the
+  device's games; then `/play/:code`, `/setups` (with `/setups/new` and
+  `/setups/:id`), `/rules`, `/settings` and a 404.
+- Each route's `handle` names its parent (`up` in `router/index.ts`).
+  `AppHeader` shows a back button to it on every screen but the menu,
+  named after the screen it leads to.
+- Links inside the app leave `{from}` in the history state (`useFromHere`).
+  A screen that has it goes back through history (`navigate(-1)`), so the
+  browser's back stays in step and a game opened from Your games goes back
+  there; a screen opened from outside the app goes up to its parent
+  (`backOf` in `utils/back.ts`). `useGoBack` leaves a screen the same way
+  after saving (the setup editor).
+- A new or joined game replaces the screen that started it in history, so
+  back from the game leads to the menu.
+
 ### Client state
 
-- `stores/settings.ts`: theme, language, name, and the opponent (friend or
-  bot), color, map, days per move and army (null for the classic army) for
+- `stores/settings.ts`: theme, language, name, and the color, map, days
+  per move and army (null for the classic army) for
   new games, persisted as `fogline:settings`. Settings are per device on purpose: there
   are no accounts.
 - `stores/game.ts`: connection status, the current view, a failure, and two move

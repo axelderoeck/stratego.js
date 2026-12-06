@@ -7,33 +7,54 @@
     "setups": "Setups",
     "rules": "How to play",
     "settings": "Settings",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "menu": "Menu",
+    "game": "Game",
+    "back": "Back",
+    "backTo": "Back to {{place}}"
+  },
+  "menu": {
+    "tagline": "Hidden ranks. One banner.",
+    "lead": "A strategy game for two. Deploy forty pieces in secret, probe the enemy lines and take their banner before they take yours.",
+    "online": {
+      "title": "Play online",
+      "text": "Host a game or join a friend's.",
+      "lead": "Host a game and send a friend the link, or join with the code a friend sent you."
+    },
+    "computer": {
+      "title": "Play the computer",
+      "text": "Start right away, without a clock.",
+      "start": "Start game"
+    },
+    "host": {
+      "title": "Host a game",
+      "text": "Set the rules and invite a friend.",
+      "create": "Create game"
+    },
+    "join": {
+      "title": "Join a game",
+      "text": "Enter the code a friend sent you."
+    },
+    "games": {
+      "title": "Your games",
+      "text": "Pick up where you left off.",
+      "empty": "There are no games on this device yet."
+    }
   },
   "common": {
     "cancel": "Cancel",
     "close": "Close"
   },
   "home": {
-    "title": "Hidden ranks. One banner.",
-    "lead": "A strategy game for two. Deploy forty pieces in secret, probe the enemy lines and take their banner before they take yours.",
-    "opponent": "Opponent",
     "color": "Your color",
     "colorHint": "Your opponent plays the other color.",
-    "opponents": {
-      "friend": "A friend",
-      "bot": "The computer"
-    },
     "name": "Your name",
     "nameHint": "Your opponent sees this name.",
     "namePlaceholder": "e.g. Sam",
-    "start": "Start a game",
     "startText": "You get a link to send to your opponent.",
     "botText": "Play right away. The computer sets up at once and answers every move, and there is no clock.",
-    "create": "New game",
     "creating": "Creating game",
     "createFailed": "Could not create a game. Check your connection and try again.",
-    "join": "Join a game",
-    "joinText": "Got a code from a friend? Enter it here.",
     "code": "Game code",
     "codeInvalid": "A game code is 5 letters or digits.",
     "joinButton": "Join",
@@ -41,7 +62,6 @@
     "daysHint": "Each player gets this long for every move. Run out of time and you lose.",
     "continue": "Continue {{code}}",
     "games": {
-      "title": "Your games",
       "waiting_one": "{{count}} waiting for you",
       "waiting_other": "{{count}} waiting for you",
       "loading": "Loading your games",
@@ -60,8 +80,7 @@
         "lost": "You lost",
         "draw": "Draw"
       }
-    },
-    "firstTime": "New here? Learn the rules in two minutes."
+    }
   },
   "colors": {
     "red": "Red",
@@ -97,7 +116,7 @@
     "notFound": "This game does not exist or has expired. Games are removed 30 days after the last move.",
     "fullTitle": "This game is full",
     "full": "Two players are already in this game.",
-    "backHome": "Back to home",
+    "backHome": "Back to the menu",
     "you": "You",
     "opponent": "Opponent",
     "code": "Game {{code}}",
@@ -421,6 +440,6 @@
   "notFound": {
     "title": "Page not found",
     "text": "This page does not exist.",
-    "home": "Back to home"
+    "home": "Back to the menu"
   }
 }

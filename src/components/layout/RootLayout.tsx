@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration, useMatch, type Location } from "react-router
 import { colorsFor } from "@shared/colors";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { ArmyColors } from "@/hooks/useArmyColors";
+import { useBack } from "@/hooks/useBack";
 import { useSettings } from "@/stores/settings";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/utils/cn";
@@ -14,9 +15,10 @@ import { cn } from "@/utils/cn";
 const scrollKey = (location: Location) =>
   location.key === "default" ? location.pathname : location.key;
 
-/** Header and page area, inside the safe areas of a notched phone. */
+/** Header and screen, inside the safe areas of a notched phone. The menu has no header. */
 export function RootLayout() {
   const { t } = useTranslation();
+  const back = useBack();
   // A game draws its own page: the map's ground fills it, safe areas included (GameScreen).
   const game = useMatch("/play/:code") !== null;
   const color = useSettings((state) => state.color);
@@ -32,7 +34,7 @@ export function RootLayout() {
         >
           {t("nav.skip")}
         </a>
-        <AppHeader />
+        {back && <AppHeader back={back} />}
         <main
           id="main"
           tabIndex={-1}
@@ -40,6 +42,7 @@ export function RootLayout() {
             "flex w-full flex-1 flex-col outline-none",
             !game &&
               "pr-[max(1rem,env(safe-area-inset-right))] pb-[max(2rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]",
+            !back && "pt-[env(safe-area-inset-top)]",
           )}
         >
           <Outlet />

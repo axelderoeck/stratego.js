@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, Check, ChevronsUp, Users } from "lucide-react";
+import { Check, ChevronsUp, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link, useBlocker, useNavigate, useParams, type Blocker } from "react-router";
+import { Link, useBlocker, useParams, type Blocker } from "react-router";
 import { toast } from "sonner";
 import { setupBoard } from "@shared/client/game";
 import { armyOf, freeName, kindsOf, placementsOf, templateField } from "@shared/client/templates";
@@ -23,14 +23,12 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { useGoBack } from "@/hooks/useBack";
 import { useChosenMap } from "@/hooks/useChosenMap";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useDraft } from "@/hooks/useDraft";
 import { useSettings } from "@/stores/settings";
 import { useTemplates } from "@/stores/templates";
-import { cn } from "@/utils/cn";
-
-const BACK = cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-3 self-start");
 
 /** The editor's field: one army's rows, in the look of the map chosen for new games. */
 const editorMap = (map: GameMap | null, field: Field): GameMap => ({
@@ -56,7 +54,7 @@ export function TemplateEditorView() {
 
 function TemplateEditor({ template }: { template: Template | null }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const goBack = useGoBack();
   const formId = useId();
   const chosen = useChosenMap();
   // A saved setup keeps its army; a new one gets the army for new games.
@@ -100,18 +98,12 @@ function TemplateEditor({ template }: { template: Template | null }) {
     useTemplates.getState().save({ id: template?.id, name: saved, kinds });
     toast.success(t("templates.saved", { name: saved }));
     saving.current = true;
-    navigate("/setups");
+    goBack();
   }
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 py-8">
-      <div className="flex flex-col gap-2">
-        <Link to="/setups" className={BACK}>
-          <ArrowLeft />
-          {t("templates.back")}
-        </Link>
-        <PageTitle title={title} />
-      </div>
+      <PageTitle title={title} />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-3">
